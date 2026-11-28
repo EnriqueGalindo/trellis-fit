@@ -1,0 +1,115 @@
+{
+ "label": "qwen38-27b-exl3-2.00",
+ "runtime": "mlxl3",
+ "model": "../models/Qwen3.8-27B-exl3-2.00bpw",
+ "items": {
+  "32k-0:needles": {
+   "found": 16,
+   "of": 16,
+   "wrong": [],
+   "seconds": 78.6,
+   "why": "stop"
+  },
+  "32k-0:copy-alpha": {
+   "ok": true,
+   "seconds": 65.7,
+   "why": "stop"
+  },
+  "32k-0:copy-bravo": {
+   "ok": true,
+   "seconds": 65.4,
+   "why": "stop"
+  },
+  "32k-0:copy-charlie": {
+   "ok": true,
+   "seconds": 65.9,
+   "why": "stop"
+  },
+  "32k-0:copy-dexter": {
+   "ok": true,
+   "seconds": 65.5,
+   "why": "stop"
+  },
+  "32k-1:needles": {
+   "found": 16,
+   "of": 16,
+   "wrong": [],
+   "seconds": 79.0,
+   "why": "stop"
+  },
+  "32k-1:copy-alpha": {
+   "ok": true,
+   "seconds": 66.1,
+   "why": "stop"
+  },
+  "32k-1:copy-bravo": {
+   "ok": true,
+   "seconds": 65.9,
+   "why": "stop"
+  },
+  "32k-1:copy-charlie": {
+   "ok": true,
+   "seconds": 66.2,
+   "why": "stop"
+  },
+  "32k-1:copy-dexter": {
+   "ok": true,
+   "seconds": 66.0,
+   "why": "stop"
+  },
+  "64k-0:needles": {
+   "found": 16,
+   "of": 16,
+   "wrong": [],
+   "seconds": 160.9,
+   "why": "stop"
+  },
+  "64k-0:copy-alpha": {
+   "ok": true,
+   "seconds": 133.6,
+   "why": "stop"
+  },
+  "64k-0:copy-bravo": {
+   "ok": true,
+   "seconds": 132.7,
+   "why": "stop"
+  },
+  "64k-0:copy-charlie": {
+   "ok": true,
+   "seconds": 131.4,
+   "why": "stop"
+  },
+  "64k-0:copy-dexter": {
+   "ok": true,
+   "seconds": 131.4,
+   "why": "stop"
+  },
+  "64k-1:needles": {
+   "found": 16,
+   "of": 16,
+   "wrong": [],
+   "seconds": 159.5,
+   "why": "stop"
+  },
+  "64k-1:copy-alpha": {
+   "ok": true,
+   "seconds": 135.6,
+   "why": "stop"
+  },
+  "64k-1:copy-bravo": {
+   "ok": true,
+   "seconds": 134.8,
+   "why": "stop"
+  },
+  "64k-1:copy-charlie": {
+   "ok": true,
+   "seconds": 135.4,
+   "why": "stop"
+  },
+  "64k-1:copy-dexter": {
+   "ok": true,
+   "seconds": 134.5,
+   "why": "stop"
+  }
+ }
+}

@@ -1,0 +1,63 @@
+{
+  "model": "~/llm-trellis/models/Qwen3.8-27B-exl3-2.00bpw-q8emb",
+  "runtime": "mlxl3",
+  "size_on_disk_gib": 8.877091222442687,
+  "weights_gib": 8.855171077884734,
+  "load": {
+    "ok": true,
+    "sane": true,
+    "wall_s_including_load": 2.4561201249889564,
+    "prompt": "What is the capital of France? Answer with just the city name. (chat turn)",
+    "completion": "\u2014 Thinking \u2014\nThe user is asking for the capital of France and wants just the city name. The capital of France is Paris. I should answer with just the city name as requested.\n\n\u2014 Answer \u2014\n\nParis",
+    "at": "2026-11-25 07:13:44"
+  },
+  "ppl": {
+    "ppl": 6.533896208963257,
+    "scored_tokens": 16368,
+    "top1_acc": 0.5704423264907136,
+    "n_ctx": 2048,
+    "n_chunks": 16,
+    "tokens_sha": "c206c280ac95644f",
+    "seconds": 1441.9442360000103,
+    "at": "2026-11-25 07:37:48"
+  },
+  "speed": {
+    "decode_tps": 26.0,
+    "prefill_tps": 668.2,
+    "ttft_s": 0.843,
+    "prompt_tokens": "512 + chat template",
+    "gen_tokens": 128,
+    "runs": [
+      {
+        "wall_s": 6.259985582990339,
+        "prefill_tps": 698.5,
+        "decode_tps": 28.0,
+        "ttft_s": 0.807,
+        "gen_tokens": 128
+      },
+      {
+        "wall_s": 6.661081167025259,
+        "prefill_tps": 667.6,
+        "decode_tps": 26.0,
+        "ttft_s": 0.844,
+        "gen_tokens": 128
+      },
+      {
+        "wall_s": 6.66238950000843,
+        "prefill_tps": 668.2,
+        "decode_tps": 25.9,
+        "ttft_s": 0.843,
+        "gen_tokens": 128
+      }
+    ],
+    "at": "2026-11-25 07:38:11"
+  },
+  "mem": {
+    "context_tokens": "~8192 (prompt 8032 + template + 128 generated)",
+    "peak_footprint_gib": 10.189383156597614,
+    "last_footprint_gib": 8.357549667358398,
+    "prefill_tps_8k": 687.6,
+    "decode_tps_8k": 24.7,
+    "at": "2026-11-25 07:38:30"
+  }
+}

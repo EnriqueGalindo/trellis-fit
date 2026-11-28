@@ -6,6 +6,8 @@ rarely used experts and storing the embedding table in 8 bits.
 - Write-up: [docs/index.html](docs/index.html)
 - Models: [pruned10](https://huggingface.co/meatlo4f/Qwen3.6-35B-A3B-exl3-2.08bpw-pruned10) (stock MLXL3) and
   [pruned10-q8emb](https://huggingface.co/meatlo4f/Qwen3.6-35B-A3B-exl3-2.08bpw-pruned10-q8emb) (needs the fork)
+- Also: [Qwen3.8-27B-exl3-2.00bpw-q8emb](https://huggingface.co/meatlo4f/Qwen3.8-27B-exl3-2.00bpw-q8emb), turboderp's
+  2.00 bpw quant of the dense 27B with our 8-bit embedding table (lab notebook section 20)
 - Engine fork: [EnriqueGalindo/mlxl3, branch `fit-levers`](https://github.com/EnriqueGalindo/mlxl3/tree/fit-levers)
 
 ## Rebuild the two models
@@ -41,13 +43,14 @@ calibration text itself is not in this repository.
 | `eval/run_eval.py`, `worker_*.py`, `evallib.py`, `report.py` | Perplexity, KL against a bf16 reference, speed and memory, per runtime |
 | `eval/task_gate.py` | HumanEval (sandboxed), planted-code recall, an MMLU sample |
 | `eval/gate_long.py` | Recall and exact code copy at 32k and 64k tokens |
-| `eval/server_speed.py` | Generation speed through the MLXL3 server |
+| `eval/server_speed.py`, `sustained_speed.py` | Generation speed through the MLXL3 server, short and under sustained load |
+| `eval/mem_phases.py`, `pressure_server.py` | Server memory by prompt size, and the same with memory pinned to imitate a 16 GB Mac |
 | other `eval/*.py` | One-off experiments referred to in `results/experiments_fit.md` |
 | `appworld/` | Our AppWorld model definitions and a three-part local patch (commit `42b5bcf`) |
 | `results/recipe.md` | The step-by-step recipe |
 | `results/experiments_fit.md` | The full lab notebook, including what did not work |
 | `results/raw/` | One JSON per model and runtime, and per task test |
-| `results/appworld_test_normal_pass_fail.csv` | Pass or fail per task for the four AppWorld runs |
+| `results/appworld_test_normal_pass_fail.csv`, `..._27b.csv` | Pass or fail per task for the AppWorld runs |
 
 The scripts expect this layout, with models under `../models` and engines under `../tools`, or the `MLXL3_BIN` and
 `LLAMA_DIR` environment variables.

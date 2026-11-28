@@ -1,0 +1,180 @@
+[
+ {
+  "available_target_gib": 12.5,
+  "available_measured_gib": 12.2,
+  "swap_before_gib": 4.99,
+  "models": {
+   "Qwen3.8-27B-exl3-2.00bpw-q8emb": [
+    {
+     "prompt_tokens": 679,
+     "read_prompt_s": 1.1,
+     "decode_tok_s": 25.0,
+     "second_call_s": 8.0,
+     "reply_tokens": 200,
+     "server_peak_gib": 9.63,
+     "swap_growth_gib": 0.0,
+     "compressed_growth_gib": -1.3,
+     "available_after_gib": 4.6,
+     "available_lowest_gib": 3.8,
+     "load_s": 1.4
+    },
+    {
+     "prompt_tokens": 8044,
+     "read_prompt_s": 10.4,
+     "decode_tok_s": 11.0,
+     "second_call_s": 18.1,
+     "reply_tokens": 200,
+     "server_peak_gib": 10.15,
+     "swap_growth_gib": 0.0,
+     "compressed_growth_gib": -0.02,
+     "available_after_gib": 4.0,
+     "available_lowest_gib": 3.0,
+     "load_s": 1.4
+    },
+    {
+     "prompt_tokens": 34858,
+     "read_prompt_s": 55.5,
+     "decode_tok_s": 3.0,
+     "second_call_s": 66.4,
+     "reply_tokens": 200,
+     "server_peak_gib": 11.95,
+     "swap_growth_gib": 0.45,
+     "compressed_growth_gib": -0.14,
+     "available_after_gib": 2.1,
+     "available_lowest_gib": 1.1,
+     "load_s": 1.4
+    }
+   ],
+   "Qwen3.6-35B-A3B-exl3-2.08bpw-pruned10-q8emb": [
+    {
+     "prompt_tokens": 679,
+     "read_prompt_s": 0.3,
+     "decode_tok_s": 103.4,
+     "second_call_s": 1.9,
+     "reply_tokens": 200,
+     "server_peak_gib": 9.67,
+     "swap_growth_gib": 0.0,
+     "compressed_growth_gib": 0.12,
+     "available_after_gib": 3.8,
+     "available_lowest_gib": 3.1,
+     "load_s": 2.1
+    },
+    {
+     "prompt_tokens": 8044,
+     "read_prompt_s": 2.7,
+     "decode_tok_s": 43.0,
+     "second_call_s": 4.6,
+     "reply_tokens": 200,
+     "server_peak_gib": 10.4,
+     "swap_growth_gib": 0.0,
+     "compressed_growth_gib": 0.04,
+     "available_after_gib": 3.4,
+     "available_lowest_gib": 2.6,
+     "load_s": 2.1
+    },
+    {
+     "prompt_tokens": 34858,
+     "read_prompt_s": 16.5,
+     "decode_tok_s": 8.7,
+     "second_call_s": 22.8,
+     "reply_tokens": 200,
+     "server_peak_gib": 12.44,
+     "swap_growth_gib": 0.2,
+     "compressed_growth_gib": -0.01,
+     "available_after_gib": 3.4,
+     "available_lowest_gib": 1.1,
+     "load_s": 2.1
+    }
+   ]
+  }
+ },
+ {
+  "available_target_gib": 11.0,
+  "available_measured_gib": 10.9,
+  "swap_before_gib": 5.63,
+  "models": {
+   "Qwen3.8-27B-exl3-2.00bpw-q8emb": [
+    {
+     "prompt_tokens": 679,
+     "read_prompt_s": 1.0,
+     "decode_tok_s": 23.6,
+     "second_call_s": 8.4,
+     "reply_tokens": 200,
+     "server_peak_gib": 9.59,
+     "swap_growth_gib": 0.0,
+     "compressed_growth_gib": -0.7,
+     "available_after_gib": 3.1,
+     "available_lowest_gib": 2.1,
+     "load_s": 1.5
+    },
+    {
+     "prompt_tokens": 8044,
+     "read_prompt_s": 11.0,
+     "decode_tok_s": 10.7,
+     "second_call_s": 18.7,
+     "reply_tokens": 200,
+     "server_peak_gib": 10.17,
+     "swap_growth_gib": -0.02,
+     "compressed_growth_gib": -0.24,
+     "available_after_gib": 1.9,
+     "available_lowest_gib": 1.2,
+     "load_s": 1.5
+    },
+    {
+     "prompt_tokens": 34858,
+     "read_prompt_s": 56.5,
+     "decode_tok_s": 2.9,
+     "second_call_s": 67.5,
+     "reply_tokens": 200,
+     "server_peak_gib": 11.9,
+     "swap_growth_gib": 1.5,
+     "compressed_growth_gib": -1.2,
+     "available_after_gib": 2.1,
+     "available_lowest_gib": 0.8,
+     "load_s": 1.5
+    }
+   ],
+   "Qwen3.6-35B-A3B-exl3-2.08bpw-pruned10-q8emb": [
+    {
+     "prompt_tokens": 679,
+     "read_prompt_s": 0.3,
+     "decode_tok_s": 104.2,
+     "second_call_s": 1.9,
+     "reply_tokens": 200,
+     "server_peak_gib": 9.53,
+     "swap_growth_gib": 0.0,
+     "compressed_growth_gib": 0.13,
+     "available_after_gib": 3.1,
+     "available_lowest_gib": 2.8,
+     "load_s": 2.1
+    },
+    {
+     "prompt_tokens": 8044,
+     "read_prompt_s": 2.7,
+     "decode_tok_s": 43.1,
+     "second_call_s": 4.6,
+     "reply_tokens": 200,
+     "server_peak_gib": 10.48,
+     "swap_growth_gib": 0.0,
+     "compressed_growth_gib": 0.12,
+     "available_after_gib": 2.7,
+     "available_lowest_gib": 2.0,
+     "load_s": 2.1
+    },
+    {
+     "prompt_tokens": 34858,
+     "read_prompt_s": 21.9,
+     "decode_tok_s": 10.3,
+     "second_call_s": 19.4,
+     "reply_tokens": 200,
+     "server_peak_gib": 12.24,
+     "swap_growth_gib": 0.45,
+     "compressed_growth_gib": -0.28,
+     "available_after_gib": 3.1,
+     "available_lowest_gib": 0.8,
+     "load_s": 2.1
+    }
+   ]
+  }
+ }
+]

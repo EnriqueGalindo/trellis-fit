@@ -389,3 +389,69 @@ it); no other prompt in either arm exceeded 65,536.
 
 No outside reference for Qwen3.6-35B-A3B on this split in this harness. How much of our 73% is the model and how much
 the setup (no top-p / min-p, no `reasoning_effort`, unseeded, different server) is untested.
+
+## 19. MLXL3 server speed under sustained load: tied to the pruned checkpoint
+
+`eval/sustained_speed.py`: recorded AppWorld dev requests (4k to 17k token prompts) replayed one after another for 14
+minutes against a freshly started server; decode rate from a 1-token and a 400-token call on the same prompt;
+temperature 1.0, top_k 20. Median tok/s per 2-minute window:
+
+| Engine | Model | 0-2 | 2-4 | 4-6 | 6-8 | 8-10 | 10-12 | 12-14 | 14-16 |
+|---|---|---|---|---|---|---|---|---|---|
+| Stock 2.0.19 | pruned10 | 105 | 77 | 72 | 75 | 77 | 72 | 46 | 46 |
+| Fork | pruned10-q8emb | 104 | 71 | 73 | 73 | 72 | 73 | 45 | 45 |
+| Stock 2.0.19 | unpruned 2.08 | 117 | 110 | 104 | 101 | 99 | 100 | 96 | 95 |
+
+The decay is the same on the stock engine and the fork, so the 8-bit embedding patch is not the cause. The unpruned
+checkpoint loses under 20% over the same period. Cause not isolated; untested guess: a code path specialized for 256
+experts per layer that the 230-expert checkpoint misses. Not reported upstream yet.
+
+## 20. Qwen3.8-27B (dense) at 2.00 bpw, with and without 8-bit embeddings
+
+Source: turboderp/Qwen3.8-27B-exl3, revision 2.00bpw, untouched, and the same file after `embed_q8.py`. MLXL3 with
+`MLXL3_ALLOCATOR_CACHE_MIB=512` (without it MLX's buffer cache grows to 22.5 GiB at 8k tokens and 102 GiB at 34k on a
+128 GB machine; speed is the same with the cap).
+
+| Measure | Original 2.00 bpw | 8-bit embeddings |
+|---|---|---|
+| Size on disk | 10.04 GiB | 8.86 GiB |
+| Perplexity (WikiText-2) | 6.533 | 6.534 |
+| Decode / prompt speed, M5 Max | 25-26 / 700 tok/s | 25-26 / 690 tok/s |
+| Memory after load | 9.24 GiB | 8.10 GiB |
+| Peak at 8,086 / 33,874 prompt tokens | 11.33 / 13.13 GiB | 10.10 / 12.18 GiB |
+| HumanEval (164), greedy, default (xhigh) effort | 154 (6 stuck) | 153 |
+| MMLU sample (150) | 126 | 124 |
+| Recall 6k/14k, recall 32k/64k, exact copy | 32/32, 64/64, 16/16 | 32/32, 64/64, 16/16 |
+| AppWorld test_normal (168), round-two settings, medium effort | 145 (86.3%) | 144 (85.7%) |
+
+AppWorld discordant tasks between the two: 9 original-only, 8 q8-only (p = 1.0). Pooled 289 of 336 (86.0%). No
+cut-off replies in either run; 2 tasks each hit 50 steps; largest prompt 59,015 tokens.
+
+Against the Qwen3.6 runs under the same settings: original 27B vs Qwen3.6 bf16 33 / 11 (p = 0.001); vs pruned10-q8emb
+44 / 9 (p = 1e-6).
+
+Qwen3.8's chat template takes `reasoning_effort` (xhigh default, medium, low); the fork gained `MLXL3_REASONING_EFFORT`
+to select it because the server rejects the request field. Task tests ran at xhigh, AppWorld at medium. KL against
+bf16 was not measured (the bf16 model is a 56 GB download, not fetched).
+
+## 21. Imitated 16 GB Mac, served models (`eval/pressure_server.py`)
+
+Ballast pinned until only the stated amount was available (free + file cache), then the model was loaded in the fork
+engine with `MLXL3_ALLOCATOR_CACHE_MIB=512` and sent prompts of rising size. A clean 16 GB Mac has roughly 12 to
+13 GiB available. Not imitated: the smaller Mac's GPU memory cap, chip and SSD. A first pass was discarded because
+two leftover model servers were holding memory. A 10 GiB level could not be pinned (mlock limit).
+
+| Available | Model | Prompt tokens | Server peak | Lowest available | Swap growth | Read prompt |
+|---|---|---|---|---|---|---|
+| 12.5 GiB | Qwen3.8-27B q8emb | 679 | 9.63 GiB | 3.8 GiB | 0 | 1.1 s |
+| 12.5 | Qwen3.8-27B q8emb | 8,044 | 10.15 | 3.0 | 0 | 10.4 s |
+| 12.5 | Qwen3.8-27B q8emb | 34,858 | 11.95 | 1.1 | 0.45 GiB | 55.5 s |
+| 12.5 | Qwen3.6 pruned10-q8emb | 8,044 | 10.40 | 2.6 | 0 | 2.7 s |
+| 12.5 | Qwen3.6 pruned10-q8emb | 34,858 | 12.44 | 1.1 | 0.20 | 16.5 s |
+| 11.0 | Qwen3.8-27B q8emb | 8,044 | 10.17 | 1.2 | 0 | 11.0 s |
+| 11.0 | Qwen3.8-27B q8emb | 34,858 | 11.90 | 0.8 | 1.50 | 56.5 s |
+| 11.0 | Qwen3.6 pruned10-q8emb | 8,044 | 10.48 | 2.0 | 0 | 2.7 s |
+| 11.0 | Qwen3.6 pruned10-q8emb | 34,858 | 12.24 | 0.8 | 0.45 | 21.9 s |
+
+Speeds were unchanged under pressure. Both models fit with room at 8k tokens at either level; at about 35k tokens both
+are at the edge with 12.5 GiB available and spill into swap with 11 GiB.
