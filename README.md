@@ -1,12 +1,16 @@
 # trellis-fit
 
+Tooling behind the **Jima** models. *La jima* is the agave harvest: the leaves are cut away until only the heart is
+left. The models were renamed on 2026-11-28; `pruned10-q8emb` in the notes is Jima-35B, `pruned10` is
+Jima-35B-stock, and `Qwen3.8-27B-exl3-2.00bpw-q8emb` is Jima-27B.
+
 Scripts and results for fitting a 2-bit EXL3 mixture-of-experts model into a 16 GB Apple Silicon Mac by removing
 rarely used experts and storing the embedding table in 8 bits.
 
 - Write-up: [docs/index.html](docs/index.html)
-- Models: [pruned10](https://huggingface.co/meatlo4f/Qwen3.6-35B-A3B-exl3-2.08bpw-pruned10) (stock MLXL3) and
-  [pruned10-q8emb](https://huggingface.co/meatlo4f/Qwen3.6-35B-A3B-exl3-2.08bpw-pruned10-q8emb) (needs the fork)
-- Also: [Qwen3.8-27B-exl3-2.00bpw-q8emb](https://huggingface.co/meatlo4f/Qwen3.8-27B-exl3-2.00bpw-q8emb), turboderp's
+- Models: [Jima-35B-stock](https://huggingface.co/meatlo4f/Jima-35B-stock) (stock MLXL3) and
+  [Jima-35B](https://huggingface.co/meatlo4f/Jima-35B) (needs the fork)
+- Also: [Jima-27B](https://huggingface.co/meatlo4f/Jima-27B), turboderp's
   2.00 bpw quant of the dense 27B with our 8-bit embedding table (lab notebook section 20)
 - Engine fork: [EnriqueGalindo/mlxl3, branch `fit-levers`](https://github.com/EnriqueGalindo/mlxl3/tree/fit-levers)
 
