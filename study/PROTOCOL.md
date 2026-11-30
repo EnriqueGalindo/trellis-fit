@@ -138,10 +138,11 @@ A task that needs a machine I do not own counts as not done on the Mac.
 
 ### E. What contributing to MLXL3 would buy
 
-1. **Kernel headroom.** For one Qwen3.8-27B linear layer, at batch 1 and at batch 512: the bytes per second of
-   MLXL3's EXL3 matrix multiply, MLX's own 2-bit and 4-bit affine kernels, and an fp16 matmul, against the measured
-   memory bandwidth of the same Mac. Headroom = bandwidth reached by the fastest kernel of the same bit width
-   divided by bandwidth reached by MLXL3's.
+1. **Kernel headroom.** From test B's rows of the dense 27B at 512 tokens: the bytes each engine reads per generated
+   token, times its decode speed, gives its effective bandwidth; prefill speed times two FLOPs per parameter gives
+   its effective prefill TFLOPS. The same Mac's read bandwidth and fp16 matmul throughput are measured with
+   `study/headroom.py probe`. Headroom, per bit-width group = the best other engine's figure divided by MLXL3's;
+   MLXL3's share of the Mac's bandwidth is reported beside it.
 2. **Upstream record.** For my pull requests and issues on MLXL3 (198, 222, 223; issues 195, 196): days to a first
    response and to a merge. And, from the commit history since 2026-09-01: commits by area (kernels, engine, app,
    Windows) and the number of people with merged commits.
@@ -242,6 +243,7 @@ Outcomes:
 |---|---|---|
 | 2026-11-30 | Test C ran before this protocol was frozen. | It needs no Mac and its list was fixed by a rule committed before any engine was checked. Tests A, B, D, E and F have not run. |
 | 2026-11-30 | Test C reports two shares per stack: runnable from the engine's main branch, and "a quant in its format is published". | The first run showed 11 models with MLX quants that main-branch mlx-lm cannot load (they need unmerged pull requests). Decided after seeing that output. Decision rule step 1 uses the main-branch share; the other is reported beside it. |
+| 2026-11-30 | Test E1 measured end to end from test B's speeds, not by timing one layer's kernel. | Needs no hooks into each engine's internals, so the same script covers all four. |
 | 2026-11-30 | Test F capped at one 24-hour AWS block, made conditional on test A, and its rows fixed to published quants. | Cost: the block bills $300 minimum. |
 | 2026-11-30 | Test F model named (Qwen3.5-397B-A17B) and AWS M3 Ultra added as a machine. | Test C showed MLXL3 runs none of the four models larger than it; AWS rents a 256 GiB M3 Ultra, so F can run before March. |
 | 2026-11-30 | Access redefined: a model reached through a pull request or fork counts. Decision rule step 1 now uses the "implementation anywhere" share; porting cost added to test C. | My definition of access, stated after seeing test C. Replaces the main-branch choice in the row above. |
