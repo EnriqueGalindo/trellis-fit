@@ -45,7 +45,7 @@ OUT = HERE / "results" / "b_speed.jsonl"
 PROMPT_TOKENS = (1000, 8000, 32000)
 GEN = 256
 B_ROWS = ["exl3-2.00", "gguf-IQ2_XXS", "mlx-2bit", "ik-IQ2_KT",
-          "exl3-3.00", "exl3scp-3.00", "gguf-IQ3_XXS", "gsq-IQ3_S", "mlx-3bit", "mlx-dwq-3", "ik-IQ3_KS", "nariq-3.0",
+          "exl3-3.00", "gguf-IQ3_XXS", "gsq-IQ3_S", "mlx-3bit", "mlx-dwq-3", "ik-IQ3_KS", "nariq-3.0",
           "exl3-4.00", "gguf-Q4_K_M", "mlx-4bit", "ik-IQ4_KT",
           "exl3-6.00", "gguf-Q8_0", "mlx-8bit"]
 # llama.cpp-family servers keep weights resident (mmap off) so memory is comparable with MLX engines (review R1 M5)
@@ -60,7 +60,12 @@ OVERHEAD = [
 ]
 
 
-def rows(machine: str | None, only: str | None) -> list[dict]:
+def rows(machine: str | None, only: str | None, rows_file: Path | None = None) -> list[dict]:
+    if rows_file:  # test F and other studies pass their own rows: id, runtime, abs_path
+        rs = json.loads(rows_file.read_text())
+        if only:
+            rs = [r for r in rs if r["id"] in set(only.split(","))]
+        return rs
     man = json.loads((HERE / "a_manifest.json").read_text())
     by_id = {r["id"]: r for r in man["rows"]}
     rs = [by_id[i] for i in B_ROWS] + OVERHEAD
@@ -147,7 +152,7 @@ def run(a) -> int:
     import task_gate as G
     G.CTX = 40960
     os.environ.setdefault("MLXL3_ALLOCATOR_CACHE_MIB", "512")
-    for row in rows(a.machine, a.only):
+    for row in rows(a.machine, a.only, a.rows_file):
         if not Path(row["abs_path"]).exists():
             print(f"-- {row['id']}: not downloaded")
             continue
@@ -236,9 +241,13 @@ def main() -> int:
     ap.add_argument("step", choices=("run", "table"))
     ap.add_argument("--machine", choices=("air", "m5max", "m3ultra", "studio"))
     ap.add_argument("--only")
+    ap.add_argument("--rows-file", type=Path, help="JSON list of rows (id, runtime, abs_path) instead of B_ROWS")
+    ap.add_argument("--out", type=Path, help="results file (default study/results/b_speed.jsonl)")
     ap.add_argument("--cooldown", type=int, default=90)
     ap.add_argument("--reps", type=int, default=3)
     a = ap.parse_args()
+    global OUT
+    OUT = a.out or OUT
     return run(a) if a.step == "run" else table()
 
 

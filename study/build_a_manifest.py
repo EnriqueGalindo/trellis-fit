@@ -48,10 +48,11 @@ def published() -> list[dict]:
         rows.append(dict(id=f"exl3-{b}", curve="exl3", runtime="mlxl3", repo=exl, rev=f"{b}bpw", file=None,
                          path=f"Qwen3.8-27B-exl3-{b}bpw"))
     for b in ("1.75", "2.00", "2.20", "3.00", "4.00", "5.00", "6.00"):
-        rows.append(dict(id=f"exl3scp-{b}", curve="exl3-scp", runtime="mlxl3", repo=exl, rev=f"SCP_{b}bpw", file=None,
-                         path=f"Qwen3.8-27B-exl3-SCP_{b}bpw",
-                         note="if MLXL3 cannot load it, the row runs in exllamav3 on CUDA (crosscheck runbook) and the "
-                              "curve is reported as 'EXL3, needs a CUDA engine'"))
+        rows.append(dict(id=f"exl3scp-{b}", curve="exl3-scp", runtime="exllamav3", repo=exl, rev=f"SCP_{b}bpw", file=None,
+                         path=f"Qwen3.8-27B-exl3-SCP_{b}bpw", machine="cuda",
+                         note="MLXL3 refuses fractional-K trellis tensors (linear.rs, codec.rs; checked 2026-11-30 on the "
+                              "SCP_3.00bpw headers), so this curve runs in exllamav3 on CUDA and is reported as "
+                              "'EXL3, needs a CUDA engine', outside the Mac decision"))
     bart = "bartowski/Qwen3.8-27B-GGUF"
     for q in ("IQ2_XXS", "IQ2_XS", "IQ2_M", "IQ3_XXS", "IQ3_M", "Q4_K_M", "Q5_K_M", "Q6_K", "Q8_0"):
         rows.append(dict(id=f"gguf-{q}", curve="gguf", runtime="llama", repo=bart, rev="main",
