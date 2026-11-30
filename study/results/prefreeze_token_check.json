@@ -1,0 +1,155 @@
+{
+ "gguf": "Qwen3.8-27B-IQ3_XXS.gguf",
+ "binary": "llama-tokenize",
+ "n_ctx": 2048,
+ "texts": {
+  "wiki": {
+   "text": "wiki.test.raw",
+   "reference": "qwen38-27b-bf16",
+   "as_llama_perplexity": {
+    "gguf_tokens": 297193,
+    "windows": 16,
+    "positions_compared": 16384,
+    "match": true,
+    "windows_differing": []
+   },
+   "escapes_processed": {
+    "gguf_tokens": 297193,
+    "windows": 16,
+    "positions_compared": 16384,
+    "match": true,
+    "windows_differing": []
+   },
+   "tokenize_default": {
+    "gguf_tokens": 297193,
+    "windows": 16,
+    "positions_compared": 16384,
+    "match": true,
+    "windows_differing": []
+   }
+  },
+  "chat": {
+   "text": "chat.test.raw",
+   "reference": "qwen38-27b-bf16-chat",
+   "as_llama_perplexity": {
+    "gguf_tokens": 28876,
+    "windows": 8,
+    "positions_compared": 8192,
+    "match": true,
+    "windows_differing": []
+   },
+   "escapes_processed": {
+    "gguf_tokens": 28882,
+    "windows": 8,
+    "positions_compared": 8192,
+    "match": false,
+    "first_difference": {
+     "window": 1,
+     "position": 1061,
+     "gguf_id": 197,
+     "reference_id": 4795,
+     "gguf_ids_around": [
+      1,
+      471,
+      1267,
+      281,
+      471,
+      2437,
+      7434,
+      82,
+      197,
+      94110,
+      59,
+      15,
+      6,
+      735,
+      198,
+      220
+     ],
+     "reference_ids_around": [
+      1,
+      471,
+      1267,
+      281,
+      471,
+      2437,
+      7434,
+      82,
+      4795,
+      94110,
+      59,
+      15,
+      6,
+      735,
+      198,
+      220
+     ]
+    },
+    "windows_differing": [
+     1,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   },
+   "tokenize_default": {
+    "gguf_tokens": 28882,
+    "windows": 8,
+    "positions_compared": 8192,
+    "match": false,
+    "first_difference": {
+     "window": 1,
+     "position": 1061,
+     "gguf_id": 197,
+     "reference_id": 4795,
+     "gguf_ids_around": [
+      1,
+      471,
+      1267,
+      281,
+      471,
+      2437,
+      7434,
+      82,
+      197,
+      94110,
+      59,
+      15,
+      6,
+      735,
+      198,
+      220
+     ],
+     "reference_ids_around": [
+      1,
+      471,
+      1267,
+      281,
+      471,
+      2437,
+      7434,
+      82,
+      4795,
+      94110,
+      59,
+      15,
+      6,
+      735,
+      198,
+      220
+     ]
+    },
+    "windows_differing": [
+     1,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
+  }
+ }
+}
