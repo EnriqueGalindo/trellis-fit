@@ -178,12 +178,12 @@ Rows, all published quants (nothing is quantized for this test):
 
 | Format | Engine | Quants |
 |---|---|---|
-| EXL3 | MLXL3 | 2.00 (MikeRoz, `2.00bpw_H6`), 3.0 and 3.5 (NeuroSenko, `3.0bpw`, `3.5bpw-opt`) |
-| GGUF | llama.cpp | the published quants nearest 2.0, 3.0 and 3.5 bits per weight (unsloth or bartowski) |
+| EXL3 | MLXL3 | 2.00 (MikeRoz, `2.00bpw_H6`), 3.0 and 4.0 (NeuroSenko, `3.0bpw`, `4.0bpw`) |
+| GGUF | llama.cpp | for each EXL3 row, the published file (unsloth or bartowski) nearest in size |
 | MLX | mlx-lm | the published quants nearest 2.5 and 4 bits (`m-i/...-2.592bit`, `mlx-community/...-4bit`) |
 | Anchor | llama.cpp | the largest GGUF from about 4 bits that loads with the GPU memory cap raised; if none loads, the 3.5-bit GGUF |
 
-The exact file of each GGUF row is fixed in `study/f_rows.json` before the block starts.
+The exact files are fixed in `study/f_rows.json` (2026-11-30, from published sizes, before any download).
 
 Measures per row: load time, memory after load and peak; perplexity and KL against the anchor row (16 windows of
 WikiText-2, as test A); prefill and decode at 1,000, 8,000 and 32,000 tokens, median of 3. Task tests run only on one
@@ -260,6 +260,7 @@ Outcomes:
 | 2026-11-30 | Test A: two GGUF curves, an EXL3 curve with 8-bit embeddings, tiers, task tests in tier 1 limited to one row per curve. | Task tests take about 4 hours per row on the M5 Max (measured from Stage 3's files), so the full set is weeks of machine time. |
 | 2026-11-30 | Test D3 uses Ornith-1.5-9B with the 122B config layout, not the 122B itself. | The 122B does not fit the Air; the layout is what MLXL3 rejected, not the size. |
 | 2026-11-30 | Test E1 measured end to end from test B's speeds, not by timing one layer's kernel. | Needs no hooks into each engine's internals, so the same script covers all four. |
+| 2026-11-30 | Test F's third EXL3 row is 4.0 bpw, not 3.5. | NeuroSenko's `3.5bpw-opt` branch is the same size as its `3.0bpw` branch (142.8 against 142.3 GiB). |
 | 2026-11-30 | Test F capped at one 24-hour AWS block, made conditional on test A, and its rows fixed to published quants. | Cost: the block bills $300 minimum. |
 | 2026-11-30 | Test F model named (Qwen3.5-397B-A17B) and AWS M3 Ultra added as a machine. | Test C showed MLXL3 runs none of the four models larger than it; AWS rents a 256 GiB M3 Ultra, so F can run before March. |
 | 2026-11-30 | Access redefined: a model reached through a pull request or fork counts. Decision rule step 1 now uses the "implementation anywhere" share; porting cost added to test C. | My definition of access, stated after seeing test C. Replaces the main-branch choice in the row above. |
