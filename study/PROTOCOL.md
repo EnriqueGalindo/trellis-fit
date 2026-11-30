@@ -81,6 +81,17 @@ Derived figure: for each format, fit KL against GiB and read off **the GiB neede
 `Q4_K_M` row and of the GGUF `IQ3_XXS` row.** The gap between formats at equal KL, converted to bits per weight, is
 the main number of this test.
 
+Files: `study/a_manifest.json` (every row, its source and machine), `study/run_a.py` (runs and resumes),
+`study/a_analyze.py` (the fit, the gap and condition 1, method in its header), `study/make_code_text.py` (the code
+sample, committed as `eval/code.test.raw`). Two GGUF curves: bartowski (standard llama.cpp types with imatrix) and
+unsloth (`UD` dynamic types); the best of them counts as "other". EXL3 is also given with 8-bit embeddings: one
+measured row (`exl3-3.00-q8emb`) checks that the saving costs no KL, and the curve is the measured EXL3 curve shifted
+by that saving. The best EXL3 curve counts.
+
+**Tiers.** Tier 1 is the 15 rows condition 1 needs (both anchors and the rows each curve has around the `IQ3_XXS`
+size), with task tests on the 5 rows nearest that size, one per curve. Tier 2 completes the curves and the task
+tests if time allows. The decision is made on tier 1.
+
 Noise rules:
 
 - A KL difference counts only if it is more than twice the cross-runtime noise floor from Stage 1, or 0.005,
@@ -246,6 +257,7 @@ Outcomes:
 |---|---|---|
 | 2026-11-30 | Test C ran before this protocol was frozen. | It needs no Mac and its list was fixed by a rule committed before any engine was checked. Tests A, B, D, E and F have not run. |
 | 2026-11-30 | Test C reports two shares per stack: runnable from the engine's main branch, and "a quant in its format is published". | The first run showed 11 models with MLX quants that main-branch mlx-lm cannot load (they need unmerged pull requests). Decided after seeing that output. Decision rule step 1 uses the main-branch share; the other is reported beside it. |
+| 2026-11-30 | Test A: two GGUF curves, an EXL3 curve with 8-bit embeddings, tiers, task tests in tier 1 limited to one row per curve. | Task tests take about 4 hours per row on the M5 Max (measured from Stage 3's files), so the full set is weeks of machine time. |
 | 2026-11-30 | Test D3 uses Ornith-1.5-9B with the 122B config layout, not the 122B itself. | The 122B does not fit the Air; the layout is what MLXL3 rejected, not the size. |
 | 2026-11-30 | Test E1 measured end to end from test B's speeds, not by timing one layer's kernel. | Needs no hooks into each engine's internals, so the same script covers all four. |
 | 2026-11-30 | Test F capped at one 24-hour AWS block, made conditional on test A, and its rows fixed to published quants. | Cost: the block bills $300 minimum. |

@@ -26,7 +26,10 @@ from pathlib import Path
 
 EVAL_DIR = Path(__file__).resolve().parent
 ROOT = EVAL_DIR.parent
-WIKI = EVAL_DIR / "wiki.test.raw"
+# EVAL_TEXT swaps the scored text (study test A scores a code sample too); EVAL_TEXT_TAG then keeps its
+# ppl and kld results in their own sections (ppl_<tag>, kld_<tag>) instead of overwriting WikiText's.
+WIKI = Path(os.environ["EVAL_TEXT"]) if os.environ.get("EVAL_TEXT") else EVAL_DIR / "wiki.test.raw"
+TEXT_TAG = os.environ.get("EVAL_TEXT_TAG", "")
 RAW_DIR = ROOT / "results" / "raw"
 REF_DIR = EVAL_DIR / "refs"
 
@@ -220,6 +223,8 @@ def save_section(model: str | Path, runtime: str, section: str, data: dict) -> N
     doc.setdefault("runtime", runtime)
     doc["size_on_disk_gib"] = dir_size_bytes(model) / GIB
     doc["weights_gib"] = weights_bytes(model) / GIB
+    if TEXT_TAG and section in ("ppl", "kld"):
+        section = f"{section}_{TEXT_TAG}"
     data = dict(data)
     data["at"] = time.strftime("%Y-%m-%d %H:%M:%S")
     doc[section] = data
