@@ -1,0 +1,193 @@
+# Study protocol: which engine to build on, on a Mac
+
+Status: **draft, not yet frozen.** It freezes when the commit that marks it frozen is pushed, before any result
+in `study/results/` exists. Any later change goes in the deviations log at the end, with the date and the reason.
+
+## The question
+
+Is continuing to help develop MLXL3 a good use of my time, or should I pivot to another engine now?
+
+A Mac Studio with 256 GB arrives in March 2027. Until then the machines are a 32 GB MacBook Air, a 128 GB M5 Max
+used occasionally, and rented NVIDIA machines on vast.ai.
+
+My priorities, in order:
+
+1. **Access.** The models I want run on my Mac, soon after they are released.
+2. **Ownership.** I can quantize, edit and patch models and the engine myself, on my own machine.
+3. **Performance.** Speed and memory on the hardware I own.
+
+## What is being compared
+
+| Stack | Engine | Format | Language around MLX or ggml |
+|---|---|---|---|
+| MLXL3 | MLXL3 (MLX + Metal, Rust) | EXL3 | Rust |
+| MLX | mlx-lm | MLX safetensors | Python |
+| llama.cpp | llama.cpp, Metal backend | GGUF | C++ |
+| ik_llama.cpp | ik_llama.cpp | GGUF with trellis types (`IQ2_KT`, `IQ3_KT`, `IQ4_KT`) | C++ |
+
+ik_llama.cpp is included because it is how trellis quantization reaches GGUF. If its trellis types do not run on
+Metal, it is measured for quality only, on CUDA.
+
+## What runs where
+
+| Machine | Used for | Not used for |
+|---|---|---|
+| 32 GB Air | Speed and memory at up to about 20 GiB of weights, ownership tasks | Sustained speed (it has no fan) |
+| 128 GB M5 Max | bf16 reference log-probabilities, speed checks comparable to the earlier stages | Anything that needs it on for days |
+| vast.ai (NVIDIA, Linux) | Making EXL3 quants at any bit rate, quality tests that need many runs | Any speed or memory figure; anything MLXL3 |
+| 256 GB Studio, March | Test F, and repeating test B on the machine I will keep | |
+
+**Rule for quality numbers from CUDA.** A file's quality figures from CUDA stand in for the Mac only after a
+cross-hardware check: the same file run on the Mac and on CUDA, 4 windows of WikiText-2, with mean KL between the two
+runs at or below 0.005. Each engine and format is checked once on each CUDA image used. A failed check means that
+format's quality tests run on the Mac.
+
+**vast.ai hosts are other people's machines.** Only public models and public data go on them; no tokens with write
+access.
+
+## Tests
+
+### A. Quality at equal size
+
+Model: Qwen3.8-27B (dense). If time allows, the same on Qwen3.6-35B-A3B (mixture of experts).
+
+Rows: each stack at roughly 2, 2.5, 3, 4, 5, 6 and 8 bits per weight.
+
+- EXL3: turboderp's published branches. Missing bit rates are made with exllamav3 on vast.ai.
+- GGUF: `IQ2_XXS`, `IQ2_XS`, `IQ2_M`, `IQ3_XXS`, `IQ3_M`, `Q4_K_M`, `Q5_K_M`, `Q6_K`, `Q8_0` from a published
+  imatrix quantizer, plus `IQ2_KT`, `IQ3_KT` and `IQ4_KT` made with ik_llama.cpp.
+- MLX: 2, 3, 4, 6 and 8 bits made with `mlx_lm.convert` on the Mac, plus mixed-precision and DWQ variants if the
+  installed mlx-lm offers them.
+
+Size axis: **GiB of weights as loaded**, embeddings and output head included. Nominal bits per weight are recorded
+but are not the axis, because formats count them differently.
+
+Measures, using the settings of Stages 1 to 3 (`eval/run_eval.py`):
+
+- KL against bf16: mean, 99th percentile and top-1 agreement, on WikiText-2 (16 windows of 2,048 tokens, second half
+  scored). Repeated on a code sample of the same size, because KL depends on the text.
+- Perplexity on WikiText-2.
+- HumanEval (164, greedy, 12,288-token reply limit), the MMLU sample (150) and `gate_long.py`, on every row of 4 bits
+  and below.
+
+Derived figure: for each format, fit KL against GiB and read off **the GiB needed to match the KL of the GGUF
+`Q4_K_M` row and of the GGUF `IQ3_XXS` row.** The gap between formats at equal KL, converted to bits per weight, is
+the main number of this test.
+
+Noise rules:
+
+- A KL difference counts only if it is more than twice the cross-runtime noise floor from Stage 1, or 0.005,
+  whichever is larger.
+- Task differences are tested per item, paired (McNemar, exact). Below p = 0.05 is a difference; anything else is
+  reported as no detected difference.
+
+### B. Speed and memory
+
+Rows: each stack at about 2, 4 and 8 bits per weight, Qwen3.8-27B. The Air runs the rows up to about 20 GiB; the
+M5 Max runs all.
+
+- Prompt lengths 1,000, 8,000 and 32,000 tokens; 256 generated; median of 3 after one warmup.
+- Prefill and decode tokens per second, time to first token, peak memory and memory the process cannot give back.
+- Allocator cache capped where the engine allows it (`MLXL3_ALLOCATOR_CACHE_MIB=512`, `mx.set_cache_limit`);
+  recorded either way.
+- Each run logs SoC temperature and power (`powermetrics`). On the Air, each run starts after a cool-down to a
+  fixed temperature, and Air speeds are compared only with each other.
+- Speculative decoding as an extra row where an engine has it: MTP and DFlash2 in MLXL3, a draft model in mlx-lm and
+  llama.cpp.
+
+**Outer-loop overhead.** One small model that both MLXL3 and mlx-lm support, at the same bit width, same prompt:
+decode speed, and the share of each token's time spent in GPU work against host-side work. This settles whether
+Python or Rust around MLX matters.
+
+### C. Access
+
+A list of the notable open-weight text models released between 2026-06-01 and 2026-11-30, fixed before checking
+any engine (`study/access_list.csv`). For each model and stack:
+
+- Does the engine run the architecture today? (yes / no / with a patch)
+- Is a quantized file published? On what date, and how many days after the model's release?
+- Can I make the quant myself on a Mac? (test D answers this for one model; here it is read from documentation)
+
+Score per stack: **the share of the list runnable today on a Mac**, and the median days from release to a
+runnable quant.
+
+### D. Ownership
+
+Three tasks, done on the Air for each stack, with steps, wall time, peak memory and the files touched written down:
+
+1. Quantize Qwen3.8-27B to about 4 bits myself, on the Mac, from the original weights.
+2. Edit a published quant: change the precision of the embedding table (done for EXL3 already, `embed_q8.py`).
+3. Patch the model code: make the engine load a checkpoint whose config differs from what it expects. The case is
+   Qwen3.5-122B-A10B's config, which MLXL3 rejects (Stage 2).
+
+A task that needs a machine I do not own counts as not done on the Mac.
+
+### E. What contributing to MLXL3 would buy
+
+1. **Kernel headroom.** For one Qwen3.8-27B linear layer, at batch 1 and at batch 512: the bytes per second of
+   MLXL3's EXL3 matrix multiply, MLX's own 2-bit and 4-bit affine kernels, and an fp16 matmul, against the measured
+   memory bandwidth of the same Mac. Headroom = bandwidth reached by the fastest kernel of the same bit width
+   divided by bandwidth reached by MLXL3's.
+2. **Upstream record.** For my pull requests and issues on MLXL3 (198, 222, 223; issues 195, 196): days to a first
+   response and to a merge. And, from the commit history since 2026-09-01: commits by area (kernels, engine, app,
+   Windows) and the number of people with merged commits.
+
+### F. Large model on the Studio (March)
+
+The largest mixture-of-experts model that fits the Studio only at 2 to 3 bits, in each format that runs it.
+KL against a bf16 reference made on vast.ai, the task subset from test A, and test B's speed and memory rows.
+The model is chosen from test C's list when the Studio arrives, and named here before it is downloaded.
+
+## Predictions
+
+Written before any result, so the post can say which were wrong. Edit before freezing.
+
+- Test A: EXL3 is ahead at 3 bits and below, and the formats are level from about 4 bits up.
+- Test B: llama.cpp and mlx-lm are faster than MLXL3 at every bit rate, most of all on long prompts.
+- Test B, outer loop: no meaningful difference between Python and Rust around MLX on the 27B.
+- Test C: llama.cpp runs the most of the list, mlx-lm close behind, MLXL3 well behind.
+- Test D: mlx-lm and llama.cpp complete all three tasks on the Mac; MLXL3 cannot quantize Qwen on the Mac.
+
+## Decision rule
+
+Written before any result. A, B, C, D, E refer to the tests above.
+
+### Which stack is my main stack
+
+1. Take the stacks whose test C share is within 10 points of the best.
+2. Of those, keep the ones that complete all three test D tasks on the Mac. If none does, keep the ones that complete
+   the most.
+3. Of those, pick the fastest on test B: decode at 32,000 tokens at about 4 bits, on the M5 Max.
+4. If two are within 15% on step 3, pick the one whose model code I can change without a rebuild.
+
+### Whether to keep contributing to MLXL3
+
+Keep contributing if **all** of the following hold:
+
+1. **The format earns it.** In test A, EXL3 needs at least 0.5 bits per weight less than the best other format to
+   match the `IQ3_XXS` KL level, and no task test at 3 bits or below is worse for EXL3 at matched GiB.
+2. **There is room to make it fast.** Test E headroom is at least 1.5x at batch 1 or at batch 512.
+3. **Work lands.** Test E shows a median of 14 days or less from pull request to merge.
+4. **It holds on a big model.** Test F agrees with condition 1, or test F has not run yet. In that case the decision
+   is provisional until it has.
+
+Outcomes:
+
+- **All four hold:** keep contributing, aimed at the kernels test E points to.
+- **1 holds, 2 or 3 does not:** the method is worth having on the Mac but this engine is not the place for it.
+  Pivot: take trellis quantization to the main stack chosen above (MLX custom kernels, or ik_llama.cpp's trellis
+  types on Metal).
+- **1 does not hold:** pivot. Trellis quantization does not earn its cost at the sizes I will run.
+
+## What gets published
+
+- This protocol, frozen, before results.
+- `study/results/`: one JSON per row, same layout as `results/raw/`, and a summary per test.
+- A blog post, working title "Does trellis quantization matter when you have 256 GB?", written from the summaries,
+  saying which decision rule outcome happened, including if it is not the one I expected.
+
+## Deviations log
+
+| Date | Change | Reason |
+|---|---|---|
+| | | |
