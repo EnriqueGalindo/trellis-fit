@@ -95,13 +95,18 @@ def summarize_nll(nll_sum: float, n: int) -> dict:
 
 
 def summarize_kld(klds: list[float]) -> dict:
+    """Per-token KL, in window order. Every window scores the same number of positions, so the per-window
+    means (kept for bootstrap intervals in study/a_analyze.py) are equal slices of the list."""
     q = statistics.quantiles(klds, n=100)
+    n_win = N_CHUNKS if len(klds) % N_CHUNKS == 0 else 1
+    per = len(klds) // n_win
     return {
         "kld_mean": sum(klds) / len(klds),
         "kld_median": statistics.median(klds),
         "kld_p95": q[94],
         "kld_p99": q[98],
         "kld_tokens": len(klds),
+        "kld_window_means": [sum(klds[i * per:(i + 1) * per]) / per for i in range(n_win)],
     }
 
 
@@ -156,7 +161,10 @@ class _RUsageV4(ctypes.Structure):
     ]
 
 
-_libproc = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
+try:  # macOS only; on Linux (CUDA cross-checks) everything but footprint() still works
+    _libproc = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
+except OSError:
+    _libproc = None
 GIB = 1024**3
 
 
@@ -167,6 +175,8 @@ def footprint(pid: int | None = None) -> dict:
     includes Metal/GPU allocations, which is where the model weights live.
     File-backed mmap pages are NOT included (see the llama.cpp --no-mmap note).
     """
+    if _libproc is None:
+        raise OSError("footprint() needs macOS")
     pid = os.getpid() if pid is None else pid
     ru = _RUsageV4()
     rc = _libproc.proc_pid_rusage(pid, 4, ctypes.byref(ru))
@@ -211,8 +221,11 @@ def weights_bytes(path: str | Path) -> int:
 
 
 def result_path(model: str | Path, runtime: str) -> Path:
+    # EVAL_RUNTIME_TAG separates engines that share a worker (ik_llama.cpp and forks run through worker_llama),
+    # so the same GGUF measured in two engines does not overwrite one result with the other.
+    tag = os.environ.get("EVAL_RUNTIME_TAG")
     RAW_DIR.mkdir(parents=True, exist_ok=True)
-    return RAW_DIR / f"{Path(model).name}__{runtime}.json"
+    return RAW_DIR / f"{Path(model).name}__{runtime}{'-' + tag if tag else ''}.json"
 
 
 def save_section(model: str | Path, runtime: str, section: str, data: dict) -> None:

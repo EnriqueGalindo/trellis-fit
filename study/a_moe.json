@@ -1,0 +1,10 @@
+{
+ "model": "Qwen3.6-35B-A3B",
+ "purpose": "Tier-1 consistency check on a mixture-of-experts model (review R2 M7), from Stage 3 measurements against the bf16 reference 'Qwen3.6-35B-A3B'. No new runs needed.",
+ "rule": "Interpolate the EXL3 curve's KL at the GGUF row's text size (log KL, linear in GiB, inside the EXL3 range). EXL3 is ahead on MoE if that KL is lower than the GGUF row's. A 'holds' verdict on the 27B is downgraded to 'inconclusive' if EXL3 is not ahead here.",
+ "rows": [
+  {"id": "moe-exl3-2.08", "curve": "exl3", "raw": "Qwen3.6-35B-A3B-exl3-2.08bpw__mlxl3.json", "source": "UnstableLlama/Qwen3.6-35B-A3B-exl3-2.08bpw@da5957d8cfdb87caa2950826870a295de9744c58", "text_gib": 9.654},
+  {"id": "moe-exl3-2.49", "curve": "exl3", "raw": "Qwen3.6-35B-A3B-exl3-2.49bpw__mlxl3.json", "source": "UnstableLlama/Qwen3.6-35B-A3B-exl3-2.49bpw@91a4efc46c1fece6426ece167f127d29d075f392", "text_gib": 11.248},
+  {"id": "moe-gguf-IQ2_XS", "curve": "gguf", "raw": "Qwen_Qwen3.6-35B-A3B-IQ2_XS.gguf__llama.json", "source": "bartowski/Qwen_Qwen3.6-35B-A3B-GGUF@5c2410d71524f4f72b023ce8daf7a80528226d5f:Qwen_Qwen3.6-35B-A3B-IQ2_XS.gguf", "text_gib": 10.873}
+ ]
+}

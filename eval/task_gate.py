@@ -64,11 +64,16 @@ class Server:
         req = urllib.request.Request(f"http://127.0.0.1:{self.port}/v1/chat/completions", data=json.dumps(body).encode(),
                                      headers={"Content-Type": "application/json"})
         t0 = time.time()
-        try:
-            with urllib.request.urlopen(req, timeout=900) as r:
-                d = json.loads(r.read())
-        except Exception as exc:  # keep the run going; the item counts as failed
-            return {"answer": "", "error": str(exc)[:200], "seconds": time.time() - t0}
+        for attempt in range(3):  # a server error is retried, not scored (review R1 M3)
+            try:
+                with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+                    d = json.loads(r.read())
+                break
+            except Exception as exc:  # after three tries the item is recorded with error=True, and excluded
+                err = str(exc)[:200]
+                if self.proc.poll() is not None or attempt == 2:
+                    return {"answer": "", "error": err, "seconds": time.time() - t0}
+                time.sleep(5)
         ch = d["choices"][0]; msg = ch["message"]
         ans = msg.get("content") or ""
         if "</think>" in ans:  # runtimes that leave the reasoning inline
@@ -86,6 +91,7 @@ class Server:
 
 EXTRA = json.loads(os.environ.get("GATE_BODY", "{}"))  # e.g. sampling settings merged into every request
 TOK = int(os.environ.get("GATE_TOKENS", "0"))  # reply limit override for the first attempt
+TIMEOUT = int(os.environ.get("GATE_TIMEOUT", "3600"))  # seconds per request; a 12,288-token reply on the Air needs ~25 min
 RETRY = 0  # --retry N: rerun failed items with an N-token reply limit; the first attempt is kept under "first"
 
 
@@ -95,6 +101,18 @@ def skip(done, key):
 
 def first(done, key):
     return {"first": {k: v for k, v in done[key].items() if k != "first"}} if key in done else {}
+
+
+def mmlu_pick(ans: str) -> str | None:
+    """The chosen letter: a bare letter, else "answer is X", else a bold or parenthesised letter, else the last
+    standalone letter. (Taking the last letter alone misread "A, not B" as B; review R1 minor 7.)"""
+    a = ans.strip()
+    for pat in (r"^\W*([ABCD])\W*$", r"answer(?: is)?\W{0,3}\(?([ABCD])\b", r"\*\*\(?([ABCD])\)?\*\*", r"^\(?([ABCD])\b"):
+        m = re.search(pat, a, flags=re.I | re.M)
+        if m:
+            return m.group(1).upper()
+    m = re.findall(r"\b([ABCD])\b", a)
+    return m[-1] if m else None
 
 
 # ------------------------------------------------------------------ humaneval
@@ -127,7 +145,7 @@ def run_humaneval(srv, done, limit):
                     why = "timeout"
         else:
             why = "no answer (" + str(r.get("finish") or r.get("error")) + ")"
-        done[p["task_id"]] = {"ok": passed, "why": why, "finish": r.get("finish"), "tokens": r.get("tokens"), "seconds": round(r["seconds"], 1),
+        done[p["task_id"]] = {"ok": passed, "why": why, "error": bool(r.get("error")), "finish": r.get("finish"), "tokens": r.get("tokens"), "seconds": round(r["seconds"], 1),
                               **first(done, p["task_id"])}
         yield
 
@@ -169,9 +187,8 @@ def run_mmlu(srv, done, limit):
             continue
         opts = "\n".join(f"{l}. {c}" for l, c in zip("ABCD", q["choices"]))
         r = srv.chat(f"{q['question']}\n\n{opts}\n\nAnswer with the letter of the correct option only (A, B, C or D).", RETRY or TOK or 4096)
-        m = re.findall(r"\b([ABCD])\b", r["answer"])
-        pick = m[-1] if m else None
-        done[key] = {"ok": pick == "ABCD"[q["answer"]], "pick": pick, "finish": r.get("finish"), "tokens": r.get("tokens"), "seconds": round(r["seconds"], 1),
+        pick = mmlu_pick(r["answer"])
+        done[key] = {"ok": pick == "ABCD"[q["answer"]], "pick": pick, "error": bool(r.get("error")), "finish": r.get("finish"), "tokens": r.get("tokens"), "seconds": round(r["seconds"], 1),
                      **first(done, key)}
         yield
 

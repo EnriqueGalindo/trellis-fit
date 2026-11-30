@@ -1,24 +1,38 @@
 #!/usr/bin/env python3
 """Analyse test A of study/PROTOCOL.md: quality against size, and condition 1 of the decision rule.
 
-  a_analyze.py [--raw results/raw] [--out study/results/test_a_quality]
+  a_analyze.py [--raw results/raw] [--out study/results/test_a_quality] [--boot 2000]
 
-Reads every manifest row's result file and writes <out>.md (tables and the condition-1 verdict), <out>.json and
-<out>_points.csv (one row per measured point, for charts).
+Writes <out>.md, <out>.json and <out>_points.csv. Method, fixed before results (revised after review, see the
+protocol's deviations log):
 
-Method, fixed before results:
-  - Size is the measured weights_gib. Quality is mean KL against the bf16 reference on WikiText-2.
-  - Each curve (exl3, gguf, gguf-ud, gguf-kt, mlx) keeps its Pareto points: larger files must have lower KL.
-  - The GiB a curve needs to reach a KL target is read by linear interpolation of log(KL) against GiB between its
-    two neighbouring points. A target outside a curve's measured range gives no figure for that curve.
-  - Targets: the KL of the GGUF IQ3_XXS row and of the GGUF Q4_K_M row (the manifest's anchors).
-  - EXL3 with 8-bit embeddings: the measured EXL3 curve shifted left by the embedding saving, which is measured on
-    the exl3-3.00 / exl3-3.00-q8emb pair. The shifted curve is used only if that pair's KL differs by no more than
-    the noise threshold (0.005).
-  - Gap = (GiB needed by the best non-EXL3 curve - GiB needed by the best EXL3 curve) x 8 / parameters, in bits per
-    weight. Condition 1, quality part: gap >= 0.5 at the IQ3_XXS target.
-  - Task part: every pair of task rows (EXL3 row vs each other row) is compared item by item on HumanEval and the
-    MMLU sample with an exact McNemar test. Condition 1 fails if EXL3 is worse at p < 0.05 on either.
+Size and quality
+  - Size is text_gib: bytes of the tensors used for text generation (study/sizes.py), from the manifest, or from
+    study/results/a_sizes.json for rows made locally. Bits per weight use the manifest's fixed parameter count.
+  - Quality is mean KL against the bf16 reference, separately on WikiText-2 (16 windows) and on the chat text
+    (8 windows; sections kld_chat).
+Validity
+  - Controls: every engine that a decision curve uses must have a control row (8-bit class) with mean KL at most
+    the manifest's control_max_kl, on both texts. An engine without a passing control makes the verdict "open".
+  - Rows whose token hash did not match the reference have no kld section; they are listed as excluded, not dropped
+    silently.
+Gap
+  - Each curve keeps its Pareto points. The GiB a curve needs for the anchor's KL is read by linear interpolation of
+    log(KL) against GiB between its two neighbouring points; no extrapolation.
+  - EXL3 curves for the decision: exl3 and exl3-scp as measured in MLXL3. exl3-q8emb is reported, not used.
+  - Gap = (GiB of the best other curve - GiB of the best EXL3 curve) x 8 / parameters, in bits per weight.
+  - Uncertainty: paired bootstrap over windows (the same resampled windows for every row), 90% interval.
+  - Per text: "holds" if the interval's low end is at least 0.5; "fails" if its high end is below 0.5;
+    otherwise "inconclusive". The quality verdict is the worse of the two texts (fails < inconclusive < holds).
+    Burden of proof sits with continuing on MLXL3, the option the author has a stake in, so "inconclusive" does
+    not satisfy condition 1.
+  - MoE check (study/a_moe.json): a "holds" is downgraded to "inconclusive" if EXL3 is not ahead on the MoE model.
+Tasks
+  - Rows: the anchor, the task candidate of the best EXL3 curve and of the best other curve (by GiB at the anchor's
+    WikiText KL). run_a.py runs exactly these.
+  - HumanEval and the MMLU sample, items paired, items with a server error in either row excluded.
+  - Non-inferiority: EXL3 minus best other, combined pass rate; one-sided 90% lower bound of the paired
+    difference must be above -5 points. Otherwise condition 1's task part fails.
 """
 
 from __future__ import annotations
@@ -27,127 +41,256 @@ import argparse
 import csv
 import json
 import math
+import random
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 GIB = 1024 ** 3
-NOISE = 0.005
 MAN = json.loads((HERE / "a_manifest.json").read_text())
 PARAMS = MAN["params_non_embedding"]
+TEXTS = {"wiki": "kld", "chat": "kld_chat"}
+THRESH = 0.5
+MARGIN = -0.05
+ORDER = {"fails": 0, "inconclusive": 1, "holds": 2}
+ENGINE_OF = {"mlxl3": "mlxl3", "llama": "llama", "ik": "ik", "nariq": "nariq", "mlx": "mlx", "exllamav3": "exllamav3"}
 
 
-def load_points(raw: Path) -> dict[str, dict]:
-    pts = {}
+def raw_name(r: dict) -> str:
+    """Result file of a row: engines sharing worker_llama carry EVAL_RUNTIME_TAG (run_a.py sets it)."""
+    eng = {"ik": "llama-ik", "nariq": "llama-nariq"}.get(r["runtime"], r["runtime"])
+    return f"{Path(r['path']).name}__{eng}.json"
+
+
+def load_points(raw: Path) -> tuple[dict, list]:
+    measured = {}
+    sz = HERE / "results" / "a_sizes.json"
+    if sz.exists():
+        measured = json.loads(sz.read_text())
+    pts, excluded = {}, []
     for r in MAN["rows"]:
-        eng = "llama" if r["runtime"] == "ik" else r["runtime"]
-        f = raw / f"{Path(r['path']).name}__{eng}.json"
+        f = raw / raw_name(r)
         if not f.exists():
             continue
         d = json.loads(f.read_text())
-        k = d.get("kld") or {}
-        if "kld_mean" not in k:
+        gib = measured.get(r["id"], {}).get("text_gib", r["text_gib"])
+        p = {"id": r["id"], "curve": r["curve"], "runtime": r["runtime"], "control": r.get("control", False),
+             "tasks": r.get("tasks"), "gib": gib, "bpw": gib * GIB * 8 / PARAMS,
+             "ppl": (d.get("ppl") or {}).get("ppl")}
+        for t, sec in TEXTS.items():
+            k = d.get(sec) or {}
+            p[t] = k.get("kld_mean")
+            p[t + "_w"] = k.get("kld_window_means")
+            p[t + "_p99"] = k.get("kld_p99")
+            p[t + "_top1"] = k.get("top1_agree_with_ref")
+        if p["wiki"] is None:
+            excluded.append({"id": r["id"], "why": "no WikiText KL (load failed, or token hash did not match)"})
             continue
-        pts[r["id"]] = {"id": r["id"], "curve": r["curve"], "extra": r["extra"], "gib": d["weights_gib"],
-                        "bpw_file": d["weights_gib"] * GIB * 8 / PARAMS, "kl": k["kld_mean"],
-                        "kl_p99": k.get("kld_p99"), "top1": k.get("top1_agree_with_ref"),
-                        "ppl": (d.get("ppl") or {}).get("ppl"), "kl_code": (d.get("kld_code") or {}).get("kld_mean")}
-    return pts
+        pts[r["id"]] = p
+    return pts, excluded
 
 
-def pareto(points: list[dict]) -> list[dict]:
+def pareto(points: list[dict], key: str) -> list[dict]:
     out = []
-    for p in sorted(points, key=lambda p: p["gib"]):
-        if not out or p["kl"] < out[-1]["kl"]:
+    for p in sorted((p for p in points if p.get(key) is not None), key=lambda p: p["gib"]):
+        if not out or p[key] < out[-1][key]:
             out.append(p)
     return out
 
 
-def gib_at(curve: list[dict], target: float) -> float | None:
+def gib_at(curve: list[dict], key: str, target: float) -> float | None:
     for a, b in zip(curve, curve[1:]):
-        if a["kl"] >= target >= b["kl"]:
-            la, lb, lt = math.log(a["kl"]), math.log(b["kl"]), math.log(target)
+        if a[key] >= target >= b[key]:
+            la, lb, lt = math.log(a[key]), math.log(b[key]), math.log(target)
             return a["gib"] + (b["gib"] - a["gib"]) * (la - lt) / (la - lb) if la != lb else a["gib"]
-    if curve and curve[0]["kl"] <= target and abs(curve[0]["kl"] - target) < 1e-12:
-        return curve[0]["gib"]
     return None
 
 
-def mcnemar(a: dict, b: dict) -> dict:
-    keys = sorted(set(a) & set(b))
-    only_a = sum(1 for k in keys if a[k].get("ok") and not b[k].get("ok"))
-    only_b = sum(1 for k in keys if b[k].get("ok") and not a[k].get("ok"))
-    n, lo = only_a + only_b, min(only_a, only_b)
-    p = min(1.0, 2 * sum(math.comb(n, i) for i in range(lo + 1)) / 2 ** n) if n else 1.0
-    return {"items": len(keys), "a_pass": sum(1 for k in keys if a[k].get("ok")),
-            "b_pass": sum(1 for k in keys if b[k].get("ok")), "only_a": only_a, "only_b": only_b, "p": round(p, 4)}
+def kl_at(curve: list[dict], key: str, gib: float) -> float | None:
+    for a, b in zip(curve, curve[1:]):
+        if a["gib"] <= gib <= b["gib"]:
+            t = (gib - a["gib"]) / (b["gib"] - a["gib"]) if b["gib"] != a["gib"] else 0
+            return math.exp(math.log(a[key]) + t * (math.log(b[key]) - math.log(a[key])))
+    return None
 
 
-def analyse(raw: Path, out: Path) -> dict:
-    pts = load_points(raw)
-    curves: dict[str, list[dict]] = {}
+def is_exl3(curve: str) -> bool:
+    return curve in ("exl3", "exl3-scp")
+
+
+def decision_curves(pts: dict) -> dict[str, list[dict]]:
+    out = {}
     for p in pts.values():
-        if not p["extra"] and p["curve"] != "exl3-q8emb":
-            curves.setdefault(p["curve"], []).append(p)
-    curves = {c: pareto(v) for c, v in curves.items()}
-
-    shift_note = "not measured"
-    if "exl3-3.00" in pts and "exl3-3.00-q8emb" in pts and "exl3" in curves:
-        a, b = pts["exl3-3.00"], pts["exl3-3.00-q8emb"]
-        shift = a["gib"] - b["gib"]
-        if abs(a["kl"] - b["kl"]) <= NOISE:
-            curves["exl3-q8emb"] = [dict(p, gib=p["gib"] - shift, id=p["id"] + "-q8emb(shifted)") for p in curves["exl3"]]
-            shift_note = f"used: saves {shift:.2f} GiB, KL {a['kl']:.4f} -> {b['kl']:.4f}"
-        else:
-            shift_note = f"not used: KL changed {a['kl']:.4f} -> {b['kl']:.4f}, beyond {NOISE}"
-
-    anchors = {name: pts.get(rid) for name, rid in MAN["anchors"].items()}
-    targets = {}
-    for name, anc in anchors.items():
-        if not anc:
-            targets[name] = {"anchor": MAN["anchors"][name], "kl": None}
+        if p["control"] or p["curve"] in MAN.get("decision_curves_exclude", []):
             continue
-        need = {c: gib_at(v, anc["kl"]) for c, v in curves.items()}
-        ex = [g for c, g in need.items() if c.startswith("exl3") and g is not None]
-        ot = [(g, c) for c, g in need.items() if not c.startswith("exl3") and g is not None]
-        gap = None
-        if ex and ot:
-            gap = (min(ot)[0] - min(ex)) * GIB * 8 / PARAMS
-        targets[name] = {"anchor": MAN["anchors"][name], "kl": anc["kl"],
-                         "gib_needed": {c: (round(g, 2) if g is not None else None) for c, g in need.items()},
-                         "best_other": min(ot)[1] if ot else None,
-                         "gap_bpw": round(gap, 3) if gap is not None else None}
+        if (is_exl3(p["curve"]) and p["runtime"] != "mlxl3") or p["curve"] == "exl3-crosscheck":
+            continue
+        out.setdefault(p["curve"], []).append(p)
+    return out
 
-    task_rows = [r["id"] for r in MAN["rows"] if r.get("tasks") == "tier1"]
-    gates = {}
-    for rid in task_rows:
-        f = raw / f"gate__A-{rid}.json"
+
+def gap_for(curves: dict, key: str, anchor_kl: float) -> tuple[float | None, dict, str | None, str | None]:
+    need = {}
+    for c, ps in curves.items():
+        need[c] = gib_at(pareto(ps, key), key, anchor_kl)
+    ex = [(g, c) for c, g in need.items() if is_exl3(c) and g is not None]
+    ot = [(g, c) for c, g in need.items() if not is_exl3(c) and g is not None]
+    if not ex or not ot:
+        return None, need, None, None
+    (ge, ce), (go, co) = min(ex), min(ot)
+    return (go - ge) * GIB * 8 / PARAMS, need, ce, co
+
+
+def bootstrap(pts: dict, text: str, anchor_id: str, n: int, seed: int = 20261130) -> list[float]:
+    wkey = text + "_w"
+    rows = [p for p in pts.values() if p.get(wkey)]
+    if not rows or anchor_id not in pts or not pts[anchor_id].get(wkey):
+        return []
+    W = min(len(p[wkey]) for p in rows)
+    rng = random.Random(seed)
+    gaps = []
+    for _ in range(n):
+        idx = [rng.randrange(W) for _ in range(W)]
+        bp = {}
+        for p in rows:
+            q = dict(p)
+            q[text] = sum(p[wkey][i] for i in idx) / W
+            bp[p["id"]] = q
+        g, *_ = gap_for(decision_curves(bp), text, bp[anchor_id][text])
+        if g is not None:
+            gaps.append(g)
+    return gaps
+
+
+def verdict_from(lo: float | None, hi: float | None) -> str:
+    if lo is None:
+        return "open"
+    return "holds" if lo >= THRESH else "fails" if hi < THRESH else "inconclusive"
+
+
+def controls(pts: dict, used_runtimes: set[str]) -> dict:
+    lim = MAN.get("control_max_kl", 0.02)
+    res = {}
+    for rt in sorted(used_runtimes):
+        cs = [p for p in pts.values() if p["control"] and p["runtime"] == rt]
+        ok = [p for p in cs if p["wiki"] is not None and p["wiki"] <= lim and (p["chat"] is None or p["chat"] <= lim)]
+        res[rt] = {"rows": [p["id"] for p in cs], "pass": bool(ok),
+                   "kl": {p["id"]: (p["wiki"], p["chat"]) for p in cs}}
+    return res
+
+
+def moe_check() -> dict:
+    m = json.loads((HERE / "a_moe.json").read_text())
+    raw = ROOT / "results" / "raw"
+    pts = []
+    for r in m["rows"]:
+        f = raw / r["raw"]
         if f.exists():
-            gates[rid] = json.loads(f.read_text())
-    pairs = []
-    for e in [r for r in gates if r.startswith("exl3")]:
-        for o in [r for r in gates if not r.startswith("exl3")]:
-            for task in ("humaneval", "mmlu"):
-                if task in gates[e] and task in gates[o]:
-                    pairs.append({"exl3": e, "other": o, "task": task, **mcnemar(gates[e][task], gates[o][task])})
-    worse = [p for p in pairs if p["only_b"] > p["only_a"] and p["p"] < 0.05]
+            k = json.loads(f.read_text()).get("kld") or {}
+            if "kld_mean" in k:
+                pts.append({"id": r["id"], "curve": r["curve"], "gib": r["text_gib"], "wiki": k["kld_mean"]})
+    ex = pareto([p for p in pts if p["curve"] == "exl3"], "wiki")
+    gg = [p for p in pts if p["curve"] == "gguf"]
+    if not ex or not gg:
+        return {"state": "missing data", "points": pts}
+    g = gg[0]
+    e = kl_at(ex, "wiki", g["gib"])
+    return {"state": "ahead" if e is not None and e < g["wiki"] else ("not ahead" if e is not None else "no overlap"),
+            "exl3_kl_at_gguf_size": e, "gguf": g, "points": pts}
 
-    q3 = targets.get("q3", {})
-    if q3.get("gap_bpw") is None:
-        verdict = "open: the IQ3_XXS-level gap could not be computed yet"
-    elif q3["gap_bpw"] >= 0.5 and not worse:
-        verdict = "holds: EXL3 saves at least 0.5 bits per weight at the IQ3_XXS level, and no task test is worse"
-    elif q3["gap_bpw"] >= 0.5:
-        verdict = "fails on tasks: the KL gap is there, but EXL3 is worse on a task test"
+
+def paired(a: dict, b: dict) -> dict:
+    keys = [k for k in sorted(set(a) & set(b)) if not a[k].get("error") and not b[k].get("error")]
+    d = [(1 if a[k].get("ok") else 0) - (1 if b[k].get("ok") else 0) for k in keys]
+    n = len(d)
+    if not n:
+        return {"items": 0}
+    mean = sum(d) / n
+    sd = math.sqrt(sum((x - mean) ** 2 for x in d) / (n - 1)) if n > 1 else 0.0
+    lo = mean - 1.2816 * sd / math.sqrt(n)
+    return {"items": n, "a_pass": sum(1 for k in keys if a[k].get("ok")), "b_pass": sum(1 for k in keys if b[k].get("ok")),
+            "diff": round(mean, 4), "lower_90": round(lo, 4)}
+
+
+def tasks_rows(pts: dict, best_ex: str | None, best_ot: str | None) -> list[str]:
+    anchor = MAN["anchors"]["q3"]
+    cand = {r["curve"]: r["id"] for r in MAN["rows"] if r.get("tasks") == "candidate"}
+    out = [anchor]
+    for c in (best_ex, best_ot):
+        if c and cand.get(c) and cand[c] not in out:
+            out.append(cand[c])
+    return out
+
+
+def task_part(raw: Path, ex_row: str | None, ot_row: str | None) -> dict:
+    if not ex_row or not ot_row:
+        return {"state": "open", "why": "rows not chosen yet"}
+    ga, gb = raw / f"gate__A-{ex_row}.json", raw / f"gate__A-{ot_row}.json"
+    if not ga.exists() or not gb.exists():
+        return {"state": "open", "why": f"task results missing for {ex_row} or {ot_row}"}
+    A, B = json.loads(ga.read_text()), json.loads(gb.read_text())
+    both = {}
+    for t in ("humaneval", "mmlu"):
+        both.update({f"{t}:{k}": v for k, v in (A.get(t) or {}).items()})
+    other = {}
+    for t in ("humaneval", "mmlu"):
+        other.update({f"{t}:{k}": v for k, v in (B.get(t) or {}).items()})
+    comb = paired(both, other)
+    per = {t: paired(A.get(t) or {}, B.get(t) or {}) for t in ("humaneval", "mmlu")}
+    state = "open" if not comb.get("items") else ("non-inferior" if comb["lower_90"] > MARGIN else "not shown non-inferior")
+    return {"state": state, "exl3_row": ex_row, "other_row": ot_row, "combined": comb, "per_task": per}
+
+
+def analyse(raw: Path, out: Path, n_boot: int) -> dict:
+    pts, excluded = load_points(raw)
+    anchor_id = MAN["anchors"]["q3"]
+    curves = decision_curves(pts)
+    used_rt = {p["runtime"] for ps in curves.values() for p in ps}
+    ctl = controls(pts, used_rt)
+    texts = {}
+    best = {}
+    for t in TEXTS:
+        anc = pts.get(anchor_id, {}).get(t)
+        if anc is None:
+            texts[t] = {"state": "open", "why": "anchor not measured"}
+            continue
+        g, need, ce, co = gap_for(curves, t, anc)
+        boots = sorted(bootstrap(pts, t, anchor_id, n_boot))
+        lo = boots[int(0.05 * len(boots))] if boots else None
+        hi = boots[int(0.95 * len(boots)) - 1] if boots else None
+        texts[t] = {"anchor_kl": anc, "gap_bpw": g, "ci90": [lo, hi], "boot_n": len(boots),
+                    "best_exl3": ce, "best_other": co,
+                    "gib_needed": {c: (round(v, 3) if v is not None else None) for c, v in need.items()},
+                    "state": verdict_from(lo, hi) if g is not None else "open"}
+        if t == "wiki":
+            best = {"exl3": ce, "other": co}
+    xc = {}
+    if "xcheck-exl3-3.00" in pts and "exl3-3.00" in pts:
+        a, b = pts["exl3-3.00"]["wiki"], pts["xcheck-exl3-3.00"]["wiki"]
+        xc = {"mlxl3": a, "exllamav3": b, "diff": b - a, "pass": abs(b - a) <= 0.005}
+    q = min((texts[t]["state"] for t in TEXTS), key=lambda s: ORDER.get(s, -1))
+    moe = moe_check()
+    if q == "holds" and moe["state"] != "ahead":
+        q = "inconclusive"
+    bad_ctl = [rt for rt, c in ctl.items() if not c["pass"]]
+    if bad_ctl:
+        q = "open"
+    trows = tasks_rows(pts, best.get("exl3"), best.get("other"))
+    cand = {r["curve"]: r["id"] for r in MAN["rows"] if r.get("tasks") == "candidate"}
+    tp = task_part(raw, cand.get(best.get("exl3")), cand.get(best.get("other")))
+    if q == "holds":
+        cond1 = "holds" if tp["state"] == "non-inferior" else ("open" if tp["state"] == "open" else "fails on tasks")
     else:
-        verdict = f"fails: EXL3 saves {q3['gap_bpw']:.2f} bits per weight at the IQ3_XXS level, under 0.5"
-
-    res = {"verdict_condition_1": verdict, "targets": targets, "embedding_shift": shift_note,
-           "task_pairs": pairs, "curves": {c: [p["id"] for p in v] for c, v in curves.items()},
+        cond1 = q
+    res = {"condition_1": cond1, "quality_part": q, "texts": texts, "moe_check": moe, "controls": ctl,
+           "crosscheck": xc or {"state": "not run"},
+           "controls_failing": bad_ctl, "task_rows": trows, "task_part": tp, "excluded": excluded,
            "points": list(pts.values())}
-    out.with_suffix(".json").write_text(json.dumps(res, indent=1) + "\n")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.with_suffix(".json").write_text(json.dumps(res, indent=1, default=str) + "\n")
     with open(f"{out}_points.csv", "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=["id", "curve", "extra", "gib", "bpw_file", "kl", "kl_p99", "top1", "ppl", "kl_code"])
+        cols = ["id", "curve", "runtime", "control", "gib", "bpw", "wiki", "wiki_p99", "wiki_top1", "chat", "ppl"]
+        w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
         w.writeheader()
         w.writerows(sorted(pts.values(), key=lambda p: (p["curve"], p["gib"])))
     write_md(res, out.with_suffix(".md"))
@@ -155,27 +298,36 @@ def analyse(raw: Path, out: Path) -> dict:
 
 
 def write_md(res: dict, path: Path) -> None:
-    L = ["# Test A: quality against size, Qwen3.8-27B", "",
-         f"Generated by `study/a_analyze.py`. Condition 1 of the decision rule: **{res['verdict_condition_1']}**.", "",
-         "## Measured points", "",
-         "| Row | Curve | GiB | bpw of file | KL mean | KL p99 | Top-1 | PPL | KL on code |", "|---|---|---|---|---|---|---|---|---|"]
     f = lambda x, n=4: "" if x is None else f"{x:.{n}f}"  # noqa: E731
+    L = ["# Test A: quality against size, Qwen3.8-27B", "",
+         f"Generated by `study/a_analyze.py`. **Condition 1: {res['condition_1']}** "
+         f"(quality part: {res['quality_part']}; task part: {res['task_part']['state']}).", ""]
+    if res["controls_failing"]:
+        L += [f"Controls failing or missing for: {', '.join(res['controls_failing'])}. Their rows cannot decide.", ""]
+    L += ["## Gap at the IQ3_XXS anchor's KL", "", "| Text | Anchor KL | Gap (bpw) | 90% interval | Best EXL3 | Best other | Verdict |",
+          "|---|---|---|---|---|---|---|"]
+    for t, v in res["texts"].items():
+        ci = v.get("ci90") or [None, None]
+        L.append(f"| {t} | {f(v.get('anchor_kl'))} | {f(v.get('gap_bpw'), 3)} | {f(ci[0], 3)} to {f(ci[1], 3)} | "
+                 f"{v.get('best_exl3')} | {v.get('best_other')} | {v['state']} |")
+    m = res["moe_check"]
+    xc = res["crosscheck"]
+    xs = (f"MLXL3 {xc['mlxl3']:.4f}, exllamav3 {xc['exllamav3']:.4f}, " + ("same within 0.005" if xc["pass"] else
+          "differ by more than 0.005: MLXL3's engine, not the format, accounts for part of EXL3's KL")) if "pass" in xc else "not run"
+    L += ["", f"MoE check (Qwen3.6-35B-A3B): {m['state']}.", f"Format vs engine (exl3-3.00 in MLXL3 and in exllamav3): {xs}.",
+          "", "## Points", "",
+          "| Row | Curve | Engine | Text GiB | bpw | KL wiki | p99 | top-1 | KL chat | PPL |", "|---|---|---|---|---|---|---|---|---|---|"]
     for p in sorted(res["points"], key=lambda p: (p["curve"], p["gib"])):
-        L.append(f"| {p['id']}{' (extra)' if p['extra'] else ''} | {p['curve']} | {f(p['gib'], 2)} | {f(p['bpw_file'], 2)} | "
-                 f"{f(p['kl'])} | {f(p['kl_p99'], 3)} | {f(p['top1'], 3)} | {f(p['ppl'], 3)} | {f(p['kl_code'])} |")
-    L += ["", "## GiB needed to match each anchor's KL", "",
-          f"EXL3 with 8-bit embeddings: {res['embedding_shift']}.", ""]
-    for name, t in res["targets"].items():
-        L.append(f"**{name} ({t['anchor']}, KL {f(t.get('kl'))})**: gap {t.get('gap_bpw')} bits per weight in EXL3's favour"
-                 f" (best other curve: {t.get('best_other')}).")
-        L.append("")
-        for c, g in (t.get("gib_needed") or {}).items():
-            L.append(f"- {c}: {g if g is not None else 'outside its measured range'} GiB")
-        L.append("")
-    L += ["## Task tests, item by item", "", "| EXL3 row | Other row | Task | EXL3 passed | Other passed | Only EXL3 | Only other | p |",
-          "|---|---|---|---|---|---|---|---|"]
-    for p in res["task_pairs"]:
-        L.append(f"| {p['exl3']} | {p['other']} | {p['task']} | {p['a_pass']} | {p['b_pass']} | {p['only_a']} | {p['only_b']} | {p['p']} |")
+        L.append(f"| {p['id']}{' (control)' if p['control'] else ''} | {p['curve']} | {p['runtime']} | {f(p['gib'], 2)} | "
+                 f"{f(p['bpw'], 2)} | {f(p['wiki'])} | {f(p['wiki_p99'], 3)} | {f(p['wiki_top1'], 3)} | {f(p['chat'])} | {f(p['ppl'], 3)} |")
+    if res["excluded"]:
+        L += ["", "Excluded: " + "; ".join(f"{e['id']} ({e['why']})" for e in res["excluded"])]
+    tp = res["task_part"]
+    L += ["", "## Task tests", "", f"Rows: {', '.join(res['task_rows'])}. State: {tp['state']}."]
+    if tp.get("combined"):
+        c = tp["combined"]
+        L.append(f"Combined HumanEval + MMLU, {c['items']} paired items: EXL3 {c['a_pass']}, other {c['b_pass']}, "
+                 f"difference {c['diff']:+.3f}, one-sided 90% lower bound {c['lower_90']:+.3f} (margin {MARGIN:+.2f}).")
     path.write_text("\n".join(L) + "\n")
 
 
@@ -183,11 +335,13 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--raw", type=Path, default=ROOT / "results" / "raw")
     ap.add_argument("--out", type=Path, default=HERE / "results" / "test_a_quality")
+    ap.add_argument("--boot", type=int, default=2000)
     a = ap.parse_args()
-    res = analyse(a.raw, a.out)
-    print(res["verdict_condition_1"])
-    for name, t in res["targets"].items():
-        print(name, t.get("kl"), t.get("gib_needed"), "gap", t.get("gap_bpw"))
+    res = analyse(a.raw, a.out, a.boot)
+    print("condition 1:", res["condition_1"], "| quality:", res["quality_part"], "| tasks:", res["task_part"]["state"])
+    for t, v in res["texts"].items():
+        print(t, v.get("state"), "gap", v.get("gap_bpw"), "ci", v.get("ci90"), v.get("best_exl3"), v.get("best_other"))
+    print("task rows:", res["task_rows"], "| MoE:", res["moe_check"]["state"])
     return 0
 
 
