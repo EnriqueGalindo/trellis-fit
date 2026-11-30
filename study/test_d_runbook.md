@@ -135,6 +135,21 @@ and the note says so. A stack that loads the variant with no change is done with
 patch the engine (MLXL3's config struct is in `native/src/qwen35.rs`), rebuild, and run the same command again.
 Record the build with `$L run` (so its time is counted) and the patch with a note giving lines and files.
 
+## D4. Port an architecture to MLXL3, time-boxed at 16 hours
+
+The case: `hy_v3`. Hy-Memory-30B-A3B has a published EXL3 quant that fits the Air, and the same architecture is
+Hy3 (299B), which fits 256 GB. MLXL3 `4b095ea8` does not support it; mlx-lm has it only in pull request 1211.
+
+- Start a timer. Work in a branch of the MLXL3 fork. Count only hands-on hours (a coding assistant may help, as it
+  would in real work).
+- Done means: the EXL3 quant of Hy-Memory-30B-A3B loads and answers "The capital of France is" correctly, and its
+  perplexity on 4 WikiText windows is within 2% of the same quant in exllamav3 (`EVAL_CHUNKS=4`; the CUDA number
+  comes from the cross-check machine).
+- Stop at 16 hours whether done or not.
+- Record: `$L note --stack mlxl3 --task D3 --result done|failed --minutes M --lines N --files ... --text "D4: ..."`
+  (D4 is recorded under D3's slot in the recorder, with the "D4:" prefix).
+- For comparison, record the size of mlx-lm PR 1211 (files and lines changed) with a note under `--stack mlx`.
+
 ## Writing it up
 
 ```sh
