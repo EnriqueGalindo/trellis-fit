@@ -14,14 +14,11 @@
  },
  "kernels_only_commits": 0,
  "by_author": {
-  "0xZKnw": 1009,
+  "0xZKnw": 1021,
   "Lucas Bauduin": 137,
   "Justin Olivier": 16,
-  "ZK": 12,
-  "Codex": 7,
-  "Claude": 6,
-  "Enrique Galindo": 5,
-  "copilot-swe-agent[bot]": 1
+  "(tools)": 14,
+  "Enrique Galindo": 5
  },
  "by_month": {
   "2026-09": 132,

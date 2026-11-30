@@ -66,6 +66,19 @@ a refusal is expected:
 $L note --stack mlxl3 --task D1 --result not-possible --text "Quantization Studio: <its exact message>"
 ```
 
+EXL3 has a second route on the Mac: the PonyExl3 converter used in Stage 1 (`ponyexl3-convert`, vendored in
+MLXL3's desktop app). Try it on the same source and record the result under `mlxl3` with a note saying which
+converter ran (review R2 M8). Stage 1 found its one-command path worse than turboderp's quants, so if it runs, put
+its output into test A as an extra row rather than replacing the published EXL3 rows.
+
+### D1b. Quantize a model larger than the Mac's memory
+
+On the 256 GB Studio the models worth quantizing yourself will not fit in memory as bf16. On the Air, the same
+question at small scale: quantize Qwen3.6-35B-A3B (bf16, about 67 GB) on the 32 GB Air with each stack's own tool
+(`mlx_lm.convert`, `convert_hf_to_gguf.py` plus `llama-quantize`, MLXL3's Quantization Studio or PonyExl3). Record
+with `--task D1` and a note starting "D1b:". Stop a run that pushes more than 20 GB into swap and record it as
+failed.
+
 If any stack fails, record the error with a note, and try at most one fix. Record the fix as its own note with the
 lines and minutes it took.
 

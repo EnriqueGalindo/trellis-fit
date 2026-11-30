@@ -13,7 +13,11 @@ mlx-lm, both about 4 bits; made with each stack's own converter, see test D). Ea
     engine can reuse a cached prefix): one warm-up, then --reps streamed requests of 256 tokens, greedy;
   - prefill tok/s = prompt tokens / time to first token; decode tok/s = (tokens - 1) / (last - first token);
   - the server's peak memory footprint over the row (sampled every 0.5 s), and its footprint after load;
-  - a cool-down before each row (--cooldown seconds; use 180 on the Air, which has no fan).
+  - a cool-down before each row (--cooldown seconds; use 180 on the Air, which has no fan), and thermal pressure
+    recorded before and after;
+  - llama.cpp-family servers with mmap off, so their memory is comparable with MLX engines;
+  - agent_request_s: time for a 32,000-token prompt and a 1,000-token reply, from the 32k-prompt rates; this is
+    what the main-stack rule ranks on.
 
 Results go to study/results/b_speed.jsonl (one line per row, per machine); `table` prints them as Markdown.
 """
@@ -25,6 +29,7 @@ import json
 import os
 import platform
 import random
+import subprocess
 import sys
 import threading
 import time
@@ -40,13 +45,18 @@ OUT = HERE / "results" / "b_speed.jsonl"
 PROMPT_TOKENS = (1000, 8000, 32000)
 GEN = 256
 B_ROWS = ["exl3-2.00", "gguf-IQ2_XXS", "mlx-2bit", "ik-IQ2_KT",
+          "exl3-3.00", "exl3scp-3.00", "gguf-IQ3_XXS", "gsq-IQ3_S", "mlx-3bit", "mlx-dwq-3", "ik-IQ3_KS", "nariq-3.0",
           "exl3-4.00", "gguf-Q4_K_M", "mlx-4bit", "ik-IQ4_KT",
           "exl3-6.00", "gguf-Q8_0", "mlx-8bit"]
+# llama.cpp-family servers keep weights resident (mmap off) so memory is comparable with MLX engines (review R1 M5)
+NO_MMAP = {"llama": "--load-mode none", "ik": "--no-mmap", "nariq": "--no-mmap"}
 OVERHEAD = [
+    # Engine overhead on a tiny model. The formats differ (EXL3 vs MLX affine) and cannot be matched, so this is
+    # reported as engine-plus-format overhead, not as Python against Rust alone (review R1 M5).
     {"id": "lfm2.5-1.2b-exl3-4", "runtime": "mlxl3", "path": "LFM2.5-1.2B-Instruct-exl3-4.0bpw", "machine": "air",
-     "source": "self: MLXL3 Quantization Studio, 4 bpw"},
+     "source": "self: MLXL3 Quantization Studio, 4 bpw", "text_gib": 0.8, "embed_gib": 0.0},
     {"id": "lfm2.5-1.2b-mlx-4", "runtime": "mlx", "path": "mlx/LFM2.5-1.2B-Instruct-4bit", "machine": "air",
-     "source": "self: mlx_lm.convert -q --q-bits 4"},
+     "source": "self: mlx_lm.convert -q --q-bits 4", "text_gib": 0.7, "embed_gib": 0.0},
 ]
 
 
@@ -65,12 +75,29 @@ def rows(machine: str | None, only: str | None) -> list[dict]:
     return rs
 
 
+RNG = random.Random(20261130)  # seeded: the same prompts every run (review R1 minor 14)
+
+
 def prompt_text(tokens: int) -> str:
     import evallib as E
     words = E.WIKI.read_text(encoding="utf-8").split()
-    # about 0.75 words per token for English prose; the server reports the true count
+    # about 0.75 words per token for English prose; the server reports the true count. A unique number at the
+    # start stops any engine from reusing a cached prefix between requests.
     body = " ".join(words[: int(tokens * 0.75)])
-    return f"[{random.randrange(10**12)}]\n{body}\n\nSummarize the text above in detail."
+    return f"[{RNG.randrange(10**12)}]\n{body}\n\nSummarize the text above in detail."
+
+
+def thermal() -> str:
+    """macOS thermal pressure ('Nominal' when cool). powermetrics needs sudo; without it, pmset's warning level."""
+    for cmd in (["sudo", "-n", "powermetrics", "-i", "200", "-n", "1", "--samplers", "thermal"], ["pmset", "-g", "therm"]):
+        try:
+            out = subprocess.run(cmd, capture_output=True, text=True, timeout=20).stdout
+        except Exception:  # noqa: BLE001
+            continue
+        for line in out.splitlines():
+            if "pressure level" in line.lower() or "warning level" in line.lower():
+                return line.strip()
+    return "unknown"
 
 
 def stream(port: int, model_id: str, prompt: str, extra: dict, usage_option: bool = True) -> dict:
@@ -126,10 +153,14 @@ def run(a) -> int:
             continue
         env_saved = os.environ.get("LLAMA_DIR")
         runtime = row["runtime"]
-        if runtime == "ik":
-            os.environ["LLAMA_DIR"], runtime = os.environ["IK_LLAMA_DIR"], "llama"
+        if runtime in ("ik", "nariq"):
+            os.environ["LLAMA_DIR"] = os.environ["IK_LLAMA_DIR" if runtime == "ik" else "NARIQ_DIR"]
+            runtime = "llama"
         print(f"== {row['id']}: cooling down {a.cooldown} s", flush=True)
         time.sleep(a.cooldown)
+        if row["runtime"] in NO_MMAP:
+            os.environ["LLAMA_SERVER_ARGS"] = NO_MMAP[row["runtime"]]
+        thermal_before = thermal()
         t0 = time.perf_counter()
         srv = G.Server(runtime, row["abs_path"], f"B-{row['id']}")
         load_s = time.perf_counter() - t0
@@ -163,6 +194,11 @@ def run(a) -> int:
                 print(f"   {n:>6} tokens: prefill {res['by_prompt'][str(n)]['prefill_tps']} tok/s, "
                       f"decode {res['by_prompt'][str(n)]['decode_tps']} tok/s", flush=True)
             res["peak_gib"] = round(peak[0], 2)
+            res["thermal_before"], res["thermal_after"] = thermal_before, thermal()
+            res["llama_server_args"] = os.environ.get("LLAMA_SERVER_ARGS")
+            p32, d32 = res["by_prompt"]["32000"].get("prefill_tps"), res["by_prompt"]["32000"].get("decode_tps")
+            # an agent-shaped request: 32,000-token prompt, 1,000-token reply (review R2 M9)
+            res["agent_request_s"] = round(32000 / p32 + 1000 / d32, 1) if p32 and d32 else None
             res["at"] = time.strftime("%Y-%m-%d %H:%M:%S")
             OUT.parent.mkdir(parents=True, exist_ok=True)
             with OUT.open("a") as f:
@@ -171,6 +207,7 @@ def run(a) -> int:
             stop.set()
             srv.proc.terminate()
             srv.proc.wait()
+            os.environ.pop("LLAMA_SERVER_ARGS", None)
             if env_saved is None:
                 os.environ.pop("LLAMA_DIR", None)
             else:
@@ -182,14 +219,15 @@ def table() -> int:
     if not OUT.exists():
         print("no results yet")
         return 0
-    print("| Machine | Row | Engine | Loaded GiB | Peak GiB | Prefill 1k / 8k / 32k | Decode 1k / 8k / 32k |")
-    print("|---|---|---|---|---|---|---|")
+    print("| Machine | Row | Engine | Loaded GiB | Peak GiB | Prefill 1k / 8k / 32k | Decode 1k / 8k / 32k | Agent request (s) | Thermal |")
+    print("|---|---|---|---|---|---|---|---|---|")
     for line in OUT.read_text().splitlines():
         r = json.loads(line)
         bp = r["by_prompt"]
         pre = " / ".join(str(bp.get(str(n), {}).get("prefill_tps")) for n in PROMPT_TOKENS)
         dec = " / ".join(str(bp.get(str(n), {}).get("decode_tps")) for n in PROMPT_TOKENS)
-        print(f"| {r['machine']} | {r['id']} | {r['runtime']} | {r['loaded_gib']} | {r.get('peak_gib')} | {pre} | {dec} |")
+        print(f"| {r['machine']} | {r['id']} | {r['runtime']} | {r['loaded_gib']} | {r.get('peak_gib')} | {pre} | {dec} | "
+              f"{r.get('agent_request_s')} | {r.get('thermal_after')} |")
     return 0
 
 

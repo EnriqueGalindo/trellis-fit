@@ -34,6 +34,8 @@ from datetime import datetime
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+# The same person under two names, and automated authors (review R1 minor 12)
+ALIASES = {"ZK": "0xZKnw", "Codex": "(tools)", "Claude": "(tools)", "copilot-swe-agent[bot]": "(tools)"}
 KERNEL_NAME = re.compile(r"kernel|matmul|qmv|gemm|codec|trellis|shader", re.I)
 
 
@@ -76,7 +78,7 @@ def history(clone: Path, since: str, out: Path) -> None:
         print(f"warning: the clone's history starts {oldest}, after {since}; deepen it first", file=sys.stderr)
     by_area = Counter(a for c in commits for a in c["areas"])
     only_kernels = sum(1 for c in commits if c["areas"] == ["kernels"])
-    by_author = Counter(c["author"] for c in commits)
+    by_author = Counter(ALIASES.get(c["author"], c["author"]) for c in commits)
     by_month = Counter(c["date"][:7] for c in commits)
     head = subprocess.run(["git", "-C", str(clone), "log", "-1", "--format=%h %cs"],
                           capture_output=True, text=True).stdout.strip()
@@ -145,11 +147,19 @@ def timings(repo: str, prs: list[int], issues: list[int], author: str | None, ou
             print(f"{kind} {n:>4} {rows[-1]['state']:<6} merged={rows[-1]['merged']!s:<5} "
                   f"response {rows[-1]['days_to_first_response']} d, done {rows[-1]['days_to_merge_or_close']} d  {it['title'][:60]}")
     merged = sorted(r["days_to_merge_or_close"] for r in rows if r["kind"] == "pr" and r["merged"])
+    now = datetime.utcnow().isoformat() + "Z"
+    # Open pull requests count at their age so far, a lower bound on their time to merge; closed-unmerged ones
+    # count as never merged (review R1 M7). Condition 3 of the decision rule uses this median.
+    censored = sorted(
+        (r["days_to_merge_or_close"] if r["merged"] else days(r["opened"], now)) if r["state"] == "open" or r["merged"]
+        else float("inf") for r in rows if r["kind"] == "pr")
     result = {"repo": repo, "rows": rows,
               "median_days_pr_to_merge": merged[len(merged) // 2] if merged else None,
+              "median_days_including_open_and_unmerged": censored[len(censored) // 2] if censored else None,
               "prs_merged": len(merged), "prs_total": sum(r["kind"] == "pr" for r in rows)}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=1) + "\n")
+    print(f"median days to merge, open and unmerged PRs included: {result['median_days_including_open_and_unmerged']}")
     print(f"median days from PR to merge: {result['median_days_pr_to_merge']} "
           f"({result['prs_merged']} of {result['prs_total']} merged)")
 

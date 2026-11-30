@@ -14,7 +14,7 @@ Results (per item, so two models can be compared item by item) go to results/raw
 """
 from __future__ import annotations
 
-import argparse, gzip, json, os, random, re, signal, socket, subprocess, sys, tempfile, time, urllib.request
+import argparse, gzip, json, os, random, re, shlex, signal, socket, subprocess, sys, tempfile, time, urllib.request
 from pathlib import Path
 
 import evallib as E
@@ -39,6 +39,7 @@ class Server:
         elif runtime == "llama":
             d = Path(os.environ.get("LLAMA_DIR", tools / "llama.cpp" / "llama-b12608"))
             cmd = [str(d / "llama-server"), "-m", model, "-c", str(CTX), "-ngl", "999", "-np", "1", "-fit", "off", "--port", str(self.port)]
+            cmd += shlex.split(os.environ.get("LLAMA_SERVER_ARGS", ""))  # e.g. mmap off for memory (study test B)
             self.health, self.model_id = "/health", "gguf"
         elif runtime == "mlx":
             cmd = [sys.executable, "-m", "mlx_lm", "server", "--model", model, "--port", str(self.port)]
