@@ -12,7 +12,8 @@ used occasionally, and rented NVIDIA machines on vast.ai.
 
 My priorities, in order:
 
-1. **Access.** The models I want run on my Mac, soon after they are released.
+1. **Access.** The models I want run on my Mac, soon after they are released. Needing a pull request or fork to run
+   a model is fine, as long as performance and ownership hold.
 2. **Ownership.** I can quantize, edit and patch models and the engine myself, on my own machine.
 3. **Performance.** Speed and memory on the hardware I own.
 
@@ -108,8 +109,15 @@ any engine (`study/access_list.csv`). For each model and stack:
 - Is a quantized file published? On what date, and how many days after the model's release?
 - Can I make the quant myself on a Mac? (test D answers this for one model; here it is read from documentation)
 
-Score per stack: **the share of the list runnable today on a Mac**, and the median days from release to a
-runnable quant. The selection rule is in `study/access_audit.py`.
+Score per stack: **the share of the list with a working implementation for that stack anywhere** (main branch,
+pull request or fork), shown by a published quant in the stack's format that the stack's engine runs on a Mac. The
+main-branch share is reported beside it, with the median days from release to a quant. The selection rule is in
+`study/access_audit.py`.
+
+**Porting cost.** Because a pull request is an acceptable way to get a model, the cost of writing one matters: for
+the same architecture (Qwen 3.5) in each engine, the non-blank lines of model code, and how many code bases a new
+architecture must be added to before it runs on a Mac (for EXL3: exllamav3 to make the quant, unless MLXL3's own
+converter covers it, and MLXL3 to run it).
 
 ### D. Ownership
 
@@ -154,7 +162,7 @@ Written before any result. A, B, C, D, E refer to the tests above.
 
 ### Which stack is my main stack
 
-1. Take the stacks whose test C share is within 10 points of the best.
+1. Take the stacks whose test C share (implementation anywhere) is within 10 points of the best.
 2. Of those, keep the ones that complete all three test D tasks on the Mac. If none does, keep the ones that complete
    the most.
 3. Of those, pick the fastest on test B: decode at 32,000 tokens at about 4 bits, on the M5 Max.
@@ -192,4 +200,5 @@ Outcomes:
 |---|---|---|
 | 2026-11-30 | Test C ran before this protocol was frozen. | It needs no Mac and its list was fixed by a rule committed before any engine was checked. Tests A, B, D, E and F have not run. |
 | 2026-11-30 | Test C reports two shares per stack: runnable from the engine's main branch, and "a quant in its format is published". | The first run showed 11 models with MLX quants that main-branch mlx-lm cannot load (they need unmerged pull requests). Decided after seeing that output. Decision rule step 1 uses the main-branch share; the other is reported beside it. |
+| 2026-11-30 | Access redefined: a model reached through a pull request or fork counts. Decision rule step 1 now uses the "implementation anywhere" share; porting cost added to test C. | My definition of access, stated after seeing test C. Replaces the main-branch choice in the row above. |
 | 2026-11-30 | First check run had a bug: mlx-lm models are packages, not modules, so every mlx-lm row read "no". | Fixed in `access_audit.py`; only the fixed run is reported. |

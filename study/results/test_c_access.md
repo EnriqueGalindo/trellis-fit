@@ -21,6 +21,41 @@ MLXL3 `4b095ea8`.
 compatibility table and either an EXL3 quant is published or MLXL3's own converter covers the architecture
 (LFM2, LFM2-MoE, Ling/Bailing).
 
+## With access counted through pull requests and forks
+
+Access as redefined on 2026-11-30 (see the protocol's deviations log): a model counts if a working implementation
+exists for the stack anywhere, shown by a published quant in its format that the stack's engine runs on a Mac.
+
+| Stack | Implementation anywhere | Main branch only |
+|---|---|---|
+| llama.cpp (GGUF) | **29 of 30** | 27 |
+| mlx-lm (MLX) | **27 of 30** | 17 |
+| MLXL3 (EXL3) | **9 of 30** | 9 |
+
+No fork or pull request of MLXL3 adding an architecture was found; EXL3 quants of the other architectures run only in
+exllamav3 on CUDA.
+
+## Porting cost: the same architecture in each engine
+
+Qwen 3.5 (`qwen3_5`, `qwen3_5_moe`), non-blank lines, at the commits above:
+
+| Engine | Model code | Notes |
+|---|---|---|
+| mlx-lm | 559 | `mlx_lm/models/qwen3_5/` |
+| exllamav3 | 715 | `architecture/qwen3_5*.py`, including MTP |
+| llama.cpp | 1,054 | `src/models/qwen35*.cpp`; converter and architecture tables not counted |
+| MLXL3 | 3,474 | `native/src/qwen35.rs` without its 3,600-line test module; shared `moe.rs` (3,797 lines) and `gated_delta.rs` (940) not counted |
+
+Code bases a new architecture must reach before it runs on a Mac:
+
+- **mlx-lm:** one (the model package). The quant is made on the Mac with `mlx_lm.convert`.
+- **llama.cpp:** one repository (converter plus model graph). The quant is made on the Mac with `llama-quantize`.
+- **MLXL3:** two. exllamav3 must support the architecture to make the EXL3 quant, on CUDA, unless MLXL3's own
+  converter covers it (today LFM2, LFM2-MoE and Ling only). Then MLXL3 needs its own Rust runtime for it.
+
+Line counts are a rough proxy: MLXL3's file includes tuned paths the others keep elsewhere, and Rust is more verbose
+than Python. The two-code-base point does not depend on line counts.
+
 ## What the numbers say
 
 - **llama.cpp runs nearly everything, from its main branch.** The three it does not are Solar-Open2, Maxwell-V1-Flash
