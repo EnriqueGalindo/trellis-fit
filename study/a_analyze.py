@@ -13,7 +13,10 @@ Size and quality
     (8 windows; sections kld_chat).
 Validity
   - Controls: every engine that a decision curve uses must have a control row (8-bit class) with mean KL at most
-    the manifest's control_max_kl, on both texts. An engine without a passing control makes the verdict "open".
+    the manifest's control_max_kl (0.01), on both texts. An engine without a passing control is left out of the
+    decision and listed; if that leaves no EXL3 curve or no other curve, the verdict is "open".
+  - Missing chat KL: a decision curve with WikiText points but no chat points makes the chat verdict "open"
+    instead of silently leaving the curve out (round-two review, R1 N1 / R2 item 1).
   - Rows whose token hash did not match the reference have no kld section; they are listed as excluded, not dropped
     silently.
 Gap
@@ -26,13 +29,15 @@ Gap
     otherwise "inconclusive". The quality verdict is the worse of the two texts (fails < inconclusive < holds).
     Burden of proof sits with continuing on MLXL3, the option the author has a stake in, so "inconclusive" does
     not satisfy condition 1.
-  - MoE check (study/a_moe.json): a "holds" is downgraded to "inconclusive" if EXL3 is not ahead on the MoE model.
+  - MoE check (study/a_moe.json): descriptive only. Stage 3's data already place EXL3 ahead of the one GGUF row, so
+    it could never change a verdict (round-two review, R2 item 7).
 Tasks
   - Rows: the anchor, the task candidate of the best EXL3 curve and of the best other curve (by GiB at the anchor's
     WikiText KL). run_a.py runs exactly these.
   - HumanEval and the MMLU sample, items paired, items with a server error in either row excluded.
   - Non-inferiority: EXL3 minus best other, combined pass rate; one-sided 90% lower bound of the paired
-    difference must be above -5 points. Otherwise condition 1's task part fails.
+    difference must be above -5 points, with at least 250 paired items (else "open"). Otherwise condition 1's task
+    part fails.
 """
 
 from __future__ import annotations
@@ -52,7 +57,7 @@ PARAMS = MAN["params_non_embedding"]
 TEXTS = {"wiki": "kld", "chat": "kld_chat"}
 THRESH = 0.5
 MARGIN = -0.05
-ORDER = {"fails": 0, "inconclusive": 1, "holds": 2}
+ORDER = {"open": -1, "fails": 0, "inconclusive": 1, "holds": 2}
 ENGINE_OF = {"mlxl3": "mlxl3", "llama": "llama", "ik": "ik", "nariq": "nariq", "mlx": "mlx", "exllamav3": "exllamav3"}
 
 
@@ -115,13 +120,20 @@ def kl_at(curve: list[dict], key: str, gib: float) -> float | None:
 
 
 def is_exl3(curve: str) -> bool:
-    return curve in ("exl3", "exl3-scp")
+    return curve in ("exl3", "exl3-sc", "exl3-scp")
 
 
-def decision_curves(pts: dict) -> dict[str, list[dict]]:
+CUDA_ONLY = {r["id"] for r in MAN["rows"] if r.get("machine") == "cuda"}
+
+
+def decision_curves(pts: dict, void_runtimes: frozenset = frozenset()) -> dict[str, list[dict]]:
+    """Curves that can decide: Mac-measured, not controls, from engines whose control passed. A curve measured only
+    on CUDA (SCP EXL3; NariQ if its Metal path fails and it is moved to machine "cuda") is reported, not used."""
     out = {}
     for p in pts.values():
-        if p["control"] or p["curve"] in MAN.get("decision_curves_exclude", []):
+        if p["control"] or p["curve"] in MAN.get("decision_curves_exclude", []) or p["id"] in CUDA_ONLY:
+            continue
+        if p["runtime"] in void_runtimes:
             continue
         if (is_exl3(p["curve"]) and p["runtime"] != "mlxl3") or p["curve"] == "exl3-crosscheck":
             continue
@@ -141,14 +153,22 @@ def gap_for(curves: dict, key: str, anchor_kl: float) -> tuple[float | None, dic
     return (go - ge) * GIB * 8 / PARAMS, need, ce, co
 
 
-def bootstrap(pts: dict, text: str, anchor_id: str, n: int, seed: int = 20261130) -> list[float]:
+WINDOWS = {"wiki": 16, "chat": None}  # chat: the manifest's chat_text_windows
+
+
+def bootstrap(pts: dict, text: str, anchor_id: str, n: int, void: frozenset,
+              seed: int = 20261130) -> tuple[list[float], int, list[str]]:
+    """Paired bootstrap over windows. Rows without exactly the expected number of window means are left out and
+    listed (a row with one window would collapse the interval; round-two review, R1 M2). Returns the gaps, the number
+    of replicates dropped because a gap could not be computed, and the rows left out."""
     wkey = text + "_w"
-    rows = [p for p in pts.values() if p.get(wkey)]
-    if not rows or anchor_id not in pts or not pts[anchor_id].get(wkey):
-        return []
-    W = min(len(p[wkey]) for p in rows)
+    W = WINDOWS[text] or MAN["chat_text_windows"]
+    rows = [p for p in pts.values() if p.get(wkey) and len(p[wkey]) == W]
+    bad = [p["id"] for p in pts.values() if p.get(text) is not None and (not p.get(wkey) or len(p[wkey]) != W)]
+    if anchor_id not in {p["id"] for p in rows}:
+        return [], 0, bad
     rng = random.Random(seed)
-    gaps = []
+    gaps, dropped = [], 0
     for _ in range(n):
         idx = [rng.randrange(W) for _ in range(W)]
         bp = {}
@@ -156,10 +176,12 @@ def bootstrap(pts: dict, text: str, anchor_id: str, n: int, seed: int = 20261130
             q = dict(p)
             q[text] = sum(p[wkey][i] for i in idx) / W
             bp[p["id"]] = q
-        g, *_ = gap_for(decision_curves(bp), text, bp[anchor_id][text])
-        if g is not None:
+        g, *_ = gap_for(decision_curves(bp, void), text, bp[anchor_id][text])
+        if g is None:
+            dropped += 1
+        else:
             gaps.append(g)
-    return gaps
+    return gaps, dropped, bad
 
 
 def verdict_from(lo: float | None, hi: float | None) -> str:
@@ -169,7 +191,7 @@ def verdict_from(lo: float | None, hi: float | None) -> str:
 
 
 def controls(pts: dict, used_runtimes: set[str]) -> dict:
-    lim = MAN.get("control_max_kl", 0.02)
+    lim = MAN.get("control_max_kl", 0.01)
     res = {}
     for rt in sorted(used_runtimes):
         cs = [p for p in pts.values() if p["control"] and p["runtime"] == rt]
@@ -237,16 +259,19 @@ def task_part(raw: Path, ex_row: str | None, ot_row: str | None) -> dict:
         other.update({f"{t}:{k}": v for k, v in (B.get(t) or {}).items()})
     comb = paired(both, other)
     per = {t: paired(A.get(t) or {}, B.get(t) or {}) for t in ("humaneval", "mmlu")}
-    state = "open" if not comb.get("items") else ("non-inferior" if comb["lower_90"] > MARGIN else "not shown non-inferior")
+    state = ("open" if comb.get("items", 0) < 250 else
+             "non-inferior" if comb["lower_90"] > MARGIN else "not shown non-inferior")
     return {"state": state, "exl3_row": ex_row, "other_row": ot_row, "combined": comb, "per_task": per}
 
 
 def analyse(raw: Path, out: Path, n_boot: int) -> dict:
     pts, excluded = load_points(raw)
     anchor_id = MAN["anchors"]["q3"]
-    curves = decision_curves(pts)
-    used_rt = {p["runtime"] for ps in curves.values() for p in ps}
+    used_rt = {p["runtime"] for ps in decision_curves(pts).values() for p in ps}
     ctl = controls(pts, used_rt)
+    bad_ctl = [rt for rt, c in ctl.items() if not c["pass"]]
+    void = frozenset(bad_ctl)
+    curves = decision_curves(pts, void)
     texts = {}
     best = {}
     for t in TEXTS:
@@ -254,14 +279,19 @@ def analyse(raw: Path, out: Path, n_boot: int) -> dict:
         if anc is None:
             texts[t] = {"state": "open", "why": "anchor not measured"}
             continue
+        missing = sorted(c for c, ps in curves.items() if any(p.get("wiki") is not None for p in ps)
+                         and not any(p.get(t) is not None for p in ps))
         g, need, ce, co = gap_for(curves, t, anc)
-        boots = sorted(bootstrap(pts, t, anchor_id, n_boot))
+        boots, dropped, bad_w = bootstrap(pts, t, anchor_id, n_boot, void)
+        boots.sort()
         lo = boots[int(0.05 * len(boots))] if boots else None
         hi = boots[int(0.95 * len(boots)) - 1] if boots else None
+        state = "open" if (g is None or missing) else verdict_from(lo, hi)
         texts[t] = {"anchor_kl": anc, "gap_bpw": g, "ci90": [lo, hi], "boot_n": len(boots),
+                    "boot_dropped": dropped, "rows_without_full_windows": bad_w, "curves_missing_this_text": missing,
                     "best_exl3": ce, "best_other": co,
                     "gib_needed": {c: (round(v, 3) if v is not None else None) for c, v in need.items()},
-                    "state": verdict_from(lo, hi) if g is not None else "open"}
+                    "state": state}
         if t == "wiki":
             best = {"exl3": ce, "other": co}
     xc = {}
@@ -269,12 +299,7 @@ def analyse(raw: Path, out: Path, n_boot: int) -> dict:
         a, b = pts["exl3-3.00"]["wiki"], pts["xcheck-exl3-3.00"]["wiki"]
         xc = {"mlxl3": a, "exllamav3": b, "diff": b - a, "pass": abs(b - a) <= 0.005}
     q = min((texts[t]["state"] for t in TEXTS), key=lambda s: ORDER.get(s, -1))
-    moe = moe_check()
-    if q == "holds" and moe["state"] != "ahead":
-        q = "inconclusive"
-    bad_ctl = [rt for rt, c in ctl.items() if not c["pass"]]
-    if bad_ctl:
-        q = "open"
+    moe = moe_check()  # descriptive only
     trows = tasks_rows(pts, best.get("exl3"), best.get("other"))
     cand = {r["curve"]: r["id"] for r in MAN["rows"] if r.get("tasks") == "candidate"}
     tp = task_part(raw, cand.get(best.get("exl3")), cand.get(best.get("other")))
@@ -303,18 +328,26 @@ def write_md(res: dict, path: Path) -> None:
          f"Generated by `study/a_analyze.py`. **Condition 1: {res['condition_1']}** "
          f"(quality part: {res['quality_part']}; task part: {res['task_part']['state']}).", ""]
     if res["controls_failing"]:
-        L += [f"Controls failing or missing for: {', '.join(res['controls_failing'])}. Their rows cannot decide.", ""]
+        L += [f"Controls failing or missing for: {', '.join(res['controls_failing'])}. Their rows are left out of the "
+              "decision.", ""]
+    for t, v in res["texts"].items():
+        if v.get("curves_missing_this_text"):
+            L += [f"{t}: no KL for curves {', '.join(v['curves_missing_this_text'])}, so this text's verdict is open.", ""]
+        if v.get("rows_without_full_windows"):
+            L += [f"{t}: rows without the full set of window means, left out of the interval: "
+                  f"{', '.join(v['rows_without_full_windows'])}.", ""]
     L += ["## Gap at the IQ3_XXS anchor's KL", "", "| Text | Anchor KL | Gap (bpw) | 90% interval | Best EXL3 | Best other | Verdict |",
           "|---|---|---|---|---|---|---|"]
     for t, v in res["texts"].items():
         ci = v.get("ci90") or [None, None]
-        L.append(f"| {t} | {f(v.get('anchor_kl'))} | {f(v.get('gap_bpw'), 3)} | {f(ci[0], 3)} to {f(ci[1], 3)} | "
+        L.append(f"| {t} | {f(v.get('anchor_kl'))} | {f(v.get('gap_bpw'), 3)} | {f(ci[0], 3)} to {f(ci[1], 3)} "
+                 f"({v.get('boot_n')} replicates, {v.get('boot_dropped')} dropped) | "
                  f"{v.get('best_exl3')} | {v.get('best_other')} | {v['state']} |")
     m = res["moe_check"]
     xc = res["crosscheck"]
     xs = (f"MLXL3 {xc['mlxl3']:.4f}, exllamav3 {xc['exllamav3']:.4f}, " + ("same within 0.005" if xc["pass"] else
           "differ by more than 0.005: MLXL3's engine, not the format, accounts for part of EXL3's KL")) if "pass" in xc else "not run"
-    L += ["", f"MoE check (Qwen3.6-35B-A3B): {m['state']}.", f"Format vs engine (exl3-3.00 in MLXL3 and in exllamav3): {xs}.",
+    L += ["", f"MoE check (Qwen3.6-35B-A3B, descriptive): {m['state']}.", f"Format vs engine (exl3-3.00 in MLXL3 and in exllamav3): {xs}.",
           "", "## Points", "",
           "| Row | Curve | Engine | Text GiB | bpw | KL wiki | p99 | top-1 | KL chat | PPL |", "|---|---|---|---|---|---|---|---|---|---|"]
     for p in sorted(res["points"], key=lambda p: (p["curve"], p["gib"])):

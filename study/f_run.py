@@ -126,28 +126,74 @@ def all_steps(a) -> int:
     return 0
 
 
-def _kl(r: dict, models: Path, key: str = "kld") -> float | None:
-    p = local_path(r, models)
-    f = RAW / f"{p.name}__{WORKER[r['runtime']]}.json"
-    return (json.loads(f.read_text()).get(key) or {}).get("kld_mean") if f.exists() else None
+PARAMS_397B = 395_329_231_616  # Qwen/Qwen3.5-397B-A17B text tensors without the input embedding (sizes.py params)
+TARGET = "F-gguf-Q2_K_L"      # the ~3-bit GGUF row: its KL is the level the formats are compared at
+THRESH = 0.5
+
+
+def _points(models: Path) -> dict:
+    pts = {}
+    for r in F["rows"]:
+        p = local_path(r, models)
+        f = RAW / f"{p.name}__{WORKER[r['runtime']]}.json"
+        if not f.exists():
+            continue
+        d = json.loads(f.read_text())
+        pts[r["id"]] = {"id": r["id"], "fmt": r["runtime"], "gib": r["text_gib"],
+                        "wiki_w": (d.get("kld") or {}).get("kld_window_means"),
+                        "chat_w": (d.get("kld_chat") or {}).get("kld_window_means")}
+    return pts
+
+
+def _gib_at(curve, target):
+    for (ga, ka), (gb, kb) in zip(curve, curve[1:]):
+        if ka >= target >= kb:
+            la, lb, lt = math.log(ka), math.log(kb), math.log(target)
+            return ga + (gb - ga) * (la - lt) / (la - lb) if la != lb else ga
+    return None
+
+
+def _gap(pts: dict, key: str, idx: list[int]) -> float | None:
+    kl = {i: sum(p[key][j] for j in idx) / len(idx) for i, p in pts.items() if p.get(key)}
+    if TARGET not in kl:
+        return None
+    curves = {}
+    for i, p in pts.items():
+        if i in kl:
+            curves.setdefault("exl3" if p["fmt"] == "mlxl3" else p["fmt"], []).append((p["gib"], kl[i]))
+    need = {}
+    for c, ps in curves.items():
+        par = []
+        for g, k in sorted(ps):
+            if not par or k < par[-1][1]:
+                par.append((g, k))
+        need[c] = _gib_at(par, kl[TARGET])
+    others = [v for c, v in need.items() if c != "exl3" and v is not None]
+    if need.get("exl3") is None or not others:
+        return None
+    return (min(others) - need["exl3"]) * (1024 ** 3) * 8 / PARAMS_397B
 
 
 def agree(a) -> int:
-    ex = sorted(((r["text_gib"], _kl(r, a.models)) for r in F["rows"] if r["runtime"] == "mlxl3"), key=lambda x: x[0])
-    ex = [e for e in ex if e[1]]
+    """Condition 5 ("agrees"), revised after the round-two review (R2 item 2): test A's own metric on the 397B. The
+    gap in bits per weight between EXL3 (MLXL3) and the best of GGUF and MLX, at the KL of the ~3-bit GGUF row, with
+    a paired bootstrap 90% interval over windows, on both texts. F agrees with test A's "holds" if both texts hold
+    (interval low end at least 0.5). Anything else does not agree, and condition 5 fails."""
+    import random
+    pts = _points(a.models)
     out = {}
-    for gid in ("F-gguf-UD-IQ1_M", "F-gguf-Q2_K_L"):
-        g = next(r for r in F["rows"] if r["id"] == gid)
-        gk = _kl(g, a.models)
-        e = None
-        for (ga, ka), (gb, kb) in zip(ex, ex[1:]):
-            if ga <= g["text_gib"] <= gb:
-                t = (g["text_gib"] - ga) / (gb - ga)
-                e = math.exp(math.log(ka) + t * (math.log(kb) - math.log(ka)))
-        out[gid] = {"gguf_kl": gk, "exl3_kl_at_same_size": e,
-                    "exl3_ahead": None if e is None or gk is None else e < gk}
-    ahead = [v["exl3_ahead"] for v in out.values()]
-    out["exl3_ahead_at_both"] = None if None in ahead else all(ahead)
+    for key, W in (("wiki_w", 16), ("chat_w", 8)):
+        usable = {i: p for i, p in pts.items() if p.get(key) and len(p[key]) == W}
+        g = _gap(usable, key, list(range(W)))
+        rng = random.Random(20261130)
+        boots = sorted(x for x in (_gap(usable, key, [rng.randrange(W) for _ in range(W)]) for _ in range(2000))
+                       if x is not None)
+        lo = boots[int(0.05 * len(boots))] if boots else None
+        hi = boots[int(0.95 * len(boots)) - 1] if boots else None
+        state = "open" if g is None or lo is None else "holds" if lo >= THRESH else "fails" if hi < THRESH else "inconclusive"
+        out[key[:-2]] = {"gap_bpw": g, "ci90": [lo, hi], "replicates": len(boots), "state": state}
+    out["agrees_with_holds"] = all(v["state"] == "holds" for k, v in out.items() if isinstance(v, dict))
+    (HERE / "results").mkdir(exist_ok=True)
     (HERE / "results" / "test_f_agree.json").write_text(json.dumps(out, indent=1) + "\n")
     print(json.dumps(out, indent=1))
     return 0

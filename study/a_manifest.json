@@ -18,7 +18,7 @@
  "decision_curves_exclude": [
   "exl3-q8emb"
  ],
- "control_max_kl": 0.02,
+ "control_max_kl": 0.01,
  "chat_text_windows": 8,
  "built": "study/build_a_manifest.py",
  "rows": [
@@ -228,6 +228,82 @@
    "machine": "air",
    "tier": 1,
    "tasks": "none"
+  },
+  {
+   "id": "exl3sc-2.00",
+   "curve": "exl3-sc",
+   "runtime": "mlxl3",
+   "repo": "turboderp/Qwen3.8-27B-exl3",
+   "rev": "SC_2.00bpw_H3",
+   "file": null,
+   "path": "Qwen3.8-27B-exl3-SC_2.00bpw_H3",
+   "sha": "d7e02d63dddd4e047a8d397acb22aeb2b0bedcec",
+   "text_gib": 8.542,
+   "embed_gib": 2.368,
+   "excluded_gib": 0.957,
+   "size": "measured",
+   "control": false,
+   "bpw_text": 2.863,
+   "machine": "air",
+   "tier": 2,
+   "tasks": "tier2"
+  },
+  {
+   "id": "exl3sc-2.20",
+   "curve": "exl3-sc",
+   "runtime": "mlxl3",
+   "repo": "turboderp/Qwen3.8-27B-exl3",
+   "rev": "SC_2.20bpw_H3",
+   "file": null,
+   "path": "Qwen3.8-27B-exl3-SC_2.20bpw_H3",
+   "sha": "d6e046dab920e06a6ff62887b5f1b5198e479805",
+   "text_gib": 9.108,
+   "embed_gib": 2.368,
+   "excluded_gib": 0.957,
+   "size": "measured",
+   "control": false,
+   "bpw_text": 3.053,
+   "machine": "air",
+   "tier": 1,
+   "tasks": "tier2"
+  },
+  {
+   "id": "exl3sc-3.00",
+   "curve": "exl3-sc",
+   "runtime": "mlxl3",
+   "repo": "turboderp/Qwen3.8-27B-exl3",
+   "rev": "SC_3.00bpw_H4",
+   "file": null,
+   "path": "Qwen3.8-27B-exl3-SC_3.00bpw_H4",
+   "sha": "86b95530f9d365d90dd24d01a997a8de0cdf6c55",
+   "text_gib": 11.522,
+   "embed_gib": 2.368,
+   "excluded_gib": 1.007,
+   "size": "measured",
+   "control": false,
+   "bpw_text": 3.862,
+   "machine": "air",
+   "tier": 1,
+   "tasks": "candidate"
+  },
+  {
+   "id": "exl3sc-4.00",
+   "curve": "exl3-sc",
+   "runtime": "mlxl3",
+   "repo": "turboderp/Qwen3.8-27B-exl3",
+   "rev": "SC_4.00bpw_H5",
+   "file": null,
+   "path": "Qwen3.8-27B-exl3-SC_4.00bpw_H5",
+   "sha": "4acd9ad5af224ec9e8815a54d71a033f378a7e9d",
+   "text_gib": 14.502,
+   "embed_gib": 2.368,
+   "excluded_gib": 1.056,
+   "size": "measured",
+   "control": false,
+   "bpw_text": 4.861,
+   "machine": "air",
+   "tier": 2,
+   "tasks": "tier2"
   },
   {
    "id": "exl3scp-1.75",
@@ -1085,6 +1161,21 @@
    "tasks": "candidate"
   },
   {
+   "id": "mlx-dwq-3-gs32",
+   "curve": "mlx-dwq",
+   "runtime": "mlx",
+   "path": "mlx/Qwen3.8-27B-dwq-3bit-gs32",
+   "est_bpw": 4.0,
+   "make": "mlx_lm.dwq --model <bf16> --bits 3 --group-size 32 --mlx-path mlx/Qwen3.8-27B-dwq-3bit-gs32 (on the M5 Max; DWQ helps little at group size 64 on this model, round-two review R2)",
+   "text_gib": 12.6,
+   "size": "estimate",
+   "control": false,
+   "bpw_text": 4.224,
+   "machine": "m5max",
+   "tier": 1,
+   "tasks": "tier2"
+  },
+  {
    "id": "mlx-dwq-4",
    "curve": "mlx-dwq",
    "runtime": "mlx",
@@ -1096,7 +1187,7 @@
    "control": false,
    "bpw_text": 4.723,
    "machine": "m5max",
-   "tier": 1,
+   "tier": 2,
    "tasks": "tier2"
   }
  ]

@@ -22,7 +22,7 @@ Both fit on one 24 GB GPU. Only turboderp's published files qualify: a file that
 `2.00bpw-q8emb`) cannot go to a rented machine.
 
 The MLXL3 side must already exist on the Mac: `results/raw/<row dir>__mlxl3.json` with the sections `kld` and
-`kld_code`, from `study/run_a.py kl`. The `2.00bpw` row has `ppl` but no `kld` yet (2026-11-30).
+`kld_chat`, from `study/run_a.py kl`. The `2.00bpw` row has `ppl` but no `kld` yet (2026-11-30).
 
 ## 1. On the Mac, before renting
 
@@ -42,7 +42,7 @@ curl -s https://huggingface.co/api/models/turboderp/Qwen3.8-27B-exl3/revision/3.
 python3 -c "import transformers, tokenizers; print(transformers.__version__, tokenizers.__version__)"
 
 # c) The token slice the Mac scored (expected: c206c280ac95644f for WikiText on the Qwen3.x tokenizer)
-python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(d['ppl']['tokens_sha'], d.get('ppl_code', {}).get('tokens_sha'))" \
+python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(d['ppl']['tokens_sha'], d.get('ppl_chat', {}).get('tokens_sha'))" \
   results/raw/${ROW}__mlxl3.json
 
 # d) The commit of trellis-fit that contains eval/worker_exllamav3.py, pushed so the GPU machine can fetch it
@@ -50,7 +50,7 @@ git log -1 --format=%H -- eval/worker_exllamav3.py
 git push origin study/engine-choice
 
 # e) What gets uploaded, and its size
-du -sh eval/refs/qwen38-27b-bf16 eval/refs/qwen38-27b-bf16-code eval/wiki.test.raw
+du -sh eval/refs/qwen38-27b-bf16 eval/refs/qwen38-27b-bf16-chat eval/wiki.test.raw
 ```
 
 **Reference size.** Each reference is 16 files of 1,023 x vocabulary fp16 log-probabilities: with Qwen3.x's
@@ -61,7 +61,7 @@ folders in a public Hugging Face dataset from the Mac (it is derived from a publ
 download it on the GPU machine without a token.
 
 `eval/wiki.test.raw` is not in git (`.gitignore`) and must be copied from the Mac: the `tokens_sha` check fails
-on any other copy. `eval/code.test.raw` is in git.
+on any other copy. `eval/chat.test.raw` is in git once `run_a.py chat` has made it.
 
 ## 2. Rent the machine
 
@@ -126,7 +126,7 @@ From the Mac (a second terminal, in `trellis-fit`):
 
 ```sh
 rsync -avP -e "ssh -p $PORT" eval/wiki.test.raw root@$HOST:trellis-fit/eval/
-rsync -avP -e "ssh -p $PORT" eval/refs/qwen38-27b-bf16 eval/refs/qwen38-27b-bf16-code root@$HOST:trellis-fit/eval/refs/
+rsync -avP -e "ssh -p $PORT" eval/refs/qwen38-27b-bf16 eval/refs/qwen38-27b-bf16-chat root@$HOST:trellis-fit/eval/refs/
 scp -P $PORT /tmp/$ROW.sha256 root@$HOST:models/
 ```
 
@@ -147,8 +147,8 @@ unset EVAL_CHUNKS EVAL_TEXT EVAL_TEXT_TAG     # the references hold 16 windows (
 
 python worker_exllamav3.py load ~/models/$ROW              # "sane": true, the completion mentions Paris
 python worker_exllamav3.py ppl  ~/models/$ROW --ref qwen38-27b-bf16
-EVAL_TEXT=$PWD/code.test.raw EVAL_TEXT_TAG=code \
-  python worker_exllamav3.py ppl ~/models/$ROW --ref qwen38-27b-bf16-code
+EVAL_TEXT=$PWD/chat.test.raw EVAL_TEXT_TAG=chat EVAL_CHUNKS=8 \
+  python worker_exllamav3.py ppl ~/models/$ROW --ref qwen38-27b-bf16-chat
 ```
 
 Each `ppl` run checks the tokens against the reference's `meta.json` before it loads the model, and exits with
@@ -170,6 +170,21 @@ EVAL_TEXT=$PWD/wiki.test.raw EVAL_TEXT_TAG=vs_exllamav3 python worker_mlxl3.py p
 
 `kld_vs_exllamav3.kld_mean` is then KL(exllamav3 || MLXL3) directly.
 
+## 5b. Same session: the reference for test D4 (the `hy_v3` port)
+
+D4 judges an MLXL3 port of `hy_v3` by KL against exllamav3 on the same file (round-two review, R2 item 4 / R1 N7).
+On this machine, while it is rented:
+
+```sh
+hf download jyohukuchan/Hy-Memory-30B-A3B-exl3-4.08bpw --revision 7daad27940c8e546cb06bc8ac3aad066395f12dc --local-dir ~/models/hymem-exl3
+cd ~/trellis-fit/eval
+EVAL_CHUNKS=4 python worker_exllamav3.py ppl ~/models/hymem-exl3 --save-ref hymem-exl3-x3   # 4 WikiText windows
+```
+
+Copy `eval/refs/hymem-exl3-x3/` back (about 2 GB). On the Mac, the port is done when
+`EVAL_CHUNKS=4 python run_eval.py <hymem-exl3> mlxl3 --ref hymem-exl3-x3 --tests load,ppl` gives mean KL at most
+0.01 (same file, two engines; the format-vs-engine bar of test A is 0.005, loosened for a new port).
+
 ## 6. Bring the results back, and destroy the machine
 
 From the Mac:
@@ -183,7 +198,7 @@ and every `EXL3_*` variable that was set (`engine` in `load` and `ppl`).
 
 ## 7. Pass rule
 
-For each row and each text (WikiText: `kld`; code: `kld_code`), the same file's mean KL against the bf16 reference
+For each row and each text (WikiText: `kld`; chat: `kld_chat`), the same file's mean KL against the bf16 reference
 in exllamav3 and in MLXL3 must differ by no more than **0.005, or twice the cross-runtime noise floor, whichever is
 larger**. The noise floor is Stage 1's: the F16 GGUF in llama.cpp against mlx-lm, |KL| = 0.00025
 (`results/raw/MiniCPM5-1B-F16.gguf__llama.json`). Twice that is 0.0005, so 0.005 is the limit unless a larger
@@ -200,7 +215,7 @@ for row in rows:
         mac, cuda = (json.load(open(f"results/raw/{row}__{rt}.json")) for rt in ("mlxl3", "exllamav3"))
     except FileNotFoundError as e:
         print(row, "missing", e.filename); continue
-    for tag in ("", "_code"):
+    for tag in ("", "_chat"):
         if f"kld{tag}" not in mac or f"kld{tag}" not in cuda:
             print(row, tag or "wiki", "missing kld" + tag); continue
         km, kc = mac[f"kld{tag}"], cuda[f"kld{tag}"]

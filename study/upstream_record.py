@@ -150,12 +150,17 @@ def timings(repo: str, prs: list[int], issues: list[int], author: str | None, ou
     now = datetime.utcnow().isoformat() + "Z"
     # Open pull requests count at their age so far, a lower bound on their time to merge; closed-unmerged ones
     # count as never merged (review R1 M7). Condition 3 of the decision rule uses this median.
+    # An open pull request younger than 14 days says nothing about the 14-day bar, so it is left out and listed;
+    # otherwise a PR opened just before the decision would pull the median down (round-two review, R1 N4).
+    young = [r["number"] for r in rows if r["kind"] == "pr" and r["state"] == "open" and not r["merged"]
+             and days(r["opened"], now) < 14]
     censored = sorted(
         (r["days_to_merge_or_close"] if r["merged"] else days(r["opened"], now)) if r["state"] == "open" or r["merged"]
-        else float("inf") for r in rows if r["kind"] == "pr")
+        else float("inf") for r in rows if r["kind"] == "pr" and r["number"] not in young)
     result = {"repo": repo, "rows": rows,
               "median_days_pr_to_merge": merged[len(merged) // 2] if merged else None,
               "median_days_including_open_and_unmerged": censored[len(censored) // 2] if censored else None,
+              "open_prs_too_young_to_count": young,
               "prs_merged": len(merged), "prs_total": sum(r["kind"] == "pr" for r in rows)}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=1) + "\n")

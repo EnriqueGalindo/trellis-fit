@@ -76,7 +76,7 @@ its output into test A as an extra row rather than replacing the published EXL3 
 On the 256 GB Studio the models worth quantizing yourself will not fit in memory as bf16. On the Air, the same
 question at small scale: quantize Qwen3.6-35B-A3B (bf16, about 67 GB) on the 32 GB Air with each stack's own tool
 (`mlx_lm.convert`, `convert_hf_to_gguf.py` plus `llama-quantize`, MLXL3's Quantization Studio or PonyExl3). Record
-with `--task D1` and a note starting "D1b:". Stop a run that pushes more than 20 GB into swap and record it as
+with `--task D1b`. Stop a run that pushes more than 20 GB into swap and record it as
 failed.
 
 If any stack fails, record the error with a note, and try at most one fix. Record the fix as its own note with the
@@ -137,17 +137,19 @@ Record the build with `$L run` (so its time is counted) and the patch with a not
 
 ## D4. Port an architecture to MLXL3, time-boxed at 16 hours
 
-The case: `hy_v3`. Hy-Memory-30B-A3B has a published EXL3 quant that fits the Air, and the same architecture is
-Hy3 (299B), which fits 256 GB. MLXL3 `4b095ea8` does not support it; mlx-lm has it only in pull request 1211.
+The case, by a fixed rule: the most-liked architecture in test C's list that MLXL3 lacks, has a model of at least
+100B parameters, and has a published EXL3 quant that fits the Air. Only `hy_v3` qualifies (Hy3, 299B; Hy-Memory-30B-A3B,
+EXL3 4.08 bpw). It is a comparatively easy architecture (exllamav3 needs 226 lines for it against 576 for Qwen 3.5),
+so D4 is lenient toward MLXL3; condition 2 compensates by turning the hours into a yearly rate against a budget.
+MLXL3 `4b095ea8` does not support it; mlx-lm has it only in pull request 1211.
 
 - Start a timer. Work in a branch of the MLXL3 fork. Count only hands-on hours (a coding assistant may help, as it
   would in real work).
-- Done means: the EXL3 quant of Hy-Memory-30B-A3B loads and answers "The capital of France is" correctly, and its
-  perplexity on 4 WikiText windows is within 2% of the same quant in exllamav3 (`EVAL_CHUNKS=4`; the CUDA number
-  comes from the cross-check machine).
+- Done means: the EXL3 quant of Hy-Memory-30B-A3B loads, answers "The capital of France is" correctly, and its
+  mean KL against exllamav3 on the same file is at most 0.01 over 4 WikiText windows (the reference is made on the
+  cross-check machine; `study/crosscheck_runbook.md`, section 5b).
 - Stop at 16 hours whether done or not.
-- Record: `$L note --stack mlxl3 --task D3 --result done|failed --minutes M --lines N --files ... --text "D4: ..."`
-  (D4 is recorded under D3's slot in the recorder, with the "D4:" prefix).
+- Record: `$L note --stack mlxl3 --task D4 --result done|failed --minutes M --lines N --files ... --text "..."`.
 - For comparison, record the size of mlx-lm PR 1211 (files and lines changed) with a note under `--stack mlx`.
 
 ## Writing it up

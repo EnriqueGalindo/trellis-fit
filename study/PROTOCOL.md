@@ -1,7 +1,8 @@
 # Study protocol: which engine to build on, on a Mac
 
-Status: **draft, revised after two independent reviews (`study/reviews/`), ready to freeze.** It freezes when the
-commit that marks it frozen is pushed, before any result of tests A, B, D, E1 or F exists. Any later change goes in
+Status: **draft, revised after two rounds of independent review (`study/reviews/`).** It freezes when the commit
+that marks it frozen is pushed, after the pre-freeze checks below and before any result of tests A, B, D, E1 or F
+exists. Any later change goes in
 the deviations log at the end, with the date and the reason.
 
 ## The question
@@ -27,8 +28,8 @@ break a tie or settle an inconclusive result, it goes against continuing on MLXL
 
 | Stack | Engine | Formats |
 |---|---|---|
-| MLXL3 | MLXL3 (MLX and Metal, Rust) | EXL3 |
-| MLX | mlx-lm (MLX, Python) | MLX affine, mixed precision, DWQ |
+| MLXL3 | MLXL3 (MLX and Metal, Rust) | EXL3: turboderp's plain and self-calibrated (`SC_*`) quants |
+| MLX | mlx-lm (MLX, Python) | MLX affine, mixed precision, DWQ (group sizes 64 and 32) |
 | llama.cpp | llama.cpp, Metal backend | GGUF: bartowski and unsloth quants, GSQ-RCO |
 | ik_llama.cpp | ik_llama.cpp | GGUF with ik's trellis (`_KT`) and `_KS` types |
 | NariQ | nari-llama.cpp (fork) | trellis-coded GGUF; quality only if its Metal path does not run |
@@ -78,7 +79,12 @@ Per-window means are kept for intervals. Perplexity and top-1 agreement are repo
 
 **Controls (outcome-neutral):** every engine that a decision curve uses has an 8-bit-class control row: `Q8_0` in
 llama.cpp, ik_llama.cpp and the NariQ fork, MLX 8-bit, and EXL3 6.0 bpw. Each control's mean KL must be at most
-0.02 on both texts. An engine without a passing control cannot decide.
+0.01 on both texts. An engine without a passing control is left out of the decision and listed; if that leaves no
+EXL3 curve or no other curve, the verdict is "open". A curve with WikiText KL but no chat KL makes the chat verdict
+"open"; it is never dropped silently.
+
+**Machines:** the anchor is measured on both the Air and the M5 Max (`run_a.py machinecheck`); the two KL values must
+agree within 0.005, or rows from the two machines are not mixed on one curve until the cause is found.
 
 **Format vs engine:** `exl3-3.00` is also run in exllamav3 on an NVIDIA GPU (`study/crosscheck_runbook.md`). If its
 KL differs from MLXL3's by more than 0.005, the report says that part of EXL3's KL on the Mac comes from MLXL3, not
@@ -98,16 +104,18 @@ that decides whether a model class fits with long context.
 - **fails** if its high end is below 0.5;
 - **inconclusive** otherwise.
 
-The worse of the two texts counts. A "holds" becomes "inconclusive" if EXL3 is not ahead on the MoE check.
-"Inconclusive" does not satisfy condition 1.
+The worse of the two texts counts. "Inconclusive" does not satisfy condition 1. The MoE check is descriptive:
+Stage 3's data already put EXL3 ahead of the one GGUF row there, so it cannot change a verdict.
 
 **Task tests:** on three rows chosen by rule once tier-1 KL is in: the anchor, the candidate row of the best EXL3
 curve and the candidate row of the best other curve. A candidate is each curve's row nearest the anchor's size.
 - **Tests:** HumanEval (164) and the MMLU sample (150) with a 12,288-token reply limit, plus planted codes and the
   long-context gate.
 - **Errors:** server errors are retried, and items that still fail are excluded, not scored.
-- **Non-inferiority:** EXL3 minus best other, on the combined paired items. The one-sided 90% lower bound must be
-  above -5 points.
+- **Same settings everywhere:** the same prompts, greedy, and each chat template's default reasoning setting on every
+  engine (no per-engine override).
+- **Non-inferiority:** EXL3 minus best other, on the combined paired items, with at least 250 of them (else "open").
+  The one-sided 90% lower bound must be above -5 points.
 
 **Tiers:** tier 1 has the rows the verdict needs: for every curve, the rows either side of the anchor's size, plus
 the controls and the cross-check. If a curve's tier-1 rows do not bracket the anchor's KL, `run_a.py next` names
@@ -128,7 +136,8 @@ the adjacent row. Tier 2 completes the curves if time allows.
 - **agent request time**: a 32,000-token prompt plus a 1,000-token reply. This is what the main-stack rule ranks on.
 
 **Controls:**
-- llama.cpp-family servers run with mmap off, so their memory compares with MLX engines;
+- llama.cpp-family servers run with mmap off, so their memory compares with MLX engines, and with flash attention
+  on, an f16 KV cache, batch 2048 and micro-batch 512 (`study/speed_b.py`);
 - the MLXL3 allocator cache is capped at 512 MiB;
 - thermal pressure is logged before and after each row;
 - there is a cool-down before each row, 180 s on the Air.
@@ -146,14 +155,16 @@ architecture must reach.
 ### D. Ownership (`study/test_d_runbook.md`, recorded with `study/ownership.py`)
 
 Done on the Air, except D4.
-1. **Quantize** Qwen3.8-27B to about 4 bits myself, on the Mac. **D1b:** quantize a model larger than the Air's
-   memory (Qwen3.6-35B-A3B, bf16).
+1. **Quantize** Qwen3.8-27B to about 4 bits myself, on the Mac. **D1b** (recorded separately, not part of the
+   main-stack rule): quantize a model larger than the Air's memory (Qwen3.6-35B-A3B, bf16).
 2. **Edit** a published quant: store its embedding table in 8 bits.
 3. **Patch** for a config layout: Ornith-1.5-9B given Qwen3.5-122B's layout (`study/d3_config_variant.py`).
-4. **Port** an architecture to MLXL3, time-boxed at 16 hours of work: `hy_v3`, tested on Hy-Memory-30B-A3B. Its
-   published EXL3 quant fits the Air, and the same architecture is Hy3 (299B), which fits 256 GB. Record whether it
-   works inside the time box, the hours, the lines and the files. For comparison, record the size of the `hy_v3`
-   pull request to mlx-lm (PR 1211). This measures what access through MLXL3 costs.
+4. **Port** an architecture to MLXL3, time-boxed at 16 hours of work. The architecture is chosen by rule: the
+   most-liked one in test C's list that MLXL3 lacks, has a model of at least 100B parameters, and has a published
+   EXL3 quant that fits the Air. That is `hy_v3` (Hy3, 299B; tested on Hy-Memory-30B-A3B, 14.8 GiB). Done means it
+   loads, answers correctly, and has mean KL at most 0.01 against exllamav3 on the same file over 4 windows. Record
+   the hours, the lines and the files, and, for comparison, the size of mlx-lm's `hy_v3` pull request (PR 1211).
+   `hy_v3` is a comparatively easy architecture, so D4 is lenient; condition 2 turns it into a yearly rate.
 
 A task that needs a machine I do not own counts as not done on the Mac.
 
@@ -162,20 +173,21 @@ A task that needs a machine I do not own counts as not done on the Mac.
 1. **Headroom against the Mac's own limits** (`study/headroom.py`):
    - Probe the Mac: memory bandwidth, and integer arithmetic throughput using the operation mix of trellis decoding.
    - From test B's decode rates: the bandwidth ceiling and arithmetic ceiling for MLXL3's row nearest 3 bits, and
-     headroom = the lower ceiling divided by the measured rate.
-   - The 2- against 4-bit scaling of MLXL3's speed shows whether decoding is limited by memory (ratio above 1.25) or
-     by arithmetic.
+     headroom = the lower ceiling divided by the measured rate. The arithmetic ceiling uses 10 operations per weight,
+     counted from MLXL3's decode (`native/shaders/exl3.metal:8-20`); a higher count is the conservative direction.
+   - The 2- against 4-bit scaling of MLXL3's speed is descriptive: it explains the headroom, and does not change it.
 2. **Upstream record** (`study/upstream_record.py`): commit history since 2026-09-01 by area and author (aliases
    merged), and days to response and to merge for my pull requests and issues. Open and unmerged pull requests count
-   at their age so far. The config-layout fix made for test F (`fix/qwen35-config-layout`) is offered upstream and
+   at their age so far; open ones younger than 14 days are listed but left out, so a pull request opened just before
+   the decision cannot pull the median down. The config-layout fix made for test F (`fix/qwen35-config-layout`) is offered upstream and
    counted too.
 
 ### F. Large model at 256 GB (`study/f_rows.json`, `study/f_plan.md`, `study/f_run.py`)
 
 **Model:** Qwen3.5-397B-A17B, the largest model all three Mac stacks run with published EXL3 quants.
 
-**Runs only if test A leaves condition 1 open.** At most one 24-hour AWS block. The same script runs again on the
-Studio in March at no cost.
+**Runs only if test A's condition 1 holds.** Any other result already leads to (iv), which the block cannot change.
+At most one 24-hour AWS block. The same script runs again on the Studio in March at no cost.
 
 **Rows:** EXL3 at 2.00, 3.0 and 4.0 bpw; for each, the published GGUF nearest in size; MLX at about 2.6 and 4 bits;
 a 4-bit GGUF. All are pinned, with loaded sizes measured from headers.
@@ -186,12 +198,26 @@ a 4-bit GGUF. All are pinned, with loaded sizes measured from headers.
 **Before the block:**
 - MLXL3 must load the 397B's config layout. The published 397B quants use the layout MLXL3 `4b095ea8` refuses, so the
   fix is branch `fix/qwen35-config-layout`.
-- The script is rehearsed end to end on the M5 Max with Qwen3.5-122B, which has the same layout.
+- The script is rehearsed end to end on the M5 Max on the 397B's own 2.00 bpw row (95.5 GiB), once normally and
+  once with `MLXL3_DISABLE_TENSOR_OPS=1`. The 397B's 512 experts with top-10 routing are outside MLXL3's fast path
+  (`native/src/moe.rs:108-117`), so a 256-expert stand-in would not exercise the path the block uses.
 
 **Measures:** KL on both texts, test B's speed and memory rows, and the first 40 HumanEval problems on three rows.
 
-**"Agrees":** EXL3's KL interpolated at the ~2-bit and ~3-bit GGUF rows' sizes is lower than theirs at both. That
-agrees with a "holds" from test A. Not lower at one or both agrees with a "fails".
+**"Agrees":** test A's metric on the 397B (`f_run.py agree`): the gap between EXL3 in MLXL3 and the best of GGUF and
+MLX, at the KL of the ~3-bit GGUF row, with a paired bootstrap 90% interval, on both texts, over 395,329,231,616
+parameters. F agrees only if both texts hold (interval low end at least 0.5 bits per weight).
+
+## Pre-freeze checks
+
+Done on the Macs before the freeze commit. If one fails, the protocol is fixed and the fix logged before freezing.
+
+1. Make the chat text (`run_a.py chat`) and the references (`run_a.py ref`); then run the anchor GGUF on the chat text
+   and confirm `tokens_match_reference` is true (the text uses plain-text markers because `llama-perplexity` does not
+   parse special tokens).
+2. Load one `SC_*` EXL3 row in MLXL3, and one ik_llama.cpp `_KS` and one `_KT` row on Metal.
+3. Spot-load two models per stack from test C's "implementation anywhere" set; if one fails, recount test C.
+4. Set **B** in condition 2.
 
 ## Predictions
 
@@ -215,7 +241,7 @@ Written before any result.
 2. **Ownership:** of those, keep the ones that complete D1, D2 and D3 on the Mac. If none does, keep the ones that
    complete the most.
 3. **Performance:** of those, pick the one with the shortest agent request time (test B) on the M5 Max. Each stack
-   is measured at its row nearest test A's anchor size, so quality is roughly equal.
+   is ranked at its test B row whose WikiText KL is nearest the anchor's KL, so quality is matched, not just size.
 4. **Tie-break:** if two are within 15% on step 3, pick the one whose model code I can change without a rebuild.
 
 ### Where trellis work goes
@@ -228,7 +254,10 @@ The options:
 
 The conditions:
 1. **The format earns it:** test A's condition 1 is "holds" (quality part and task part).
-2. **MLXL3 can reach the models:** D4's port works inside its time box.
+2. **MLXL3 can reach the models at a cost I accept:** D4's port works inside its time box, and the yearly porting
+   load fits my budget of **B hours a year** (set before freezing). Yearly load = D4's hours x the architectures MLXL3
+   would need per year: in test C's six months, 10 architectures with a model of at least 100B parameters were
+   missing from MLXL3, so 20 a year.
 3. **There is room to make MLXL3 faster:** E1 headroom is at least 1.5.
 4. **Work lands upstream:** the E2 median days to merge, open and unmerged pull requests included, is at most 14.
 5. **It holds on a big model:** test F agrees with condition 1, or has not run yet. In that case the result is
@@ -238,7 +267,7 @@ The outcomes:
 
 | Result | Where my time goes |
 |---|---|
-| 1 does not hold, or 5 disagrees | (iv): no trellis work. Trellis quantization does not earn its cost at the sizes I run. |
+| 1 does not hold, or 5 disagrees | (iv): no trellis work. Trellis quantization was not shown to earn its cost at the sizes I run. If 1 fails on the 27B, the 256 GB giant-MoE question goes untested, and the post says so. |
 | 1 holds, 2 fails | (iii): the format is worth having, but MLXL3 costs too much per model. A first step is a time-boxed prototype of EXL3 decoding in the main stack. |
 | 1 and 2 hold, 4 fails | (iii), for the same reason: work that does not land does not serve access. |
 | 1, 2 and 4 hold, 3 holds | (i) and (ii): kernels first where the headroom is, then ports for the models I want at 256 GB. |
@@ -277,3 +306,15 @@ The outcomes:
 | | Decision rule: contribution options (i) to (iv), with an access condition; ties and inconclusive results go against MLXL3. | R2 M1: the old rule ignored access and could send effort the wrong way. |
 | | Test F: Q8_0 reference off the Mac, "agrees" defined, MLXL3 config fix and a rehearsal on the 397B's layout. | R1 M8, R2 M6: MLXL3 `4b095ea8` refuses all three 397B EXL3 configs; the GGUF anchor favoured GGUF. |
 | | Test C's MLXL3 share may count checkpoints its config parser refuses (newer Qwen 3.5 layout). It is reported as an upper bound until the config fix is upstream. | Found while checking R2 M6. |
+| 2026-11-30 | **Revision after the round-two review** (`reviewer_1_round2.md`, `reviewer_2_round2.md`), before any result: | |
+| | Chat text written with plain-text markers; a missing chat KL makes the verdict open; a token-match dry run before the freeze. | R1 N1, R2 item 1: `llama-perplexity` tokenizes with `parse_special` off, so every GGUF-family row would have lost its chat KL. Checked in `common.h` and `perplexity.cpp`. |
+| | Ownership recorder keeps D1b and D4 separate from D1 and D3. | R1 N2: a D1b failure overwrote D1. |
+| | Test F runs only if condition 1 holds; "agrees" uses test A's gap metric with an interval; rehearsal on the 397B's own 2.00 bpw row. | R1 N3, R2 items 2-3: the old trigger could never change the outcome, the old "agrees" could hardly fail, and the stand-in missed MLXL3's 512-expert path (`moe.rs:108-117`). |
+| | Open pull requests younger than 14 days are left out of condition 4's median. | R1 N4. |
+| | Operations per weight frozen at 10, counted from MLXL3's shader; scaling made descriptive. | R1 N5, R2. |
+| | Rows measured only on CUDA never decide; controls drop an engine instead of the verdict, limit 0.01; windows checked in the bootstrap; at least 250 task items; reasoning setting pinned; llama.cpp-family server settings pinned; cross-machine check. | R1 N6, M2, M3, M4; R2 items 8-9. |
+| | turboderp's `SC_*` quants on MLXL3's EXL3 curve; a group-32 DWQ row. | R2 item 5 (checked: `SC_3.00bpw_H4` uses 2-5 bit tensors, which MLXL3 accepts); R2 on DWQ. |
+| | MoE check made descriptive. | R2 item 7: Stage 3's data already decide it. |
+| | Main-stack speed ranked at matched KL. | R2 item 8. |
+| | D4: architecture by fixed rule, "done" by KL against exllamav3, condition 2 as a yearly rate against a budget. | R2 item 4, R1 N7. |
+| | Wording: "not shown to earn its cost"; the post says when the giant-MoE question goes untested. | R2 on M7 and the outcome wording. |

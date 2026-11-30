@@ -53,6 +53,11 @@ def published() -> list[dict]:
                          note="MLXL3 refuses fractional-K trellis tensors (linear.rs, codec.rs; checked 2026-11-30 on the "
                               "SCP_3.00bpw headers), so this curve runs in exllamav3 on CUDA and is reported as "
                               "'EXL3, needs a CUDA engine', outside the Mac decision"))
+    for b, h in (("2.00", "H3"), ("2.20", "H3"), ("3.00", "H4"), ("4.00", "H5")):
+        # turboderp's self-calibrated quants with whole-number bit widths per tensor, which MLXL3 can load
+        # (SC_3.00bpw_H4's trellis tensors are 2-5 bits; round-two review, R2 item 5). Load-checked before the freeze.
+        rows.append(dict(id=f"exl3sc-{b}", curve="exl3-sc", runtime="mlxl3", repo=exl, rev=f"SC_{b}bpw_{h}", file=None,
+                         path=f"Qwen3.8-27B-exl3-SC_{b}bpw_{h}"))
     bart = "bartowski/Qwen3.8-27B-GGUF"
     for q in ("IQ2_XXS", "IQ2_XS", "IQ2_M", "IQ3_XXS", "IQ3_M", "Q4_K_M", "Q5_K_M", "Q6_K", "Q8_0"):
         rows.append(dict(id=f"gguf-{q}", curve="gguf", runtime="llama", repo=bart, rev="main",
@@ -95,6 +100,10 @@ def self_made() -> list[dict]:
                          est_bpw=b + 0.5,
                          make=f"mlx_lm.dwq --model <bf16> --bits {b} --group-size 64 --mlx-path mlx/Qwen3.8-27B-dwq-{b}bit "
                               "(on the M5 Max; the teacher is the bf16 model)"))
+    rows.append(dict(id="mlx-dwq-3-gs32", curve="mlx-dwq", runtime="mlx", path="mlx/Qwen3.8-27B-dwq-3bit-gs32",
+                     est_bpw=4.0, make="mlx_lm.dwq --model <bf16> --bits 3 --group-size 32 --mlx-path "
+                     "mlx/Qwen3.8-27B-dwq-3bit-gs32 (on the M5 Max; DWQ helps little at group size 64 on this model, "
+                     "round-two review R2)"))
     rows.append(dict(id="exl3-3.00-q8emb", curve="exl3-q8emb", runtime="mlxl3", path="made/Qwen3.8-27B-exl3-3.00bpw-q8emb",
                      est_bpw=None, make="eval/embed_q8.py on exl3-3.00 (needs the fork's 8-bit embedding loader)",
                      note="reported as what upstreaming the loader would buy; not used for the format decision"))
@@ -164,7 +173,7 @@ def main() -> int:
         "anchors": {"q3": "gguf-IQ3_XXS", "q4": "gguf-Q4_K_M"},
         "anchor_text_gib": A,
         "decision_curves_exclude": ["exl3-q8emb"],
-        "control_max_kl": 0.02,
+        "control_max_kl": 0.01,
         "chat_text_windows": 8,
         "built": "study/build_a_manifest.py",
         "rows": sorted(rows, key=lambda r: (r["curve"], r["text_gib"])),

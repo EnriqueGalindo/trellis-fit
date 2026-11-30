@@ -48,8 +48,12 @@ B_ROWS = ["exl3-2.00", "gguf-IQ2_XXS", "mlx-2bit", "ik-IQ2_KT",
           "exl3-3.00", "gguf-IQ3_XXS", "gsq-IQ3_S", "mlx-3bit", "mlx-dwq-3", "ik-IQ3_KS", "nariq-3.0",
           "exl3-4.00", "gguf-Q4_K_M", "mlx-4bit", "ik-IQ4_KT",
           "exl3-6.00", "gguf-Q8_0", "mlx-8bit"]
-# llama.cpp-family servers keep weights resident (mmap off) so memory is comparable with MLX engines (review R1 M5)
-NO_MMAP = {"llama": "--load-mode none", "ik": "--no-mmap", "nariq": "--no-mmap"}
+# llama.cpp-family servers: weights resident (mmap off) so memory compares with MLX engines (review R1 M5), and the
+# settings that change speed pinned, not left to each build's defaults (round-two review, R2 item 8): flash attention
+# on, f16 KV cache, batch 2048 / micro-batch 512. Flag spellings differ between mainline and ik_llama.cpp.
+NO_MMAP = {"llama": "--load-mode none -fa on -ctk f16 -ctv f16 -b 2048 -ub 512",
+           "nariq": "--no-mmap -fa on -ctk f16 -ctv f16 -b 2048 -ub 512",
+           "ik": "--no-mmap -fa -ctk f16 -ctv f16 -b 2048 -ub 512"}
 OVERHEAD = [
     # Engine overhead on a tiny model. The formats differ (EXL3 vs MLX affine) and cannot be matched, so this is
     # reported as engine-plus-format overhead, not as Python against Rust alone (review R1 M5).

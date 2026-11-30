@@ -12,12 +12,15 @@ headroom against the machine's own limits, not against other engines; R1 M6, R2 
       From test B's rows (decode at 1,000 tokens): bytes read per generated token (text tensors minus the
       embedding table, from the manifest), effective bandwidth, and its share of the probe's bandwidth, for every
       engine. Then for MLXL3:
-        - scaling: decode tok/s at EXL3 2.00 against 4.00 bpw. Bandwidth-bound decoding speeds up about 2x when the
-          bytes halve; a ratio at or below 1.25 means decoding is bound by arithmetic, not memory.
+        - scaling (descriptive): decode tok/s at EXL3 2.00 against 4.00 bpw. Bandwidth-bound decoding speeds up about
+          2x when the bytes halve; a ratio at or below 1.25 means decoding is bound by arithmetic. It explains the
+          headroom figure; it does not change condition 3, which always uses the lower of the two ceilings.
         - ceilings: bandwidth ceiling = probe bandwidth / bytes per token; ALU ceiling = probe integer rate /
-          (ops per weight x parameters). --ops-per-weight is the integer operations MLXL3's decode spends per weight;
-          6 is an estimate from QTIP's 3INST code (hash multiply, mask, xor, two converts, multiply-add). Check it
-          against MLXL3's shader (native/shaders/ar20_trellis.metal) and record the value used.
+          (ops per weight x parameters). --ops-per-weight is frozen at 10, counted from MLXL3's codeword decode
+          (native/shaders/exl3.metal:8-20 at 4b095ea8): about 3 to extract the 16-bit state from the packed
+          trellis, then mask, multiply, and, xor, shift, a half add of the two halves, and the multiply-add with the
+          activation. A higher count lowers the arithmetic ceiling and so the headroom MLXL3 can claim, which is
+          the conservative direction given the author's stake (round-two review, R1 N5 / R2).
         - headroom = min(the two ceilings) / measured tok/s. Condition 2 of the decision rule uses this number at
           about 3 bpw (the row nearest test A's anchor), and the scaling diagnostic decides how to read it.
 """
@@ -145,7 +148,7 @@ def main() -> int:
     c = sub.add_parser("compute")
     c.add_argument("--device", type=Path, required=True)
     c.add_argument("--speed", type=Path, default=HERE / "results" / "b_speed.jsonl")
-    c.add_argument("--ops-per-weight", type=float, default=6.0)
+    c.add_argument("--ops-per-weight", type=float, default=10.0)
     c.add_argument("--out", type=Path, default=HERE / "results" / "e1_headroom.json")
     a = ap.parse_args()
     if a.cmd == "probe":

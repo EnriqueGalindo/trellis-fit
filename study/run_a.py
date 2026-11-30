@@ -9,6 +9,7 @@
   run_a.py next                        rows each curve still needs so its points bracket the anchor's KL
   run_a.py tasks [--tier 1] [--only ID,...]
   run_a.py plan  [--tier 1] [--machine ...]
+  run_a.py machinecheck [--tag NAME]   the anchor's KL on this machine against the other machine's (within 0.005)
 
 Every step resumes from results/raw/. Rows for machine "cuda" (the exllamav3 cross-check) are run with
 study/crosscheck_runbook.md, not here. With --tier 1, `tasks` runs exactly the rows a_analyze.py chooses
@@ -180,10 +181,34 @@ def tasks(a) -> int:
             continue
         env = env_for(row)
         env.setdefault("GATE_TOKENS", "12288")
+        # Same reasoning setting on every engine: the chat template's default (round-two review, R1 M3 / R2 item 9).
+        # MLXL3's override would change it for MLXL3 alone.
+        env.pop("MLXL3_REASONING_EFFORT", None)
+        env.pop("GATE_BODY", None)
         label, eng = f"A-{rid}", WORKER_RUNTIME[row["runtime"]]
         failures += bool(sh([sys.executable, "task_gate.py", label, eng, str(mp)], env))
         failures += bool(sh([sys.executable, "gate_long.py", label, eng, str(mp)], env))
     return 1 if failures else 0
+
+
+def machinecheck(a) -> int:
+    """The anchor measured on this machine under a machine tag; its WikiText KL must match the other machine's within
+    0.005 (round-two review, R1 M4: rows from the Air and the M5 Max end up on the same curves)."""
+    import platform
+    row = next(r for r in MAN["rows"] if r["id"] == MAN["anchors"]["q3"])
+    env = dict(env_for(row), EVAL_RUNTIME_TAG=a.tag or platform.node().split(".")[0])
+    rc = sh([sys.executable, "run_eval.py", str(model_path(row)), "llama", "--ref", MAN["reference"]["wiki"],
+             "--tests", "ppl"], env)
+    res = {}
+    for f in RAW.glob(f"{Path(row['path']).name}__llama*.json"):
+        k = (json.loads(f.read_text()).get("kld") or {}).get("kld_mean")
+        if k is not None:
+            res[f.name] = k
+    print(json.dumps(res, indent=1))
+    if len(res) >= 2:
+        spread = max(res.values()) - min(res.values())
+        print(f"spread {spread:.4f}: {'ok' if spread <= 0.005 else 'MACHINES DISAGREE: investigate before mixing rows'}")
+    return rc
 
 
 def plan(a) -> int:
@@ -210,9 +235,11 @@ def main() -> int:
         p.add_argument("--only")
     sub.add_parser("sizes")
     sub.add_parser("next")
+    mc = sub.add_parser("machinecheck")
+    mc.add_argument("--tag", help="name for this machine in the result file (default: host name)")
     a = ap.parse_args()
     return {"chat": chat, "ref": ref, "fetch": fetch, "sizes": measure_sizes, "kl": kl, "next": next_rows,
-            "tasks": tasks, "plan": plan}[a.step](a)
+            "tasks": tasks, "plan": plan, "machinecheck": machinecheck}[a.step](a)
 
 
 if __name__ == "__main__":

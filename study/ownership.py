@@ -14,7 +14,8 @@
       One row per stack and task: done or not, wall time of commands, hand-work minutes, lines written,
       peak memory.
 
-Stacks: mlx, llama.cpp, ik_llama.cpp, mlxl3. Tasks: D1 (quantize), D2 (edit a quant), D3 (patch for a config).
+Stacks: mlx, llama.cpp, ik_llama.cpp, mlxl3. Tasks: D1 (quantize), D1b (quantize a model larger than memory),
+D2 (edit a quant), D3 (patch for a config), D4 (time-boxed architecture port). The main-stack rule uses D1 to D3.
 Everything goes to study/results/d_ownership.jsonl, one JSON object per line, appended.
 """
 
@@ -33,7 +34,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 LOG = HERE / "results" / "d_ownership.jsonl"
 STACKS = ("mlx", "llama.cpp", "ik_llama.cpp", "mlxl3")
-TASKS = ("D1", "D2", "D3")
+TASKS = ("D1", "D1b", "D2", "D3", "D4")  # each recorded separately (round-two review, R1 N2)
 sys.path.insert(0, str(HERE.parent / "eval"))
 
 
