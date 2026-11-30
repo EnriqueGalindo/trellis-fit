@@ -109,7 +109,7 @@ any engine (`study/access_list.csv`). For each model and stack:
 - Can I make the quant myself on a Mac? (test D answers this for one model; here it is read from documentation)
 
 Score per stack: **the share of the list runnable today on a Mac**, and the median days from release to a
-runnable quant.
+runnable quant. The selection rule is in `study/access_audit.py`.
 
 ### D. Ownership
 
@@ -190,4 +190,6 @@ Outcomes:
 
 | Date | Change | Reason |
 |---|---|---|
-| | | |
+| 2026-11-30 | Test C ran before this protocol was frozen. | It needs no Mac and its list was fixed by a rule committed before any engine was checked. Tests A, B, D, E and F have not run. |
+| 2026-11-30 | Test C reports two shares per stack: runnable from the engine's main branch, and "a quant in its format is published". | The first run showed 11 models with MLX quants that main-branch mlx-lm cannot load (they need unmerged pull requests). Decided after seeing that output. Decision rule step 1 uses the main-branch share; the other is reported beside it. |
+| 2026-11-30 | First check run had a bug: mlx-lm models are packages, not modules, so every mlx-lm row read "no". | Fixed in `access_audit.py`; only the fixed run is reported. |

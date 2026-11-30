@@ -116,13 +116,27 @@ def registered_archs(root: Path) -> set[str]:
     return archs
 
 
-def mlx_lm_types(root: Path) -> set[str]:
-    types = {p.stem for p in (root / "mlx_lm" / "models").glob("*.py") if not p.stem.startswith("_")}
-    src = (root / "mlx_lm" / "utils.py").read_text()
-    block = src[src.index("MODEL_REMAPPING = {"):]
-    block = block[: block.index("}")]
-    types.update(re.findall(r"\"([A-Za-z0-9_.-]+)\"\s*:", block))
-    return types
+def mlx_lm_resolver(root: Path):
+    """Mirror mlx_lm.utils.model_package: (model_type, architecture) -> supported?"""
+    import ast
+    models = root / "mlx_lm" / "models"
+    # A model is a module (name.py) or a package (name/), depending on the mlx-lm version.
+    packages = {p.stem for p in models.glob("*.py") if not p.stem.startswith("_")}
+    packages |= {p.name for p in models.iterdir() if p.is_dir() and (p / "__init__.py").exists()}
+    tree = ast.parse((root / "mlx_lm" / "utils.py").read_text())
+    tables = {}
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name):
+            if node.targets[0].id in ("MODEL_REMAPPING", "MODEL_ARCHITECTURE_REMAPPING"):
+                tables[node.targets[0].id] = ast.literal_eval(node.value)
+    by_type = tables.get("MODEL_REMAPPING", {})
+    by_arch = tables.get("MODEL_ARCHITECTURE_REMAPPING", {})
+
+    def supported(model_type: str, architecture: str) -> bool:
+        package = by_arch.get((model_type, architecture)) or by_type.get(model_type, model_type)
+        return package in packages
+
+    return supported
 
 
 def mlxl3_types(root: Path) -> tuple[set[str], set[str]]:
@@ -171,7 +185,7 @@ def days(a: str, b: str) -> int:
 def check(list_path: Path, engines: Path, mlxl3: Path, out: Path) -> None:
     llama = registered_archs(engines / "llama.cpp")
     ik = registered_archs(engines / "ik_llama.cpp")
-    mlx = mlx_lm_types(engines / "mlx-lm")
+    mlx_ok = mlx_lm_resolver(engines / "mlx-lm")
     l3_infer, l3_convert = mlxl3_types(mlxl3)
     versions = {"llama.cpp": commit(engines / "llama.cpp"), "ik_llama.cpp": commit(engines / "ik_llama.cpp"),
                 "mlx-lm": commit(engines / "mlx-lm"), "mlxl3": commit(mlxl3)}
@@ -191,7 +205,7 @@ def check(list_path: Path, engines: Path, mlxl3: Path, out: Path) -> None:
         row.update({
             "llama_cpp": arch in llama,
             "ik_llama_cpp": arch in ik,
-            "mlx_lm": mt in mlx,
+            "mlx_lm": mlx_ok(mt, arch),
             "mlxl3_arch": mt in l3_infer,
             "mlxl3_convert_on_mac": mt in l3_convert,
             "has_exl3": "exl3" in first,
@@ -216,14 +230,17 @@ def check(list_path: Path, engines: Path, mlxl3: Path, out: Path) -> None:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
+    # A quant repo older than its model repo (a renamed repo, or one made public late) counts as day 0.
     summary = {"engines": versions, "n": len(rows), "stacks": {}}
     for stack, fmt in (("llama_cpp", "gguf"), ("ik_llama_cpp", "gguf"), ("mlx_lm", "mlx"), ("mlxl3", "exl3")):
         ok = [x for x in rows if x[f"run_{stack}"]]
-        d = sorted(x[f"{fmt}_days"] for x in rows if x[f"{fmt}_days"] != "")
+        d = sorted(max(0, x[f"{fmt}_days"]) for x in rows if x[f"{fmt}_days"] != "")
         summary["stacks"][stack] = {
-            "runnable": len(ok), "share": round(len(ok) / len(rows), 3),
-            f"{fmt}_published": len(d), f"median_days_to_{fmt}": d[len(d) // 2] if d else None,
+            "runnable_mainline": len(ok), "share_mainline": round(len(ok) / len(rows), 3),
+            f"{fmt}_quant_published": len(d), f"share_{fmt}_published": round(len(d) / len(rows), 3),
+            f"median_days_to_{fmt}": d[len(d) // 2] if d else None,
         }
+    summary["stacks"]["ik_llama_cpp"]["kt_quant_published"] = sum(bool(x["kt_quant_published"]) for x in rows)
     out.with_suffix(".json").write_text(json.dumps(summary, indent=1) + "\n")
     print(json.dumps(summary, indent=1))
 

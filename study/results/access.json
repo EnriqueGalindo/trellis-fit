@@ -1,0 +1,40 @@
+{
+ "engines": {
+  "llama.cpp": "019951e 2026-11-30",
+  "ik_llama.cpp": "63e7c70 2026-11-30",
+  "mlx-lm": "bf0446b 2026-11-30",
+  "mlxl3": "4b095ea8 2026-11-30"
+ },
+ "n": 30,
+ "stacks": {
+  "llama_cpp": {
+   "runnable_mainline": 27,
+   "share_mainline": 0.9,
+   "gguf_quant_published": 29,
+   "share_gguf_published": 0.967,
+   "median_days_to_gguf": 1
+  },
+  "ik_llama_cpp": {
+   "runnable_mainline": 10,
+   "share_mainline": 0.333,
+   "gguf_quant_published": 29,
+   "share_gguf_published": 0.967,
+   "median_days_to_gguf": 1,
+   "kt_quant_published": 1
+  },
+  "mlx_lm": {
+   "runnable_mainline": 17,
+   "share_mainline": 0.567,
+   "mlx_quant_published": 27,
+   "share_mlx_published": 0.9,
+   "median_days_to_mlx": 1
+  },
+  "mlxl3": {
+   "runnable_mainline": 9,
+   "share_mainline": 0.3,
+   "exl3_quant_published": 18,
+   "share_exl3_published": 0.6,
+   "median_days_to_exl3": 7
+  }
+ }
+}
