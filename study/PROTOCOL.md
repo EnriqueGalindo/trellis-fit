@@ -132,7 +132,10 @@ Three tasks, done on the Air for each stack, with steps, wall time, peak memory 
 1. Quantize Qwen3.8-27B to about 4 bits myself, on the Mac, from the original weights.
 2. Edit a published quant: change the precision of the embedding table (done for EXL3 already, `embed_q8.py`).
 3. Patch the model code: make the engine load a checkpoint whose config differs from what it expects. The case is
-   Qwen3.5-122B-A10B's config, which MLXL3 rejects (Stage 2).
+   the config layout of Qwen3.5-122B-A10B, which MLXL3 rejects (Stage 2), applied to Ornith-1.5-9B (same family,
+   fits the Air) by `study/d3_config_variant.py`.
+
+Exact commands: `study/test_d_runbook.md`. Records: `study/ownership.py`.
 
 A task that needs a machine I do not own counts as not done on the Mac.
 
@@ -243,6 +246,7 @@ Outcomes:
 |---|---|---|
 | 2026-11-30 | Test C ran before this protocol was frozen. | It needs no Mac and its list was fixed by a rule committed before any engine was checked. Tests A, B, D, E and F have not run. |
 | 2026-11-30 | Test C reports two shares per stack: runnable from the engine's main branch, and "a quant in its format is published". | The first run showed 11 models with MLX quants that main-branch mlx-lm cannot load (they need unmerged pull requests). Decided after seeing that output. Decision rule step 1 uses the main-branch share; the other is reported beside it. |
+| 2026-11-30 | Test D3 uses Ornith-1.5-9B with the 122B config layout, not the 122B itself. | The 122B does not fit the Air; the layout is what MLXL3 rejected, not the size. |
 | 2026-11-30 | Test E1 measured end to end from test B's speeds, not by timing one layer's kernel. | Needs no hooks into each engine's internals, so the same script covers all four. |
 | 2026-11-30 | Test F capped at one 24-hour AWS block, made conditional on test A, and its rows fixed to published quants. | Cost: the block bills $300 minimum. |
 | 2026-11-30 | Test F model named (Qwen3.5-397B-A17B) and AWS M3 Ultra added as a machine. | Test C showed MLXL3 runs none of the four models larger than it; AWS rents a 256 GiB M3 Ultra, so F can run before March. |

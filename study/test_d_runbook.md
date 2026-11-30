@@ -1,0 +1,131 @@
+# Test D runbook: ownership tasks on the Air
+
+Every command goes through `study/ownership.py run`, and every step that is not a single command (code written by
+hand, a refusal, a dead end) goes through `study/ownership.py note`. At the end, `python3 study/ownership.py summary`
+prints the table for the results file. A task counts as done only if it was done on the Mac, with no other machine.
+
+Conventions, as in the rest of the repository: models under `../models`, engines under `../tools`.
+
+```sh
+cd trellis-fit
+export M=../models T=../tools
+L="python3 study/ownership.py"
+```
+
+Record engine versions before starting:
+
+```sh
+git -C $T/llama.cpp log -1 --format='%h %cs'; git -C $T/ik_llama.cpp log -1 --format='%h %cs'
+python3 -c "import mlx.core as mx, mlx_lm; print(mx.__version__, mlx_lm.__version__)"
+$MLXL3_BIN runtime-info
+```
+
+Disk: D1 needs about 130 GB free (54 GB source, 54 GB bf16 GGUF, outputs). Delete the bf16 GGUF after D1.
+
+## Sources
+
+| Task | Model | Files |
+|---|---|---|
+| D1 | Qwen3.8-27B, original weights | `Qwen/Qwen3.8-27B` (bf16, 54 GB) |
+| D2 | Qwen3.8-27B, published quants | EXL3 `turboderp/Qwen3.8-27B-exl3` branch `2.00bpw`; GGUF `unsloth/Qwen3.8-27B-GGUF` (smallest 2-bit file); MLX `mlx-community/Qwen3.8-27B-4bit` |
+| D3 | Ornith-1.5-9B (`qwen3_5`, embeddings not tied) | original `ornith-ai/Ornith-1.5-9B`; EXL3 `oxfrug/Ornith-1.5-9B-exl3`; MLX `ornith-ai/Ornith-1.5-9B-MLX-4bit` |
+
+```sh
+hf download Qwen/Qwen3.8-27B --local-dir $M/Qwen3.8-27B
+hf download ornith-ai/Ornith-1.5-9B --local-dir $M/Ornith-1.5-9B
+hf download oxfrug/Ornith-1.5-9B-exl3 --local-dir $M/Ornith-1.5-9B-exl3
+hf download ornith-ai/Ornith-1.5-9B-MLX-4bit --local-dir $M/Ornith-1.5-9B-MLX-4bit
+hf download mlx-community/Qwen3.8-27B-4bit --local-dir $M/Qwen3.8-27B-mlx-4bit
+hf download unsloth/Qwen3.8-27B-GGUF --include '*IQ2_XXS*' --local-dir $M/gguf/Qwen3.8-27B
+# the 2.00bpw EXL3 is already in $M from Stage 3 (section 20)
+```
+
+## D1. Quantize Qwen3.8-27B to about 4 bits, on the Mac
+
+```sh
+# MLX
+$L run --stack mlx --task D1 --out-path $M/d1/mlx-q4 -- \
+  mlx_lm.convert --hf-path $M/Qwen3.8-27B --mlx-path $M/d1/mlx-q4 -q --q-bits 4 --q-group-size 64
+
+# llama.cpp: convert, then quantize (no imatrix: the bf16 model does not fit 32 GB to compute one)
+$L run --stack llama.cpp --task D1 --out-path $M/d1/27b-bf16.gguf -- \
+  python3 $T/llama.cpp/convert_hf_to_gguf.py $M/Qwen3.8-27B --outtype bf16 --outfile $M/d1/27b-bf16.gguf
+$L run --stack llama.cpp --task D1 --out-path $M/d1/27b-Q4_K_M.gguf -- \
+  $T/llama.cpp/build/bin/llama-quantize $M/d1/27b-bf16.gguf $M/d1/27b-Q4_K_M.gguf Q4_K_M
+
+# ik_llama.cpp: its trellis type, from the same bf16 GGUF if its loader accepts it
+$L run --stack ik_llama.cpp --task D1 --out-path $M/d1/27b-IQ4_KT.gguf -- \
+  $T/ik_llama.cpp/build/bin/llama-quantize $M/d1/27b-bf16.gguf $M/d1/27b-IQ4_KT.gguf IQ4_KT
+```
+
+MLXL3: open Quantization Studio in the app, point it at `$M/Qwen3.8-27B`, ask for 4 bpw, and record what it says.
+Its source (`scripts/quantization_studio.py`) lists conversion for `lfm2`, `lfm2_moe` and `bailing_hybrid` only, so
+a refusal is expected:
+
+```sh
+$L note --stack mlxl3 --task D1 --result not-possible --text "Quantization Studio: <its exact message>"
+```
+
+If any stack fails, record the error with a note, and try at most one fix. Record the fix as its own note with the
+lines and minutes it took.
+
+## D2. Store the embedding table of a published quant in 8 bits
+
+The goal is the same for every format: the embedding table at 8 bits, every other tensor byte for byte as published.
+
+```sh
+# EXL3: the existing script
+$L run --stack mlxl3 --task D2 --out-path $M/d2/exl3-2.00-q8emb -- \
+  python3 eval/embed_q8.py $M/Qwen3.8-27B-exl3-2.00bpw $M/d2/exl3-2.00-q8emb
+```
+
+Then the new engine must load it: MLXL3 needed a fork for this (the 8-bit embedding loader). Record the lines of
+that fork change with a note.
+
+GGUF: try the tool first. `llama-quantize` with `COPY` copies tensors as they are; check whether
+`--token-embedding-type` still applies with it:
+
+```sh
+$L run --stack llama.cpp --task D2 --out-path $M/d2/iq2xxs-q8emb.gguf -- \
+  $T/llama.cpp/build/bin/llama-quantize --allow-requantize --token-embedding-type q8_0 \
+  $M/gguf/Qwen3.8-27B/<file>.gguf $M/d2/iq2xxs-q8emb.gguf COPY
+python3 $T/llama.cpp/gguf-py/gguf/scripts/gguf_dump.py $M/d2/iq2xxs-q8emb.gguf | grep -E 'token_embd|blk.0.ffn_down'
+```
+
+If `token_embd` is not `Q8_0`, or any other tensor changed type, the tool route failed: write a `gguf-py` script
+instead, and record its lines and minutes with a note. If the file already stores embeddings at 8 bits or more,
+record that and count the task as done with 0 lines.
+
+MLX: no command does this. Write a script that loads the model with `mlx_lm.load`, dequantizes the embedding,
+quantizes it again at 8 bits with `mx.quantize`, and records the per-layer bits in `config.json` under
+`quantization`. Check it loads and answers with `mlx_lm.generate`. Record lines and minutes with a note.
+
+## D3. Load a checkpoint whose config is laid out like Qwen3.5-122B-A10B
+
+```sh
+python3 study/d3_config_variant.py $M/Ornith-1.5-9B          $M/d3/Ornith-1.5-9B-122Bcfg
+python3 study/d3_config_variant.py $M/Ornith-1.5-9B-exl3     $M/d3/Ornith-1.5-9B-exl3-122Bcfg
+python3 study/d3_config_variant.py $M/Ornith-1.5-9B-MLX-4bit $M/d3/Ornith-1.5-9B-MLX-4bit-122Bcfg
+
+$L run --stack mlx --task D3 -- mlx_lm.generate --model $M/d3/Ornith-1.5-9B-MLX-4bit-122Bcfg \
+  --prompt "The capital of France is" --max-tokens 8
+$L run --stack llama.cpp --task D3 -- python3 $T/llama.cpp/convert_hf_to_gguf.py \
+  $M/d3/Ornith-1.5-9B-122Bcfg --outtype q8_0 --outfile $M/d3/ornith-122Bcfg-q8.gguf
+$L run --stack ik_llama.cpp --task D3 -- python3 $T/ik_llama.cpp/convert_hf_to_gguf.py \
+  $M/d3/Ornith-1.5-9B-122Bcfg --outtype q8_0 --outfile $M/d3/ornith-122Bcfg-ik-q8.gguf
+$L run --stack mlxl3 --task D3 -- $MLXL3_BIN run $M/d3/Ornith-1.5-9B-exl3-122Bcfg \
+  --prompt "The capital of France is" --max-tokens 8
+```
+
+First check that each engine loads the unmodified checkpoint; if it does not, D3 is not meaningful for that engine
+and the note says so. A stack that loads the variant with no change is done with 0 lines. A stack that does not:
+patch the engine (MLXL3's config struct is in `native/src/qwen35.rs`), rebuild, and run the same command again.
+Record the build with `$L run` (so its time is counted) and the patch with a note giving lines and files.
+
+## Writing it up
+
+```sh
+python3 study/ownership.py summary > study/results/test_d_ownership.md
+```
+
+Then add, under the table, one paragraph per stack on what was hard.
