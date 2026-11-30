@@ -12,7 +12,9 @@ rarely used experts and storing the embedding table in 8 bits.
   [Jima-35B](https://huggingface.co/meatlo4f/Jima-35B) (needs the fork)
 - Also: [Jima-27B](https://huggingface.co/meatlo4f/Jima-27B), turboderp's
   2.00 bpw quant of the dense 27B with our 8-bit embedding table (lab notebook section 20)
-- Engine fork: [EnriqueGalindo/mlxl3, branch `fit-levers`](https://github.com/EnriqueGalindo/mlxl3/tree/fit-levers)
+- Engine fork: [EnriqueGalindo/mlxl3, branch `jima`](https://github.com/EnriqueGalindo/mlxl3/tree/jima): current MLXL3
+  plus the 8-bit embedding loader. The other fork changes are upstream now (MLXL3 pull requests 198, 222 and 223).
+  The measurements here were made on the older `fit-levers` branch, which is kept.
 
 ## Rebuild the two models
 
