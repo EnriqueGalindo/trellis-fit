@@ -36,12 +36,18 @@ Metal, it is measured for quality only, on CUDA.
 | 32 GB Air | Speed and memory at up to about 20 GiB of weights, ownership tasks | Sustained speed (it has no fan) |
 | 128 GB M5 Max | bf16 reference log-probabilities, speed checks comparable to the earlier stages | Anything that needs it on for days |
 | vast.ai (NVIDIA, Linux) | Making EXL3 quants at any bit rate, quality tests that need many runs | Any speed or memory figure; anything MLXL3 |
+| AWS EC2 `mac-m3ultra.metal` (M3 Ultra, 256 GiB, macOS) | Test F before March; long quality runs on a Mac | Speed figures that stand for the M5 Studio |
 | 256 GB Studio, March | Test F, and repeating test B on the machine I will keep | |
 
 **Rule for quality numbers from CUDA.** A file's quality figures from CUDA stand in for the Mac only after a
 cross-hardware check: the same file run on the Mac and on CUDA, 4 windows of WikiText-2, with mean KL between the two
 runs at or below 0.005. Each engine and format is checked once on each CUDA image used. A failed check means that
 format's quality tests run on the Mac.
+
+**The AWS Mac is an M3 Ultra, not an M5.** MLXL3 uses its M5-only TensorOps path for EXL3 on M5 with macOS 26.3
+and its portable path on M1 to M4 (MLXL3 `docs/operations/memory-hardware/apple-silicon-stability-20261030.md`).
+Speed from the M3 Ultra is reported as M3 Ultra speed and never compared directly with M5 rows. It bills a 24-hour
+minimum, so its work is batched into planned 24-hour blocks, with models kept on an EBS volume between blocks.
 
 **vast.ai hosts are other people's machines.** Only public models and public data go on them; no tokens with write
 access.
@@ -142,9 +148,15 @@ A task that needs a machine I do not own counts as not done on the Mac.
 
 ### F. Large model on the Studio (March)
 
-The largest mixture-of-experts model that fits the Studio only at 2 to 3 bits, in each format that runs it.
-KL against a bf16 reference made on vast.ai, the task subset from test A, and test B's speed and memory rows.
-The model is chosen from test C's list when the Studio arrives, and named here before it is downloaded.
+**Model: Qwen3.5-397B-A17B** (`qwen3_5_moe`), chosen 2026-11-30 before any download. It is the largest model on
+the Hugging Face Hub that all three Mac stacks claim to run and that has published EXL3 quants. None of the four
+larger models in test C's list runs in MLXL3, so a larger model would leave EXL3 out.
+
+Rows: EXL3, GGUF and MLX at about 2, 2.5 and 3 bits per weight, plus a 4-bit row as the quality anchor.
+Machine: AWS `mac-m3ultra.metal` (256 GiB) before March; repeated on the Studio when it arrives.
+Measures: the task subset from test A, and test B's speed and memory rows. KL against a reference made on vast.ai
+from the original weights if the cost is reasonable when planned; otherwise KL against the 4-bit GGUF row, labelled
+as such.
 
 ## Predictions
 
@@ -200,5 +212,6 @@ Outcomes:
 |---|---|---|
 | 2026-11-30 | Test C ran before this protocol was frozen. | It needs no Mac and its list was fixed by a rule committed before any engine was checked. Tests A, B, D, E and F have not run. |
 | 2026-11-30 | Test C reports two shares per stack: runnable from the engine's main branch, and "a quant in its format is published". | The first run showed 11 models with MLX quants that main-branch mlx-lm cannot load (they need unmerged pull requests). Decided after seeing that output. Decision rule step 1 uses the main-branch share; the other is reported beside it. |
+| 2026-11-30 | Test F model named (Qwen3.5-397B-A17B) and AWS M3 Ultra added as a machine. | Test C showed MLXL3 runs none of the four models larger than it; AWS rents a 256 GiB M3 Ultra, so F can run before March. |
 | 2026-11-30 | Access redefined: a model reached through a pull request or fork counts. Decision rule step 1 now uses the "implementation anywhere" share; porting cost added to test C. | My definition of access, stated after seeing test C. Replaces the main-branch choice in the row above. |
 | 2026-11-30 | First check run had a bug: mlx-lm models are packages, not modules, so every mlx-lm row read "no". | Fixed in `access_audit.py`; only the fixed run is reported. |
