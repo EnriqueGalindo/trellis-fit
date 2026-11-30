@@ -146,13 +146,14 @@ A task that needs a machine I do not own counts as not done on the Mac.
    response and to a merge. And, from the commit history since 2026-09-01: commits by area (kernels, engine, app,
    Windows) and the number of people with merged commits.
 
-### F. Large model on the Studio (March)
+### F. Large model at 256 GB
 
 **Model: Qwen3.5-397B-A17B** (`qwen3_5_moe`), chosen 2026-11-30 before any download. It is the largest model on
 the Hugging Face Hub that all three Mac stacks claim to run and that has published EXL3 quants. None of the four
 larger models in test C's list runs in MLXL3, so a larger model would leave EXL3 out.
 
-**Budget: one 24-hour AWS block, at most.** No second block is bought, whatever happens in the first.
+**Budget: one 24-hour AWS block, at most.** No second block is bought, whatever happens in the first. The same
+script is run again on the Studio when it arrives, which costs nothing extra.
 
 **Condition.** Test F runs only if test A leaves condition 1 of the decision rule open (EXL3 needs at least 0.5 bits
 per weight less than the best other format at the `IQ3_XXS` KL level). If test A already fails condition 1, test F is
