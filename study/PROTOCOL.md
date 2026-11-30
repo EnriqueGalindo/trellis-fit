@@ -34,7 +34,7 @@ Metal, it is measured for quality only, on CUDA.
 | Machine | Used for | Not used for |
 |---|---|---|
 | 32 GB Air | Speed and memory at up to about 20 GiB of weights, ownership tasks | Sustained speed (it has no fan) |
-| 128 GB M5 Max | bf16 reference log-probabilities, speed checks comparable to the earlier stages | Anything that needs it on for days |
+| 128 GB M5 Max, overnight | bf16 reference log-probabilities, test A's tier-1 task tests (about three nights), speed checks comparable to the earlier stages | Anything that needs it on for days at a stretch |
 | vast.ai (NVIDIA, Linux) | Making EXL3 quants at any bit rate, quality tests that need many runs | Any speed or memory figure; anything MLXL3 |
 | AWS EC2 `mac-m3ultra.metal` (M3 Ultra, 256 GiB, macOS) | Test F before March; long quality runs on a Mac | Speed figures that stand for the M5 Studio |
 | 256 GB Studio, March | Test F, and repeating test B on the machine I will keep | |
