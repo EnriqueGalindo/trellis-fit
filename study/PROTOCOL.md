@@ -152,11 +152,40 @@ A task that needs a machine I do not own counts as not done on the Mac.
 the Hugging Face Hub that all three Mac stacks claim to run and that has published EXL3 quants. None of the four
 larger models in test C's list runs in MLXL3, so a larger model would leave EXL3 out.
 
-Rows: EXL3, GGUF and MLX at about 2, 2.5 and 3 bits per weight, plus a 4-bit row as the quality anchor.
-Machine: AWS `mac-m3ultra.metal` (256 GiB) before March; repeated on the Studio when it arrives.
-Measures: the task subset from test A, and test B's speed and memory rows. KL against a reference made on vast.ai
-from the original weights if the cost is reasonable when planned; otherwise KL against the 4-bit GGUF row, labelled
-as such.
+**Budget: one 24-hour AWS block, at most.** No second block is bought, whatever happens in the first.
+
+**Condition.** Test F runs only if test A leaves condition 1 of the decision rule open (EXL3 needs at least 0.5 bits
+per weight less than the best other format at the `IQ3_XXS` KL level). If test A already fails condition 1, test F is
+not run and the block is not bought.
+
+Rows, all published quants (nothing is quantized for this test):
+
+| Format | Engine | Quants |
+|---|---|---|
+| EXL3 | MLXL3 | 2.00 (MikeRoz, `2.00bpw_H6`), 3.0 and 3.5 (NeuroSenko, `3.0bpw`, `3.5bpw-opt`) |
+| GGUF | llama.cpp | the published quants nearest 2.0, 3.0 and 3.5 bits per weight (unsloth or bartowski) |
+| MLX | mlx-lm | the published quants nearest 2.5 and 4 bits (`m-i/...-2.592bit`, `mlx-community/...-4bit`) |
+| Anchor | llama.cpp | the largest GGUF from about 4 bits that loads with the GPU memory cap raised; if none loads, the 3.5-bit GGUF |
+
+The exact file of each GGUF row is fixed in `study/f_rows.json` before the block starts.
+
+Measures per row: load time, memory after load and peak; perplexity and KL against the anchor row (16 windows of
+WikiText-2, as test A); prefill and decode at 1,000, 8,000 and 32,000 tokens, median of 3. Task tests run only on one
+row per format, the one nearest 150 GiB loaded, with a fixed 40-problem HumanEval subset, thinking on, 8,192-token
+reply limit. No AppWorld.
+
+**Before the block** (none of this on the Mac's clock):
+
+1. Request the Dedicated Host quota for `mac-m3ultra.metal` and confirm a macOS 26.2 or later image exists for it.
+2. Fill a gp3 EBS volume (about 2 TB, throughput raised to 1,000 MB/s) with every row's files from a small Linux
+   instance in the same availability zone. Record each file's SHA-256.
+3. Rehearse the whole run script end to end on the M5 Max with Qwen3.6-35B-A3B, the same architecture
+   (`qwen3_5_moe`) in all three formats, and time each step.
+
+**During the block:** one script, resumable, that writes each row's results as it finishes and pushes them to this
+repository, so a failure late in the block loses at most one row. Rows run in a fixed order: anchor first, then
+EXL3, GGUF and MLX alternating from the 3-bit level down. Planned time is about 14 hours, leaving 8 hours of slack and
+2 for setup.
 
 ## Predictions
 
@@ -212,6 +241,7 @@ Outcomes:
 |---|---|---|
 | 2026-11-30 | Test C ran before this protocol was frozen. | It needs no Mac and its list was fixed by a rule committed before any engine was checked. Tests A, B, D, E and F have not run. |
 | 2026-11-30 | Test C reports two shares per stack: runnable from the engine's main branch, and "a quant in its format is published". | The first run showed 11 models with MLX quants that main-branch mlx-lm cannot load (they need unmerged pull requests). Decided after seeing that output. Decision rule step 1 uses the main-branch share; the other is reported beside it. |
+| 2026-11-30 | Test F capped at one 24-hour AWS block, made conditional on test A, and its rows fixed to published quants. | Cost: the block bills $300 minimum. |
 | 2026-11-30 | Test F model named (Qwen3.5-397B-A17B) and AWS M3 Ultra added as a machine. | Test C showed MLXL3 runs none of the four models larger than it; AWS rents a 256 GiB M3 Ultra, so F can run before March. |
 | 2026-11-30 | Access redefined: a model reached through a pull request or fork counts. Decision rule step 1 now uses the "implementation anywhere" share; porting cost added to test C. | My definition of access, stated after seeing test C. Replaces the main-branch choice in the row above. |
 | 2026-11-30 | First check run had a bug: mlx-lm models are packages, not modules, so every mlx-lm row read "no". | Fixed in `access_audit.py`; only the fixed run is reported. |
