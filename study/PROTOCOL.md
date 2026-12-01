@@ -63,7 +63,7 @@ Built on the M5 Max on 2026-11-30 (`study/results/prefreeze_engines.md`); the Ai
 |---|---|---|
 | MLXL3 | EnriqueGalindo/mlxl3 `f8cb3ff4` (`fix/qwen35-config-layout`), engine 2.0.39, MLX 0.32.2 | the config-layout fix test F needs |
 | llama.cpp | ggml-org `779b413a` | |
-| ik_llama.cpp | `9513b3d4` (2026-11-12) | the last commit that runs Qwen 3.5-family models on Metal; `59ca6298` and later give garbage (`prefreeze_ik_metal_bisect.md`). Reported upstream. |
+| ik_llama.cpp | `9513b3d4` (2026-11-12) | the last commit that runs Qwen 3.5-family models on Metal; `59ca6298` and later give garbage (`prefreeze_ik_metal_bisect.md`); not yet reported upstream. |
 | mlx-lm | 0.32.2, with mlx 0.32.4 | in the PonyExl3 environment the earlier stages used |
 | exllamav3 | v1.6.7, `8c593e4` | NVIDIA only |
 | NariQ fork | the commit its model card pins (`b12431-nariv0`) | built and checked before the freeze (below) |
