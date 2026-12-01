@@ -247,7 +247,7 @@ chat text too predictable to measure much.
 4. Build the NariQ fork; check it loads `nariq-3.0` on Metal, its server accepts the study's flags, and its
    `llama-perplexity` accepts `--no-escape`. If it does not run on Metal, move the NariQ rows to the NVIDIA machine
    (quality only, not in the Mac decision).
-5. Set **B** in condition 2.
+5. ~~Set **B** in condition 2.~~ Done: 260 hours a year.
 
 ## Predictions
 
@@ -286,9 +286,10 @@ The options:
 The conditions:
 1. **The format earns it:** test A's condition 1 is "holds" (quality part and task part).
 2. **MLXL3 can reach the models at a cost I accept:** D4's port works inside its time box, and the yearly porting
-   load fits my budget of **B hours a year** (set before freezing). Yearly load = D4's hours x the architectures MLXL3
-   would need per year: in test C's six months, 10 architectures with a model of at least 100B parameters were
-   missing from MLXL3, so 20 a year.
+   load fits my budget of **B = 260 hours a year** (all my MLXL3 time: 5 hours a week on average, with the odd
+   10-hour week; set 2026-12-01). Yearly load = D4's hours x the architectures MLXL3 would need per year: in test C's
+   six months, 10 architectures with a model of at least 100B parameters were missing from MLXL3, so 20 a year. So
+   D4 must take at most 13 hours. Whatever porting leaves of B is the time for kernels (i).
 3. **There is room to make MLXL3 faster:** E1 headroom is at least 1.5.
 4. **Work lands upstream:** the E2 median days to merge, open and unmerged pull requests included, is at most 14.
 5. **It holds on a big model:** test F agrees with condition 1, or has not run yet. In that case the result is
@@ -357,3 +358,4 @@ The outcomes:
 | | Test C's "implementation anywhere" = main branch or published quant. Corrections recorded in `test_c_access.md`. | Published-only was not a superset of main (Xing4.1-Preview). Step 1's passing set is unchanged (llama.cpp 30, mlx-lm 28, MLXL3 9). |
 | | Engines pinned in the protocol; `run_a.py` resolves model paths; reference metadata git-ignored; home paths written as `~`. | Pre-freeze items 5, 12, 13, 15, 16. |
 | | A load-only raw file for `exl3sc-3.00` exists before the freeze. | The `SC_*` load check; it holds no measurement. |
+| 2026-12-01 | B set to 260 hours a year (5 hours a week on average). | My number, set before any result of D4. |
