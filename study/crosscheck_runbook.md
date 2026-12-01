@@ -147,7 +147,7 @@ unset EVAL_CHUNKS EVAL_TEXT EVAL_TEXT_TAG     # the references hold 16 windows (
 
 python worker_exllamav3.py load ~/models/$ROW              # "sane": true, the completion mentions Paris
 python worker_exllamav3.py ppl  ~/models/$ROW --ref qwen38-27b-bf16
-EVAL_TEXT=$PWD/chat.test.raw EVAL_TEXT_TAG=chat EVAL_CHUNKS=8 \
+EVAL_TEXT=$PWD/chat.test.raw EVAL_TEXT_TAG=chat EVAL_CHUNKS=12 \
   python worker_exllamav3.py ppl ~/models/$ROW --ref qwen38-27b-bf16-chat
 ```
 

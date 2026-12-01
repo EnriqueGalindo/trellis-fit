@@ -3,7 +3,8 @@
 
   make_chat_text.py <bf16_model_dir> [--out eval/chat.test.raw] [--max-tokens 1024]
 
-Answers every prompt in study/chat_prompts.json with mlx-lm, greedy, thinking left on as shipped. Each exchange is
+Answers every prompt in study/chat_prompts.json with mlx-lm, thinking left on as shipped, sampled with the model's
+recommended settings (temperature 0.6, top-p 0.95, top-k 20) and a fixed seed per prompt, up to 640 tokens. Each exchange is
 written with plain-text markers ("### User", "### Assistant", "Reasoning:", "Answer:"), not the chat template's
 special tokens, so llama.cpp-family engines tokenize the text the same way as the others; the script refuses to
 write a text that still contains any special or added token string. The transcripts are concatenated. Run once, on the M5 Max, before `run_a.py ref`; commit the output so every row is
@@ -22,8 +23,10 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("model")
     ap.add_argument("--out", type=Path, default=HERE.parent / "eval" / "chat.test.raw")
-    ap.add_argument("--max-tokens", type=int, default=1024)
+    ap.add_argument("--max-tokens", type=int, default=640)
+    ap.add_argument("--windows", type=int, default=12)
     a = ap.parse_args()
+    import mlx.core as mx
     from mlx_lm import load, generate
     from mlx_lm.sample_utils import make_sampler
 
@@ -35,11 +38,18 @@ def main() -> int:
     for i, p in enumerate(prompts):
         msgs = [{"role": "user", "content": p}]
         prompt = tok.apply_chat_template(msgs, add_generation_prompt=True, tokenize=False)
-        reply = generate(model, tok, prompt=prompt, max_tokens=a.max_tokens, sampler=make_sampler(temp=0.0))
+        # Sampled with the model's recommended thinking-mode settings and a fixed seed per prompt, not greedy: greedy
+        # text was 91% top-1 for the reference (perplexity 1.46), so its KL rested on a few uncertain positions
+        # (pre-freeze checks, item 7). 640 tokens per reply keeps the scored windows spread over nearly every prompt.
+        mx.random.seed(20261201 + i)
+        reply = generate(model, tok, prompt=prompt, max_tokens=a.max_tokens,
+                         sampler=make_sampler(temp=0.6, top_p=0.95, top_k=20))
         # Plain-text markers instead of the template's special tokens: llama-perplexity tokenizes without parsing
         # special tokens (common_tokenize, parse_special=false), so a text containing them cannot be scored the
         # same way in every engine (round-two review, R1 N1 / R2 item 1).
         body = reply.replace("<think>", "Reasoning:\n").replace("</think>", "\n\nAnswer:\n")
+        if not body.lstrip().startswith("Reasoning:"):  # the template opens <think> itself, so the reply lacks it
+            body = "Reasoning:\n" + body.lstrip()
         parts.append(f"### User\n{p}\n\n### Assistant\n{body.strip()}\n")
         print(f"{i + 1}/{len(prompts)}: {len(tok.encode(reply))} tokens", flush=True)
     text = "\n".join(parts)
@@ -50,9 +60,11 @@ def main() -> int:
     n = len(tok.encode(text))
     print(f"{len(text):,} characters, {n:,} tokens -> {a.out}")
     print("sha256", hashlib.sha256(text.encode()).hexdigest())
-    if n < 8 * 2048 + 1:
-        print("warning: fewer tokens than 8 windows of 2,048; raise --max-tokens", file=sys.stderr)
+    if n < a.windows * 2048 + 1:
+        print(f"warning: fewer tokens than {a.windows} windows of 2,048; raise --max-tokens", file=sys.stderr)
         return 1
+    cover = sum(1 for k in range(len(parts)) if len(tok.encode("\n".join(parts[:k + 1]))) <= a.windows * 2048)
+    print(f"the {a.windows} scored windows cover {cover} of {len(parts)} exchanges fully")
     return 0
 
 

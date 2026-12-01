@@ -35,6 +35,27 @@ exists for the stack anywhere, shown by a published quant in its format that the
 No fork or pull request of MLXL3 adding an architecture was found; EXL3 quants of the other architectures run only in
 exllamav3 on CUDA.
 
+## Corrections after the pre-freeze spot loads (2026-11-30)
+
+- **"Implementation anywhere" is now the main branch or a published quant, whichever covers more.** Counting only
+  published quants was not a superset of the main branch: Xing4.1-Preview runs on llama.cpp's main branch but has no
+  GGUF. The decision rule's step 1 uses this share.
+
+| Stack | Main branch | Quant published | Implementation anywhere (either) |
+|---|---|---|---|
+| llama.cpp | 27 | 29 | **30 of 30** |
+| mlx-lm | 17 | 27 | **28 of 30** |
+| MLXL3 | 9 | 18 EXL3 (19 with the one below) | **9 of 30** |
+
+- `has_exl3` is False for Ling-3.0-tiny, but `0xzknw/Ling-3.0-tiny-EXL3-4bpw` is published; the search missed it. It
+  changes the published-EXL3 count, not MLXL3's runnable share (MLXL3's converter covers that architecture).
+- `params_b` is 0.0 for Ornith-1.0-9B and Ornith-1.0-35B (their safetensors metadata reports about a million
+  parameters). The list's rule did not filter on size below 1,000 B, so the list is unchanged.
+- Aion-1.0-Instruct's route was a patch file in a quant repository, pinned to one llama.cpp commit, and remote code
+  for mlx-lm, not an unmerged pull request. Both count as access under the definition. "Model cards point to
+  unmerged pull requests" above holds for the 11 MLX cases, not for this one.
+- Spot loads: six of six models load and answer, two per stack (`test_c_spotloads.md`).
+
 ## Porting cost: the same architecture in each engine
 
 Qwen 3.5 (`qwen3_5`, `qwen3_5_moe`), non-blank lines, at the commits above:

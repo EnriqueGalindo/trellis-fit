@@ -13,14 +13,16 @@ block, off the Mac's clock. Rows, pins and sizes: `study/f_rows.json`. Script: `
    branch `fix/qwen35-config-layout` of EnriqueGalindo/mlxl3 (commit `f8cb3ff4`). Build it on the M5 Max and check it
    loads a checkpoint with that layout: turboderp's Qwen3.5-122B-A10B at about 2 bpw fits 128 GB. Offer the fix
    upstream as a pull request; record the days to merge for test E2.
-3. **Rehearsal.** On the M5 Max, run `f_run.py check` and `f_run.py all --machine m5max` end to end with the 122B
-   standing in for the 397B (a temporary copy of f_rows.json pointing at it). Time each step and confirm the
-   timing fits: KL for 9 rows on two texts, speed for 9 rows, tasks on 3 rows, plan about 14 hours on the M3 Ultra.
+3. **Rehearsal.** On the M5 Max, on the 397B's own 2.00 bpw EXL3 row (95.5 GiB of text weights, fits 128 GB): load
+   it in MLXL3 normally and with `MLXL3_DISABLE_TENSOR_OPS=1` (its 512 experts with top-10 routing are outside
+   MLXL3's 256-expert fast path, `native/src/moe.rs:108-117`), then run `f_run.py all --machine m5max` on that row
+   alone (a temporary copy of f_rows.json) and time each step. Confirm the plan fits about 14 hours on the M3 Ultra:
+   KL for 9 rows on two texts, speed for 9 rows, tasks on 3 rows.
 4. **Q8_0 reference, on a rented Linux machine with at least 512 GB of memory** (CPU is enough; about $5-10):
    - download `bartowski/Qwen_Qwen3.5-397B-A17B-GGUF`, `Qwen_Qwen3.5-397B-A17B-Q8_0/` at commit `69ed2f05`;
    - build llama.cpp at the same commit the Mac uses;
    - `llama-perplexity -m <Q8_0 first shard> -f eval/wiki.test.raw -c 2048 --chunks 16 --save-all-logits wiki.logits`
-     and the same with `-f eval/chat.test.raw --chunks 8` into `chat.logits`;
+     and the same with `-f eval/chat.test.raw --chunks 12` into `chat.logits` (`--no-escape` on both);
    - `python3 study/logits_to_ref.py wiki.logits q397-q8` and `... chat.logits q397-q8-chat`;
    - copy `eval/refs/q397-q8*` (about 8 GB and 4 GB) to the EBS volume. Rented machines belong to strangers: public
      files only, no tokens with write access.

@@ -38,7 +38,8 @@ class Server:
             self.health, self.model_id = "/ready", model
         elif runtime == "llama":
             d = Path(os.environ.get("LLAMA_DIR", tools / "llama.cpp" / "llama-b12608"))
-            cmd = [str(d / "llama-server"), "-m", model, "-c", str(CTX), "-ngl", "999", "-np", "1", "-fit", "off", "--port", str(self.port)]
+            cmd = [str(d / "llama-server"), "-m", model, "-c", str(CTX), "-ngl", "999", "-np", "1",
+                   *os.environ.get("LLAMA_FIT_ARGS", "-fit off").split(), "--port", str(self.port)]
             cmd += shlex.split(os.environ.get("LLAMA_SERVER_ARGS", ""))  # e.g. mmap off for memory (study test B)
             self.health, self.model_id = "/health", "gguf"
         elif runtime == "mlx":

@@ -232,7 +232,7 @@ def save_section(model: str | Path, runtime: str, section: str, data: dict) -> N
     """Merge one test's output into the model's raw result JSON."""
     path = result_path(model, runtime)
     doc = json.loads(path.read_text()) if path.exists() else {}
-    doc.setdefault("model", str(model))
+    doc.setdefault("model", str(model).replace(str(Path.home()), "~"))  # no local home path in published files
     doc.setdefault("runtime", runtime)
     doc["size_on_disk_gib"] = dir_size_bytes(model) / GIB
     doc["weights_gib"] = weights_bytes(model) / GIB

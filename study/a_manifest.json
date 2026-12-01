@@ -19,7 +19,7 @@
   "exl3-q8emb"
  ],
  "control_max_kl": 0.01,
- "chat_text_windows": 8,
+ "chat_text_windows": 12,
  "built": "study/build_a_manifest.py",
  "rows": [
   {
@@ -743,7 +743,7 @@
    "runtime": "ik",
    "path": "made/27b-IQ2_KT.gguf",
    "est_bpw": 2.125,
-   "make": "ik_llama.cpp: llama-quantize --imatrix made/27b-ik.imatrix made/27b-bf16.gguf made/27b-IQ2_KT.gguf IQ2_KT",
+   "make": "on the rented x86 machine (ik_llama.cpp refuses trellis quantization without AVX2, AVX512 or CUDA; pre-freeze checks): llama-quantize --imatrix made/27b-ik.imatrix made/27b-bf16.gguf made/27b-IQ2_KT.gguf IQ2_KT; the file is then scored on the Mac",
    "text_gib": 7.01,
    "size": "estimate",
    "control": false,
@@ -758,7 +758,7 @@
    "runtime": "ik",
    "path": "made/27b-IQ3_KT.gguf",
    "est_bpw": 3.125,
-   "make": "ik_llama.cpp: llama-quantize --imatrix made/27b-ik.imatrix made/27b-bf16.gguf made/27b-IQ3_KT.gguf IQ3_KT",
+   "make": "on the rented x86 machine (ik_llama.cpp refuses trellis quantization without AVX2, AVX512 or CUDA; pre-freeze checks): llama-quantize --imatrix made/27b-ik.imatrix made/27b-bf16.gguf made/27b-IQ3_KT.gguf IQ3_KT; the file is then scored on the Mac",
    "text_gib": 9.99,
    "size": "estimate",
    "control": false,
@@ -773,7 +773,7 @@
    "runtime": "ik",
    "path": "made/27b-IQ4_KT.gguf",
    "est_bpw": 4.0,
-   "make": "ik_llama.cpp: llama-quantize --imatrix made/27b-ik.imatrix made/27b-bf16.gguf made/27b-IQ4_KT.gguf IQ4_KT",
+   "make": "on the rented x86 machine (ik_llama.cpp refuses trellis quantization without AVX2, AVX512 or CUDA; pre-freeze checks): llama-quantize --imatrix made/27b-ik.imatrix made/27b-bf16.gguf made/27b-IQ4_KT.gguf IQ4_KT; the file is then scored on the Mac",
    "text_gib": 12.6,
    "size": "estimate",
    "control": false,

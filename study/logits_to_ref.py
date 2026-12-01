@@ -8,7 +8,7 @@ Writes eval/refs/NAME/<i:02d>.npy (float16 log-probabilities of the scored posit
 the reference model, with the same text, context and chunk count as the study:
 
   llama-perplexity -m <Q8_0.gguf> -f eval/wiki.test.raw -c 2048 --chunks 16 --save-all-logits wiki.logits
-  EVAL_TEXT=eval/chat.test.raw: same with -f eval/chat.test.raw --chunks 8
+  EVAL_TEXT=eval/chat.test.raw: same with -f eval/chat.test.raw --chunks 12 (add --no-escape if the build processes escapes)
 
 Every row scored against this reference must tokenize the text to the same windows; the workers check tokens_sha
 and refuse a mismatch. The reference is Q8_0, not bf16 (the bf16 397B is about 800 GB), and is labelled as such.

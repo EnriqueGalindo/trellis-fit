@@ -235,8 +235,10 @@ def check(list_path: Path, engines: Path, mlxl3: Path, out: Path) -> None:
     for stack, fmt in (("llama_cpp", "gguf"), ("ik_llama_cpp", "gguf"), ("mlx_lm", "mlx"), ("mlxl3", "exl3")):
         ok = [x for x in rows if x[f"run_{stack}"]]
         d = sorted(max(0, x[f"{fmt}_days"]) for x in rows if x[f"{fmt}_days"] != "")
+        anywhere = [x for x in rows if x[f"run_{stack}"] or (stack != "mlxl3" and x[f"{fmt}_days"] != "")]
         summary["stacks"][stack] = {
             "runnable_mainline": len(ok), "share_mainline": round(len(ok) / len(rows), 3),
+            "anywhere_main_or_published": len(anywhere), "share_anywhere": round(len(anywhere) / len(rows), 3),
             f"{fmt}_quant_published": len(d), f"share_{fmt}_published": round(len(d) / len(rows), 3),
             f"median_days_to_{fmt}": d[len(d) // 2] if d else None,
         }

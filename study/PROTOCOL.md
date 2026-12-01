@@ -42,8 +42,8 @@ on an NVIDIA GPU and reported as "EXL3, needs a CUDA engine". They are not part 
 | Machine | Used for | Not used for |
 |---|---|---|
 | 32 GB Air | Test A rows up to about 20 GiB, test B small rows, test D | Sustained speed (no fan); speed compared only with other Air rows |
-| 128 GB M5 Max, overnight | bf16 references, the chat text, self-made quants (ik, DWQ), test A's task tests, test B, test F's rehearsal | Anything needing days at a stretch |
-| Rented NVIDIA GPU (Linux) | The EXL3 format-vs-engine cross-check, the `SCP` curve | Any speed or memory figure |
+| 128 GB M5 Max, overnight | bf16 references, the chat text, self-made quants (ik `_KS`, DWQ), test A's task tests, test B, test F's rehearsal | Anything needing days at a stretch |
+| Rented NVIDIA GPU (Linux, x86) | The EXL3 format-vs-engine cross-check, the `SCP` curve, D4's reference, making the ik `_KT` quants (ik_llama.cpp refuses trellis quantization on Apple Silicon; the files are scored on the Mac) | Any speed or memory figure |
 | Rented big-memory CPU (Linux) | Test F's Q8_0 reference | Anything else |
 | AWS `mac-m3ultra.metal` (M3 Ultra, 256 GiB) | Test F, one 24-hour block at most, only if test A leaves condition 1 open | Speed that stands for the M5 Studio |
 | 256 GB Studio, March | Test F again, test B on the machine I keep | |
@@ -54,6 +54,23 @@ as such and never compared with M5 rows.
 
 **Rented Linux machines belong to strangers.** Only public models and data go on them, and no token with write
 access.
+
+## Engines, pinned
+
+Built on the M5 Max on 2026-11-30 (`study/results/prefreeze_engines.md`); the Air uses the same commits.
+
+| Engine | Commit | Notes |
+|---|---|---|
+| MLXL3 | EnriqueGalindo/mlxl3 `f8cb3ff4` (`fix/qwen35-config-layout`), engine 2.0.39, MLX 0.32.2 | the config-layout fix test F needs |
+| llama.cpp | ggml-org `779b413a` | |
+| ik_llama.cpp | `9513b3d4` (2026-11-12) | the last commit that runs Qwen 3.5-family models on Metal; `59ca6298` and later give garbage (`prefreeze_ik_metal_bisect.md`). Reported upstream. |
+| mlx-lm | 0.32.2, with mlx 0.32.4 | in the PonyExl3 environment the earlier stages used |
+| exllamav3 | v1.6.7, `8c593e4` | NVIDIA only |
+| NariQ fork | the commit its model card pins (`b12431-nariv0`) | built and checked before the freeze (below) |
+
+`MLXL3_BIN`, `LLAMA_DIR`, `IK_LLAMA_DIR` and `NARIQ_DIR` are always set; the scripts' defaults are not used.
+llama.cpp-family flags that differ between builds (`-fit`, mmap, escape processing) are set per engine by
+`study/run_a.py`; every `llama-perplexity` run reads the text with escape processing off.
 
 ## Tests
 
@@ -148,7 +165,8 @@ matched, so this is reported as engine-plus-format overhead.
 ### C. Access (ran 2026-11-30, `study/results/test_c_access.md`)
 
 The list is 30 models chosen by a rule fixed before any engine was checked. For each stack, two shares: the models
-with a working implementation anywhere (main branch, pull request or fork), and from the main branch only. Also the
+with a working implementation anywhere (the main branch, or a published quant in the stack's format, whichever
+covers more; a pull request, fork or patch counts), and from the main branch only. Also the
 median days to a quant, and the porting cost per architecture: lines of model code, and how many code bases a new
 architecture must reach.
 
@@ -212,12 +230,24 @@ parameters. F agrees only if both texts hold (interval low end at least 0.5 bits
 
 Done on the Macs before the freeze commit. If one fails, the protocol is fixed and the fix logged before freezing.
 
-1. Make the chat text (`run_a.py chat`) and the references (`run_a.py ref`); then run the anchor GGUF on the chat text
-   and confirm `tokens_match_reference` is true (the text uses plain-text markers because `llama-perplexity` does not
-   parse special tokens).
-2. Load one `SC_*` EXL3 row in MLXL3, and one ik_llama.cpp `_KS` and one `_KT` row on Metal.
-3. Spot-load two models per stack from test C's "implementation anywhere" set; if one fails, recount test C.
-4. Set **B** in condition 2.
+**First pass, 2026-11-30 on the M5 Max** (`study/results/prefreeze_checks.md`): the machine, the engines, the MLXL3
+config tests, the WikiText token check, the `SC_*` load in MLXL3 and the test C spot loads (6 of 6) passed. Four
+problems were found and fixed in the scripts and this protocol (see the deviations log): ik_llama.cpp's Metal
+regression for this model family, `_KT` quants not makeable on a Mac, ik's escape processing and `-fit` flag, and a
+chat text too predictable to measure much.
+
+**Second pass, still to do:**
+
+1. Make the chat text again with the revised script (`run_a.py chat`; sampled, 640 tokens per reply, 12 windows) and
+   the chat reference again (`run_a.py ref`). Commit the new `eval/chat.test.raw`.
+2. Token check on the new chat text, as the workers read it: the anchor GGUF in llama.cpp, and the same file in
+   ik_llama.cpp `9513b3d4` with `--no-escape`.
+3. Build ik_llama.cpp at `9513b3d4`; load the anchor and an `IQ3_KS` of Qwen3.8-27B on Metal ("Paris"). Load the
+   published `IQ4_KT` of the 27B on Metal as the `_KT` check.
+4. Build the NariQ fork; check it loads `nariq-3.0` on Metal, its server accepts the study's flags, and its
+   `llama-perplexity` accepts `--no-escape`. If it does not run on Metal, move the NariQ rows to the NVIDIA machine
+   (quality only, not in the Mac decision).
+5. Set **B** in condition 2.
 
 ## Predictions
 
@@ -237,7 +267,8 @@ Written before any result.
 
 ### Which stack is my main stack
 
-1. **Access:** keep the stacks whose test C share (implementation anywhere) is within 10 points of the best.
+1. **Access:** keep the stacks whose test C share (implementation anywhere: main branch or published quant) is
+   within 10 points of the best. As measured: llama.cpp 30, mlx-lm 28, MLXL3 9 of 30.
 2. **Ownership:** of those, keep the ones that complete D1, D2 and D3 on the Mac. If none does, keep the ones that
    complete the most.
 3. **Performance:** of those, pick the one with the shortest agent request time (test B) on the M5 Max. Each stack
@@ -318,3 +349,11 @@ The outcomes:
 | | Main-stack speed ranked at matched KL. | R2 item 8. |
 | | D4: architecture by fixed rule, "done" by KL against exllamav3, condition 2 as a yearly rate against a budget. | R2 item 4, R1 N7. |
 | | Wording: "not shown to earn its cost"; the post says when the giant-MoE question goes untested. | R2 on M7 and the outcome wording. |
+| 2026-11-30 | **Changes after the first pre-freeze pass** (`study/results/prefreeze_checks.md`), before any KL or other result of A, B, D, E1 or F: | |
+| | ik_llama.cpp pinned to `9513b3d4`. | `63e7c70` gives garbage for Qwen 3.5-family models on Metal at every quant type; bisected to `59ca6298` (2026-11-13). |
+| | ik `_KT` quants made on the rented x86 machine, then scored on the Mac. | ik_llama.cpp refuses trellis quantization without AVX2, AVX512 or CUDA. For test D, "ik cannot make `_KT` on a Mac" is recorded as a finding. |
+| | Every `llama-perplexity` run uses `--no-escape`; ik runs without `-fit` and with `--no-mmap`. | ik's `llama-perplexity` processes `\t` and `\n` written in the chat text (6 of 8 windows would not match the reference), and its server rejects `-fit`. |
+| | Chat text sampled with the model's recommended settings (temperature 0.6, top-p 0.95, top-k 20, a seed per prompt), 640 tokens per reply, 12 windows; the "Reasoning:" marker fixed. | The greedy text had bf16 perplexity 1.46 and 91% top-1, so its KL rested on a few positions; 18 of 40 replies hit the limit and the 8 windows scored only 23 of 40 exchanges. No KL had been computed on it. |
+| | Test C's "implementation anywhere" = main branch or published quant. Corrections recorded in `test_c_access.md`. | Published-only was not a superset of main (Xing4.1-Preview). Step 1's passing set is unchanged (llama.cpp 30, mlx-lm 28, MLXL3 9). |
+| | Engines pinned in the protocol; `run_a.py` resolves model paths; reference metadata git-ignored; home paths written as `~`. | Pre-freeze items 5, 12, 13, 15, 16. |
+| | A load-only raw file for `exl3sc-3.00` exists before the freeze. | The `SC_*` load check; it holds no measurement. |

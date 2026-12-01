@@ -85,7 +85,9 @@ def self_made() -> list[dict]:
     rows = []
     for q, bpw in (("IQ2_KT", 2.125), ("IQ3_KT", 3.125), ("IQ4_KT", 4.0)):
         rows.append(dict(id=f"ik-{q}", curve="gguf-kt", runtime="ik", path=f"made/27b-{q}.gguf", est_bpw=bpw,
-                         make=f"ik_llama.cpp: llama-quantize --imatrix made/27b-ik.imatrix made/27b-bf16.gguf made/27b-{q}.gguf {q}"))
+                         make=f"on the rented x86 machine (ik_llama.cpp refuses trellis quantization without AVX2, AVX512 or "
+                              f"CUDA; pre-freeze checks): llama-quantize --imatrix made/27b-ik.imatrix made/27b-bf16.gguf "
+                              f"made/27b-{q}.gguf {q}; the file is then scored on the Mac"))
     for q, bpw in (("IQ2_KS", 2.1875), ("IQ3_KS", 3.1875), ("IQ4_KS", 4.25)):
         rows.append(dict(id=f"ik-{q}", curve="gguf-ks", runtime="ik", path=f"made/27b-{q}.gguf", est_bpw=bpw,
                          make=f"ik_llama.cpp: llama-quantize --imatrix made/27b-ik.imatrix made/27b-bf16.gguf made/27b-{q}.gguf {q}"))
@@ -174,7 +176,7 @@ def main() -> int:
         "anchor_text_gib": A,
         "decision_curves_exclude": ["exl3-q8emb"],
         "control_max_kl": 0.01,
-        "chat_text_windows": 8,
+        "chat_text_windows": 12,
         "built": "study/build_a_manifest.py",
         "rows": sorted(rows, key=lambda r: (r["curve"], r["text_gib"])),
     }

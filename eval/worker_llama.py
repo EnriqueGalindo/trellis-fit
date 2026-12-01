@@ -29,6 +29,12 @@ import numpy as np
 import evallib as E
 
 LLAMA_DIR = Path(os.environ.get("LLAMA_DIR", E.ROOT / "tools" / "llama.cpp" / "llama-b12359"))
+# Flags that differ between llama.cpp builds and forks (study/run_a.py sets them per engine; pre-freeze checks):
+# ik_llama.cpp has no "-fit" and still spells mmap off as --no-mmap; its llama-perplexity processes escape sequences
+# in the text unless told not to, which would change the chat text's tokens.
+FIT_ARGS = os.environ.get("LLAMA_FIT_ARGS", "-fit off").split()
+NO_MMAP_ARGS = os.environ.get("LLAMA_NO_MMAP_ARGS", "--load-mode none").split()
+PPL_ARGS = os.environ.get("LLAMA_PPL_ARGS", "").split()
 LOG_DIR = E.ROOT / "results" / "logs"
 
 
@@ -43,11 +49,11 @@ class Server:
         self.log = LOG_DIR / f"llama-server_{Path(gguf).stem}.log"
         cmd = [
             str(LLAMA_DIR / "llama-server"), "-m", gguf, "-c", str(ctx), "-ngl", "999",
-            "-np", "1", "-fit", "off", "-b", "2048", "-ub", "2048",
+            "-np", "1", *FIT_ARGS, "-b", "2048", "-ub", "2048",
             "--host", "127.0.0.1", "--port", str(self.port),
         ]
         if not mmap:
-            cmd += ["--load-mode", "none"]  # this build replaced --no-mmap
+            cmd += NO_MMAP_ARGS  # mainline replaced --no-mmap with --load-mode none; ik_llama.cpp kept --no-mmap
         cmd += os.environ.get("LLAMA_EXTRA_ARGS", "").split()  # e.g. "--cpu-moe --moe-cache-mib 4096"
         self.cmd = cmd
         self.t0 = time.perf_counter()
@@ -172,7 +178,7 @@ def t_ppl(a):
     cmd = [
         str(LLAMA_DIR / "llama-perplexity"), "-m", a.model, "-f", str(E.WIKI),
         "-c", str(E.N_CTX), "--chunks", str(E.N_CHUNKS), "-b", str(E.N_CTX),
-        "-ngl", "999", "--save-all-logits", str(tmp),
+        "-ngl", "999", "--save-all-logits", str(tmp), *PPL_ARGS,
     ]
     t0 = time.perf_counter()
     with open(log, "w") as lf:

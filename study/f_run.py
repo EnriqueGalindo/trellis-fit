@@ -107,7 +107,7 @@ def all_steps(a) -> int:
                 "--tests", "load,ppl"], env0)
         doc = json.loads(res.read_text()) if res.exists() else {}
         if "kld" in doc and "kld_chat" not in doc:
-            env = dict(env0, EVAL_TEXT=str(EVAL / "chat.test.raw"), EVAL_TEXT_TAG="chat", EVAL_CHUNKS="8")
+            env = dict(env0, EVAL_TEXT=str(EVAL / "chat.test.raw"), EVAL_TEXT_TAG="chat", EVAL_CHUNKS="12")
             sh([sys.executable, "run_eval.py", p, WORKER[r["runtime"]], "--ref", F["reference"]["chat"], "--tests", "ppl"], env)
         push(f"Test F: KL for {r['id']} on {a.machine}")
     rows = [{"id": r["id"], "runtime": r["runtime"], "abs_path": str(local_path(r, a.models)), "machine": a.machine}
@@ -182,7 +182,7 @@ def agree(a) -> int:
     import random
     pts = _points(a.models)
     out = {}
-    for key, W in (("wiki_w", 16), ("chat_w", 8)):
+    for key, W in (("wiki_w", 16), ("chat_w", 12)):
         usable = {i: p for i, p in pts.items() if p.get(key) and len(p[key]) == W}
         g = _gap(usable, key, list(range(W)))
         rng = random.Random(20261130)

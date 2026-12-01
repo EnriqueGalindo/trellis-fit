@@ -53,6 +53,13 @@ def env_for(row: dict, chat: bool = False) -> dict:
         if not env.get(var):
             raise SystemExit(f"set {var} for row {row['id']}")
         env["LLAMA_DIR"], env["EVAL_RUNTIME_TAG"] = env[var], row["runtime"]
+    if row["runtime"] == "ik":  # pre-freeze checks: ik has no -fit, spells mmap off --no-mmap
+        env.setdefault("LLAMA_FIT_ARGS", "")
+        env.setdefault("LLAMA_NO_MMAP_ARGS", "--no-mmap")
+    # Every llama.cpp-family perplexity run reads the text as written: no escape processing (pre-freeze checks: ik's
+    # llama-perplexity turns "\t" in the chat text into a tab; mainline already sets escape off)
+    if row["runtime"] in ("llama", "ik", "nariq"):
+        env.setdefault("LLAMA_PPL_ARGS", "--no-escape")
     if chat:
         env.update(EVAL_TEXT=str(CHAT_TEXT), EVAL_TEXT_TAG="chat", EVAL_CHUNKS=str(MAN["chat_text_windows"]))
     return env
@@ -81,12 +88,13 @@ def sh(cmd: list[str], env: dict | None = None) -> int:
 
 
 def chat(a) -> int:
-    return subprocess.run([sys.executable, str(HERE / "make_chat_text.py"), a.model]).returncode
+    return subprocess.run([sys.executable, str(HERE / "make_chat_text.py"), str(Path(a.model).resolve())]).returncode
 
 
 def ref(a) -> int:
     if not CHAT_TEXT.exists():
         raise SystemExit("make the chat text first: run_a.py chat BF16_DIR")
+    a.model = str(Path(a.model).resolve())  # run_eval.py runs from eval/ (pre-freeze checks, item 5)
     rc = sh([sys.executable, "run_eval.py", a.model, "mlx", "--save-ref", MAN["reference"]["wiki"], "--tests", "ppl"])
     env = dict(os.environ, EVAL_TEXT=str(CHAT_TEXT), EVAL_TEXT_TAG="chat", EVAL_CHUNKS=str(MAN["chat_text_windows"]))
     return rc or sh([sys.executable, "run_eval.py", a.model, "mlx", "--save-ref", MAN["reference"]["chat"],
