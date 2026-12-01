@@ -1,0 +1,39 @@
+{
+ "exl3-3.00-q8emb": {
+  "text_gib": 10.631,
+  "embed_gib": 0.0,
+  "excluded_gib": 1.056,
+  "excluded_groups": [
+   "model.visual",
+   "mtp"
+  ]
+ },
+ "ik-IQ3_KS": {
+  "text_gib": 10.489,
+  "embed_gib": 0.472,
+  "excluded_gib": 0.02,
+  "excluded_groups": [
+   "blk"
+  ]
+ },
+ "ik-IQ4_KS": {
+  "text_gib": 13.871,
+  "embed_gib": 0.63,
+  "excluded_gib": 0.026,
+  "excluded_groups": [
+   "blk"
+  ]
+ },
+ "mlx-3bit": {
+  "text_gib": 10.963,
+  "embed_gib": 0.444,
+  "excluded_gib": 0.0,
+  "excluded_groups": []
+ },
+ "mlx-mixed_3_6": {
+  "text_gib": 12.417,
+  "embed_gib": 0.444,
+  "excluded_gib": 0.0,
+  "excluded_groups": []
+ }
+}
