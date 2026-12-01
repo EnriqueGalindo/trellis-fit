@@ -66,11 +66,26 @@ Built on the M5 Max on 2026-11-30 (`study/results/prefreeze_engines.md`); the Ai
 | ik_llama.cpp | `9513b3d4` (2026-11-12) | the last commit that runs Qwen 3.5-family models on Metal; `59ca6298` and later give garbage (`prefreeze_ik_metal_bisect.md`); not yet reported upstream. |
 | mlx-lm | 0.32.2, with mlx 0.32.4 | in the PonyExl3 environment the earlier stages used |
 | exllamav3 | v1.6.7, `8c593e4` | NVIDIA only |
-| NariQ fork | the commit its model card pins (`b12431-nariv0`) | built and checked before the freeze (below) |
+| NariQ fork | nari-labs/nari-llama.cpp `2644f7de` (branch `nariq/b12431`, 2026-11-25) | six commits after the release the model card names (`b12431-nariv0`, `9d5c990a`). The release aborts on this Mac's Metal, in its own `test-trellis MTL0` too; `2644f7de` passes that test and runs `nariq-3.0` with every layer on Metal (`prefreeze_checks_2.md`). |
 
 `MLXL3_BIN`, `LLAMA_DIR`, `IK_LLAMA_DIR` and `NARIQ_DIR` are always set; the scripts' defaults are not used.
-llama.cpp-family flags that differ between builds (`-fit`, mmap, escape processing) are set per engine by
-`study/run_a.py`; every `llama-perplexity` run reads the text with escape processing off.
+llama.cpp-family flags that differ between builds are set per engine by `study/run_a.py` and `study/speed_b.py`,
+and each was checked by starting that engine's server (`prefreeze_checks_2.md`):
+
+| | llama.cpp `779b413` | NariQ fork `2644f7de` | ik_llama.cpp `9513b3d4` |
+|---|---|---|---|
+| Fit to memory off | `-fit off` | `-fit off` | no such flag; none given |
+| mmap off | `--load-mode none` | `--load-mode none` | `--no-mmap` |
+| Flash attention on | `-fa on` | `-fa on` | `-fa on` |
+| The model's own chat template | default | default | `--jinja` |
+| `llama-perplexity` | `--no-escape` | `--no-escape` | `--no-escape` |
+
+Every `llama-perplexity` run reads the text with escape processing off. Every ik row in test B records how many
+layers the server put on Metal; a row without all of them there is not a Metal measurement.
+
+Building the NariQ fork: as its `nariq/README-metal.md` says (`-DGGML_METAL=ON -DGGML_CUDA=OFF
+-DLLAMA_BUILD_TESTS=ON`), with `HF_UI_VERSION=b12431` set when the clone is shallow. A `--depth 1` clone has build
+number 1, the web-UI assets for it do not exist, and the fork's asset check then fails the whole build.
 
 ## Tests
 
@@ -83,14 +98,20 @@ from Stage 3's measurements).
 each family at each size, plus what I can make on owned hardware, for every family. Every published row is pinned
 to a Hugging Face commit.
 
+The self-made ik_llama.cpp rows start from published, pinned inputs (`made_inputs` in the manifest): the bf16 GGUF
+and the importance matrix bartowski publishes beside the anchor, at the anchor's commit. They then differ from the
+`gguf` curve in the quantizer only. The imatrix is converted to ik's format with ik's own script.
+
 **Size axis:** the bytes of the tensors used for text generation (`study/sizes.py`), read from file headers. The
 vision tower and multi-token-prediction heads are left out, because no engine loads them for text. Bits per weight
 divide by one fixed count: 25,624,600,064 parameters, which is Qwen3.8-27B's text tensors without the input embedding.
 
 **Quality:** KL against the bf16 model, scored on two texts:
 - WikiText-2: 16 windows of 2,048 tokens, second half scored.
-- Chat transcripts written by the bf16 model itself: 8 windows. The prompts are fixed in `study/chat_prompts.json`
-  and the text comes from `study/make_chat_text.py`.
+- Chat transcripts written by the bf16 model itself: 12 windows. The prompts are fixed in `study/chat_prompts.json`
+  and the text comes from `study/make_chat_text.py`: sampled with the model's recommended settings and one seed per
+  prompt, up to 800 tokens a reply. The committed `eval/chat.test.raw` has 25,499 tokens (SHA-256 `4580b55d…7a33e995`);
+  the 12 windows cover 38 of the 40 exchanges, and the bf16 model's own perplexity on it is 1.73 (top-1 84%).
 
 Per-window means are kept for intervals. Perplexity and top-1 agreement are reported beside KL.
 
@@ -236,18 +257,23 @@ problems were found and fixed in the scripts and this protocol (see the deviatio
 regression for this model family, `_KT` quants not makeable on a Mac, ik's escape processing and `-fit` flag, and a
 chat text too predictable to measure much.
 
-**Second pass, still to do:**
+**Second pass, 2026-11-30 and 12-01 on the M5 Max** (`study/results/prefreeze_checks_2.md`, and
+`study/results/prefreeze_closeout.md` for what was changed afterwards and how each change was checked):
 
-1. Make the chat text again with the revised script (`run_a.py chat`; sampled, 640 tokens per reply, 12 windows) and
-   the chat reference again (`run_a.py ref`). Commit the new `eval/chat.test.raw`.
-2. Token check on the new chat text, as the workers read it: the anchor GGUF in llama.cpp, and the same file in
-   ik_llama.cpp `9513b3d4` with `--no-escape`.
-3. Build ik_llama.cpp at `9513b3d4`; load the anchor and an `IQ3_KS` of Qwen3.8-27B on Metal ("Paris"). Load the
-   published `IQ4_KT` of the 27B on Metal as the `_KT` check.
-4. Build the NariQ fork; check it loads `nariq-3.0` on Metal, its server accepts the study's flags, and its
-   `llama-perplexity` accepts `--no-escape`. If it does not run on Metal, move the NariQ rows to the NVIDIA machine
-   (quality only, not in the Mac decision).
+1. Chat text and reference. The revised script at 640 tokens per reply gave 22,043 tokens, too few for 12 windows.
+   At 800 it gives 25,499; that text is committed and `run_a.py ref` made the 12-window reference (bf16 perplexity
+   1.73, top-1 84%).
+2. Token check on the new chat text and on WikiText: the anchor in llama.cpp `779b413` and in ik_llama.cpp `9513b3d4`,
+   and `nariq-3.0` in the NariQ fork, all match the reference windows.
+3. ik_llama.cpp `9513b3d4` on Metal: the anchor, an `IQ3_KS` of the 27B made with its `llama-quantize`, and the
+   published `IQ4_KT` all answer "Paris" with every layer offloaded; its server serves with the study's flags.
+4. NariQ fork: the release `b12431-nariv0` aborts on this Mac's Metal; `2644f7de` runs `nariq-3.0` on Metal, its
+   server takes the study's flags and its `llama-perplexity` takes `--no-escape`. The fork is pinned to `2644f7de`,
+   so the NariQ rows stay on the Mac.
 5. ~~Set **B** in condition 2.~~ Done: 260 hours a year.
+
+Nothing is left to check. Not a condition for freezing: the ik_llama.cpp Metal regression is not yet reported
+upstream (draft in `study/upstream/ik_issue_qwen35_metal.md`).
 
 ## Predictions
 
@@ -359,3 +385,8 @@ The outcomes:
 | | Engines pinned in the protocol; `run_a.py` resolves model paths; reference metadata git-ignored; home paths written as `~`. | Pre-freeze items 5, 12, 13, 15, 16. |
 | | A load-only raw file for `exl3sc-3.00` exists before the freeze. | The `SC_*` load check; it holds no measurement. |
 | 2026-12-01 | B set to 260 hours a year (5 hours a week on average). | My number, set before any result of D4. |
+| 2026-12-01 | **Changes after the second pre-freeze pass** (`study/results/prefreeze_checks_2.md`, `prefreeze_closeout.md`), before any KL or other result of A, B, D, E1 or F: | |
+| | Chat text: 800 tokens per reply, not 640. `make_chat_text.py` no longer writes a text too short for the windows over the committed one. | At 640 the text had 22,043 tokens; 12 windows need 24,577. At 800 it has 25,499 and the windows cover 38 of 40 exchanges. With a seed per prompt the 800-token text is the 640-token text continued, so nothing else about it changed. No KL had been computed on either. |
+| | NariQ fork pinned to `2644f7de`, not to the release `b12431-nariv0`. | The release aborts on the M5 Max's Metal, in the fork's own Metal test as well; `2644f7de`, six commits later on the same branch, passes it and runs `nariq-3.0` on Metal. Without this the NariQ rows would have moved to the NVIDIA machine and left the Mac decision. |
+| | Self-made ik rows start from bartowski's published bf16 GGUF and importance matrix, at the anchor's commit. | ik_llama.cpp `9513b3d4` cannot convert Qwen 3.5 ("not supported"), a bf16 GGUF from mainline `779b413`'s converter does not load in it, and the manifest named an imatrix nothing defined. Chosen before any row was made: the same inputs as the `gguf` curve, so the comparison is of quantizers. |
+| | Test B: the NariQ fork gets `--load-mode none`; ik gets `-fa on` and no `-fit`; every ik row records its offloaded layers. Tests A (tasks) and B: ik's server gets `--jinja`. | The fork rejects `--no-mmap`, ik rejects a bare `-fa` and `-fit`, and neither server started. Without `--jinja` ik renders the prompt with a built-in template, not the model's. Two older ik commits answered with no layer on Metal. |

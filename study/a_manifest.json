@@ -20,6 +20,23 @@
  ],
  "control_max_kl": 0.01,
  "chat_text_windows": 12,
+ "made_inputs": {
+  "ik_bf16_gguf": {
+   "path": "gguf/bartowski-Qwen3.8-27B/Qwen3.8-27B-bf16/Qwen3.8-27B-bf16-00001-of-00002.gguf",
+   "repo": "bartowski/Qwen3.8-27B-GGUF",
+   "sha": "87410e7b9a5c21e6ca70c0c9cc5237de909fe621",
+   "get": "hf download bartowski/Qwen3.8-27B-GGUF --include 'Qwen3.8-27B-bf16/*' --revision 87410e7b9a5c21e6ca70c0c9cc5237de909fe621 --local-dir <models>/gguf/bartowski-Qwen3.8-27B"
+  },
+  "ik_imatrix": {
+   "path": "made/27b-ik.imatrix",
+   "repo": "bartowski/Qwen3.8-27B-GGUF",
+   "file": "Qwen3.8-27B-imatrix.gguf",
+   "sha": "87410e7b9a5c21e6ca70c0c9cc5237de909fe621",
+   "get": "hf download bartowski/Qwen3.8-27B-GGUF Qwen3.8-27B-imatrix.gguf --revision 87410e7b9a5c21e6ca70c0c9cc5237de909fe621 --local-dir <models>/gguf/bartowski-Qwen3.8-27B",
+   "make": "python3 <ik_llama.cpp>/convert_imatrix_gguf_to_dat.py <models>/gguf/bartowski-Qwen3.8-27B/Qwen3.8-27B-imatrix.gguf --outfile <models>/made/27b-ik.imatrix",
+   "note": "496 entries, computed on 582 chunks; the 10 tensors of the multi-token-prediction block (blk.64) have none, and are outside the size axis"
+  }
+ },
  "built": "study/build_a_manifest.py",
  "rows": [
   {
@@ -698,7 +715,7 @@
    "runtime": "ik",
    "path": "made/27b-IQ2_KS.gguf",
    "est_bpw": 2.1875,
-   "make": "ik_llama.cpp: llama-quantize --imatrix made/27b-ik.imatrix made/27b-bf16.gguf made/27b-IQ2_KS.gguf IQ2_KS",
+   "make": "ik_llama.cpp 9513b3d4: llama-quantize --imatrix made/27b-ik.imatrix gguf/bartowski-Qwen3.8-27B/Qwen3.8-27B-bf16/Qwen3.8-27B-bf16-00001-of-00002.gguf made/27b-IQ2_KS.gguf IQ2_KS",
    "text_gib": 7.2,
    "size": "estimate",
    "control": false,
@@ -713,7 +730,7 @@
    "runtime": "ik",
    "path": "made/27b-IQ3_KS.gguf",
    "est_bpw": 3.1875,
-   "make": "ik_llama.cpp: llama-quantize --imatrix made/27b-ik.imatrix made/27b-bf16.gguf made/27b-IQ3_KS.gguf IQ3_KS",
+   "make": "ik_llama.cpp 9513b3d4: llama-quantize --imatrix made/27b-ik.imatrix gguf/bartowski-Qwen3.8-27B/Qwen3.8-27B-bf16/Qwen3.8-27B-bf16-00001-of-00002.gguf made/27b-IQ3_KS.gguf IQ3_KS",
    "text_gib": 10.18,
    "size": "estimate",
    "control": false,
@@ -728,7 +745,7 @@
    "runtime": "ik",
    "path": "made/27b-IQ4_KS.gguf",
    "est_bpw": 4.25,
-   "make": "ik_llama.cpp: llama-quantize --imatrix made/27b-ik.imatrix made/27b-bf16.gguf made/27b-IQ4_KS.gguf IQ4_KS",
+   "make": "ik_llama.cpp 9513b3d4: llama-quantize --imatrix made/27b-ik.imatrix gguf/bartowski-Qwen3.8-27B/Qwen3.8-27B-bf16/Qwen3.8-27B-bf16-00001-of-00002.gguf made/27b-IQ4_KS.gguf IQ4_KS",
    "text_gib": 13.35,
    "size": "estimate",
    "control": false,
@@ -743,7 +760,7 @@
    "runtime": "ik",
    "path": "made/27b-IQ2_KT.gguf",
    "est_bpw": 2.125,
-   "make": "on the rented x86 machine (ik_llama.cpp refuses trellis quantization without AVX2, AVX512 or CUDA; pre-freeze checks): llama-quantize --imatrix made/27b-ik.imatrix made/27b-bf16.gguf made/27b-IQ2_KT.gguf IQ2_KT; the file is then scored on the Mac",
+   "make": "on the rented x86 machine (ik_llama.cpp refuses trellis quantization without AVX2, AVX512 or CUDA; pre-freeze checks): ik_llama.cpp 9513b3d4: llama-quantize --imatrix made/27b-ik.imatrix gguf/bartowski-Qwen3.8-27B/Qwen3.8-27B-bf16/Qwen3.8-27B-bf16-00001-of-00002.gguf made/27b-IQ2_KT.gguf IQ2_KT; the file is then scored on the Mac",
    "text_gib": 7.01,
    "size": "estimate",
    "control": false,
@@ -758,7 +775,7 @@
    "runtime": "ik",
    "path": "made/27b-IQ3_KT.gguf",
    "est_bpw": 3.125,
-   "make": "on the rented x86 machine (ik_llama.cpp refuses trellis quantization without AVX2, AVX512 or CUDA; pre-freeze checks): llama-quantize --imatrix made/27b-ik.imatrix made/27b-bf16.gguf made/27b-IQ3_KT.gguf IQ3_KT; the file is then scored on the Mac",
+   "make": "on the rented x86 machine (ik_llama.cpp refuses trellis quantization without AVX2, AVX512 or CUDA; pre-freeze checks): ik_llama.cpp 9513b3d4: llama-quantize --imatrix made/27b-ik.imatrix gguf/bartowski-Qwen3.8-27B/Qwen3.8-27B-bf16/Qwen3.8-27B-bf16-00001-of-00002.gguf made/27b-IQ3_KT.gguf IQ3_KT; the file is then scored on the Mac",
    "text_gib": 9.99,
    "size": "estimate",
    "control": false,
@@ -773,7 +790,7 @@
    "runtime": "ik",
    "path": "made/27b-IQ4_KT.gguf",
    "est_bpw": 4.0,
-   "make": "on the rented x86 machine (ik_llama.cpp refuses trellis quantization without AVX2, AVX512 or CUDA; pre-freeze checks): llama-quantize --imatrix made/27b-ik.imatrix made/27b-bf16.gguf made/27b-IQ4_KT.gguf IQ4_KT; the file is then scored on the Mac",
+   "make": "on the rented x86 machine (ik_llama.cpp refuses trellis quantization without AVX2, AVX512 or CUDA; pre-freeze checks): ik_llama.cpp 9513b3d4: llama-quantize --imatrix made/27b-ik.imatrix gguf/bartowski-Qwen3.8-27B/Qwen3.8-27B-bf16/Qwen3.8-27B-bf16-00001-of-00002.gguf made/27b-IQ4_KT.gguf IQ4_KT; the file is then scored on the Mac",
    "text_gib": 12.6,
    "size": "estimate",
    "control": false,

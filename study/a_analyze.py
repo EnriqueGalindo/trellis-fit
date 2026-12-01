@@ -10,7 +10,7 @@ Size and quality
   - Size is text_gib: bytes of the tensors used for text generation (study/sizes.py), from the manifest, or from
     study/results/a_sizes.json for rows made locally. Bits per weight use the manifest's fixed parameter count.
   - Quality is mean KL against the bf16 reference, separately on WikiText-2 (16 windows) and on the chat text
-    (8 windows; sections kld_chat).
+    (the manifest's chat_text_windows, 12; sections kld_chat).
 Validity
   - Controls: every engine that a decision curve uses must have a control row (8-bit class) with mean KL at most
     the manifest's control_max_kl (0.01), on both texts. An engine without a passing control is left out of the

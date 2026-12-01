@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import platform
 import random
 import subprocess
@@ -51,9 +52,26 @@ B_ROWS = ["exl3-2.00", "gguf-IQ2_XXS", "mlx-2bit", "ik-IQ2_KT",
 # llama.cpp-family servers: weights resident (mmap off) so memory compares with MLX engines (review R1 M5), and the
 # settings that change speed pinned, not left to each build's defaults (round-two review, R2 item 8): flash attention
 # on, f16 KV cache, batch 2048 / micro-batch 512. Flag spellings differ between mainline and ik_llama.cpp.
+# Checked by starting each server (pre-freeze checks, second pass): the NariQ fork follows mainline (--load-mode none;
+# it rejects --no-mmap); ik_llama.cpp 9513b3d4 keeps --no-mmap, wants "-fa on" (a bare -fa is an error), has no
+# -fit, and uses the model's own chat template only with --jinja (mainline and the fork do by default).
 NO_MMAP = {"llama": "--load-mode none -fa on -ctk f16 -ctv f16 -b 2048 -ub 512",
-           "nariq": "--no-mmap -fa on -ctk f16 -ctv f16 -b 2048 -ub 512",
-           "ik": "--no-mmap -fa -ctk f16 -ctv f16 -b 2048 -ub 512"}
+           "nariq": "--load-mode none -fa on -ctk f16 -ctv f16 -b 2048 -ub 512",
+           "ik": "--no-mmap -fa on -ctk f16 -ctv f16 -b 2048 -ub 512 --jinja"}
+FIT_ARGS = {"ik": ""}  # engines without mainline's "-fit off"
+
+
+def offloaded(label: str) -> str | None:
+    """Layers on the GPU as the server log reports them ("66/66"), when it does. ik_llama.cpp prints the line;
+    mainline prints it only with -v. Two older ik commits answered correctly with 0 layers on Metal
+    (prefreeze_ik_metal_bisect.md), so a speed row without full offload is not a Metal measurement."""
+    import task_gate as G
+    try:
+        text = (G.LOGS / f"gate_server_{label}.log").read_text(errors="replace")
+    except OSError:
+        return None
+    m = re.search(r"offloaded (\d+)/(\d+) layers to GPU", text)
+    return f"{m.group(1)}/{m.group(2)}" if m else None
 OVERHEAD = [
     # Engine overhead on a tiny model. The formats differ (EXL3 vs MLX affine) and cannot be matched, so this is
     # reported as engine-plus-format overhead, not as Python against Rust alone (review R1 M5).
@@ -169,6 +187,9 @@ def run(a) -> int:
         time.sleep(a.cooldown)
         if row["runtime"] in NO_MMAP:
             os.environ["LLAMA_SERVER_ARGS"] = NO_MMAP[row["runtime"]]
+        fit_saved = os.environ.get("LLAMA_FIT_ARGS")
+        if row["runtime"] in FIT_ARGS:
+            os.environ["LLAMA_FIT_ARGS"] = FIT_ARGS[row["runtime"]]
         thermal_before = thermal()
         t0 = time.perf_counter()
         srv = G.Server(runtime, row["abs_path"], f"B-{row['id']}")
@@ -205,6 +226,9 @@ def run(a) -> int:
             res["peak_gib"] = round(peak[0], 2)
             res["thermal_before"], res["thermal_after"] = thermal_before, thermal()
             res["llama_server_args"] = os.environ.get("LLAMA_SERVER_ARGS")
+            res["offloaded_layers"] = offloaded(f"B-{row['id']}")
+            if res["offloaded_layers"] and len(set(res["offloaded_layers"].split("/"))) != 1:
+                print(f"   WARNING: only {res['offloaded_layers']} layers on the GPU; not a Metal measurement", flush=True)
             p32, d32 = res["by_prompt"]["32000"].get("prefill_tps"), res["by_prompt"]["32000"].get("decode_tps")
             # an agent-shaped request: 32,000-token prompt, 1,000-token reply (review R2 M9)
             res["agent_request_s"] = round(32000 / p32 + 1000 / d32, 1) if p32 and d32 else None
@@ -217,6 +241,10 @@ def run(a) -> int:
             srv.proc.terminate()
             srv.proc.wait()
             os.environ.pop("LLAMA_SERVER_ARGS", None)
+            if fit_saved is None:
+                os.environ.pop("LLAMA_FIT_ARGS", None)
+            else:
+                os.environ["LLAMA_FIT_ARGS"] = fit_saved
             if env_saved is None:
                 os.environ.pop("LLAMA_DIR", None)
             else:

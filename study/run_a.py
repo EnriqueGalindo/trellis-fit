@@ -56,6 +56,11 @@ def env_for(row: dict, chat: bool = False) -> dict:
     if row["runtime"] == "ik":  # pre-freeze checks: ik has no -fit, spells mmap off --no-mmap
         env.setdefault("LLAMA_FIT_ARGS", "")
         env.setdefault("LLAMA_NO_MMAP_ARGS", "--no-mmap")
+        # ik's server renders a chat with a built-in template unless told to use the model's own; mainline and the
+        # NariQ fork use the model's template by default (second pre-freeze pass). --jinja makes the prompt the same.
+        for var in ("LLAMA_EXTRA_ARGS", "LLAMA_SERVER_ARGS"):
+            if "--jinja" not in env.get(var, ""):
+                env[var] = (env.get(var, "") + " --jinja").strip()
     # Every llama.cpp-family perplexity run reads the text as written: no escape processing (pre-freeze checks: ik's
     # llama-perplexity turns "\t" in the chat text into a tab; mainline already sets escape off)
     if row["runtime"] in ("llama", "ik", "nariq"):

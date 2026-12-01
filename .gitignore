@@ -5,3 +5,5 @@ eval/wiki.test.raw
 eval/gate/HumanEval.jsonl.gz
 eval/refs/*/meta.json
 eval/refs/*/windows.json
+llama.log
+eval/*.too-short

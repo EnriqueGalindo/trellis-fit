@@ -81,16 +81,43 @@ def published() -> list[dict]:
     return rows
 
 
+# What the self-made ik_llama.cpp rows start from: the bf16 GGUF and the importance matrix that bartowski publishes
+# beside the anchor, at the anchor's pinned commit, so these rows differ from the "gguf" curve in the quantizer only.
+# ik_llama.cpp 9513b3d4 cannot convert Qwen 3.5 itself, and a bf16 GGUF from mainline's current converter does not
+# load in it; it reads the published split file from its first shard, and reads the imatrix once converted to its
+# own format. Both checked by making and loading an IQ3_KS (pre-freeze checks, second pass and close-out).
+IK_PIN = "87410e7b9a5c21e6ca70c0c9cc5237de909fe621"
+IK_BF16 = "gguf/bartowski-Qwen3.8-27B/Qwen3.8-27B-bf16/Qwen3.8-27B-bf16-00001-of-00002.gguf"
+MADE_INPUTS = {
+    "ik_bf16_gguf": {
+        "path": IK_BF16, "repo": "bartowski/Qwen3.8-27B-GGUF", "sha": IK_PIN,
+        "get": f"hf download bartowski/Qwen3.8-27B-GGUF --include 'Qwen3.8-27B-bf16/*' --revision {IK_PIN} "
+               "--local-dir <models>/gguf/bartowski-Qwen3.8-27B",
+    },
+    "ik_imatrix": {
+        "path": "made/27b-ik.imatrix", "repo": "bartowski/Qwen3.8-27B-GGUF", "file": "Qwen3.8-27B-imatrix.gguf",
+        "sha": IK_PIN,
+        "get": f"hf download bartowski/Qwen3.8-27B-GGUF Qwen3.8-27B-imatrix.gguf --revision {IK_PIN} "
+               "--local-dir <models>/gguf/bartowski-Qwen3.8-27B",
+        "make": "python3 <ik_llama.cpp>/convert_imatrix_gguf_to_dat.py "
+                "<models>/gguf/bartowski-Qwen3.8-27B/Qwen3.8-27B-imatrix.gguf --outfile <models>/made/27b-ik.imatrix",
+        "note": "496 entries, computed on 582 chunks; the 10 tensors of the multi-token-prediction block (blk.64) "
+                "have none, and are outside the size axis",
+    },
+}
+
+
 def self_made() -> list[dict]:
     rows = []
+    quantize = f"ik_llama.cpp 9513b3d4: llama-quantize --imatrix made/27b-ik.imatrix {IK_BF16}"
     for q, bpw in (("IQ2_KT", 2.125), ("IQ3_KT", 3.125), ("IQ4_KT", 4.0)):
         rows.append(dict(id=f"ik-{q}", curve="gguf-kt", runtime="ik", path=f"made/27b-{q}.gguf", est_bpw=bpw,
                          make=f"on the rented x86 machine (ik_llama.cpp refuses trellis quantization without AVX2, AVX512 or "
-                              f"CUDA; pre-freeze checks): llama-quantize --imatrix made/27b-ik.imatrix made/27b-bf16.gguf "
-                              f"made/27b-{q}.gguf {q}; the file is then scored on the Mac"))
+                              f"CUDA; pre-freeze checks): {quantize} made/27b-{q}.gguf {q}; the file is then scored on "
+                              f"the Mac"))
     for q, bpw in (("IQ2_KS", 2.1875), ("IQ3_KS", 3.1875), ("IQ4_KS", 4.25)):
         rows.append(dict(id=f"ik-{q}", curve="gguf-ks", runtime="ik", path=f"made/27b-{q}.gguf", est_bpw=bpw,
-                         make=f"ik_llama.cpp: llama-quantize --imatrix made/27b-ik.imatrix made/27b-bf16.gguf made/27b-{q}.gguf {q}"))
+                         make=f"{quantize} made/27b-{q}.gguf {q}"))
     for b in (2, 3):
         rows.append(dict(id=f"mlx-{b}bit", curve="mlx", runtime="mlx", path=f"mlx/Qwen3.8-27B-{b}bit", est_bpw=b + 0.5,
                          make=f"mlx_lm.convert --hf-path <bf16> -q --q-bits {b} --q-group-size 64"))
@@ -177,6 +204,7 @@ def main() -> int:
         "decision_curves_exclude": ["exl3-q8emb"],
         "control_max_kl": 0.01,
         "chat_text_windows": 12,
+        "made_inputs": MADE_INPUTS,
         "built": "study/build_a_manifest.py",
         "rows": sorted(rows, key=lambda r: (r["curve"], r["text_gib"])),
     }
