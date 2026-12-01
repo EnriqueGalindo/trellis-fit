@@ -186,7 +186,8 @@ def t_ppl(a):
     out = log.read_text(errors="replace")
     if rc != 0:
         raise SystemExit(f"llama-perplexity exited {rc}:\n{out[-3000:]}")
-    m = re.search(r"Final estimate: PPL = ([0-9.]+) \+/- ([0-9.]+)", out)
+    # mainline: "Final estimate: PPL = x +/- y"; ik_llama.cpp: "Final estimate: PPL over 16 chunks for n_ctx=2048 = x +/- y"
+    m = re.search(r"Final estimate: PPL(?: over \d+ chunks for n_ctx=\d+)? = ([0-9.]+) \+/- ([0-9.]+)", out)
     if not m:
         raise SystemExit(f"no PPL in llama-perplexity output:\n{out[-2000:]}")
     res = {

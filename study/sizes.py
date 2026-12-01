@@ -25,7 +25,7 @@ from pathlib import Path
 GIB = 1024 ** 3
 EXCLUDE = re.compile(r"(^|\.)(visual|vision_tower|vision_model|vision|mm_projector|multi_modal_projector|"
                      r"audio_tower|audio)(\.|$)|(^|\.)mtp(\.|$)|nextn|^mtp_", re.I)
-EMBED = re.compile(r"(embed_tokens\.weight|token_embd\.weight|wte\.weight)$")
+EMBED = re.compile(r"(embed_tokens\.(weight|q8|q8_scale)|token_embd\.weight|wte\.weight)$")  # q8: eval/embed_q8.py
 HF = "https://huggingface.co"
 
 
