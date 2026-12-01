@@ -10,19 +10,19 @@
     "n_ctx": 2048,
     "n_chunks": 16,
     "tokens_sha": "c206c280ac95644f",
-    "seconds": 36.56997400004184,
+    "seconds": 36.63098491705023,
     "saved_ref": "qwen38-27b-bf16",
-    "at": "2026-11-30 18:21:24"
+    "at": "2026-12-01 00:00:19"
   },
   "ppl_chat": {
-    "ppl": 1.4638562913920563,
-    "scored_tokens": 8184,
-    "top1_acc": 0.9121456500488758,
+    "ppl": 1.733139565154114,
+    "scored_tokens": 12276,
+    "top1_acc": 0.838791137178234,
     "n_ctx": 2048,
-    "n_chunks": 8,
-    "tokens_sha": "6d0abeb3eca7d0af",
-    "seconds": 19.03043262497522,
+    "n_chunks": 12,
+    "tokens_sha": "30ee9c879788281d",
+    "seconds": 28.671771707944572,
     "saved_ref": "qwen38-27b-bf16-chat",
-    "at": "2026-11-30 18:21:46"
+    "at": "2026-12-01 00:00:51"
   }
 }

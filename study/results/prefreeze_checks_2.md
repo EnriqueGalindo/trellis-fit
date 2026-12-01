@@ -10,7 +10,7 @@ B, D, E1 and F were not run. No study script was changed.
 |---|---|---|
 | 1 | `run_a.py chat`: a chat text long enough for 12 windows | **fail**: 22,043 tokens, 2,534 short of the 24,577 needed; the script exits 1 |
 | 1 | `run_a.py ref`: the chat reference at 12 windows | **not made**: a 12-window reference cannot be cut from that text (`ValueError: test set has 22043 tokens, need 24576`) |
-| 1 | Commit `eval/chat.test.raw` | **not done**: the committed file is still the first pass's text. The new text is in `study/results/prefreeze2_chat_640tok.raw` |
+| 1 | Commit `eval/chat.test.raw` | **not done** in this pass: the 640-token text is in `study/results/prefreeze2_chat_640tok.raw`. Done the next day with the 800-token text (follow-up below) |
 | 1 | The same script with `--max-tokens 800`, as a candidate | **pass**: 25,499 tokens, 12 windows cover 38 of 40 exchanges (`study/results/prefreeze2_chat_800tok.raw`) |
 | 2 | Token check, mainline llama.cpp `779b413`, read as `llama-perplexity` reads | **pass** on WikiText and on both new chat texts |
 | 2 | Token check, ik_llama.cpp `9513b3d4`, no escape processing | **pass** on WikiText and on both new chat texts |
@@ -28,6 +28,24 @@ B, D, E1 and F were not run. No study script was changed.
 
 Two things have to be decided before the freeze: the chat text's length (640-token replies cannot fill 12 windows),
 and which NariQ commit to pin (the release tag does not run on this Mac's Metal; six commits later it does).
+
+## Follow-up, 2026-12-01: the 800-token text is now the chat text
+
+Decided by the author after the results above.
+
+- `eval/chat.test.raw` is now the 800-token candidate, byte for byte (SHA-256
+  `4580b55da073352a14e5e6ab378b605251d6a24369233d0aaa6a2af87a33e995`; 25,499 tokens; 12 windows over 38 of 40
+  exchanges; 20 of 40 replies at the limit).
+- `run_a.py ref` made both references. WikiText is unchanged from the first pass (16 windows, token hash
+  `c206c280ac95644f`, perplexity 6.175). Chat: 12 windows, token hash `30ee9c879788281d`, bf16 perplexity 1.733,
+  top-1 83.9%, the same as the provisional reference.
+- Token check against the manifest's references (`prefreeze_token_check_2.json`): llama.cpp `779b413`,
+  ik_llama.cpp `9513b3d4` and the NariQ fork at both commits match on WikiText (16,384 positions) and on the chat
+  text (12,288 positions).
+- **Still to change:** `make_chat_text.py` defaults to 640 tokens and its header says 640, and `run_a.py chat` does
+  not pass `--max-tokens`, so `run_a.py chat` as committed does not reproduce this file. The file was made with
+  `python3 study/make_chat_text.py <model> --max-tokens 800`. The protocol's "640 tokens per reply" needs the same
+  change, with a line in the deviations log.
 
 ## 1. Chat text and reference
 
