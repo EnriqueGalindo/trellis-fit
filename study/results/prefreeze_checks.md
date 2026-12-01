@@ -144,6 +144,8 @@ Nothing below was changed. The study scripts are as they were; the only script a
    caught, but both ik curves would be lost. Choices: run ik rows on CPU (the protocol's table says Metal, and the
    worker hard-codes the layer count), find an ik commit where `qwen35` works on Metal and pin it, or report it
    upstream and wait.
+   **Follow-up, same day:** it is a regression from `59ca6298` (2026-11-13). ik_llama.cpp `9513b3d4` (2026-11-12)
+   runs the anchor, an `IQ3_KS` and a published `IQ4_KT` of the 27B on Metal. See `prefreeze_ik_metal_bisect.md`.
 2. **`_KT` quants cannot be made on a Mac.** The manifest's `ik-IQ2_KT`, `ik-IQ3_KT` and `ik-IQ4_KT` rows have a
    `make` command for ik's `llama-quantize` and are assigned to the Air; the protocol lists "self-made quants (ik,
    DWQ)" under the M5 Max. ik needs AVX2, AVX512 or `--cuda-quantize` for trellis types. These rows need an x86 or
