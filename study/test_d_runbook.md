@@ -53,9 +53,17 @@ $L run --stack llama.cpp --task D1 --out-path $M/d1/27b-bf16.gguf -- \
 $L run --stack llama.cpp --task D1 --out-path $M/d1/27b-Q4_K_M.gguf -- \
   $T/llama.cpp/build/bin/llama-quantize $M/d1/27b-bf16.gguf $M/d1/27b-Q4_K_M.gguf Q4_K_M
 
-# ik_llama.cpp: its trellis type, from the same bf16 GGUF if its loader accepts it
+# ik_llama.cpp, with its own tools at the pinned commit (9513b3d4), from the original weights. Expected to fail:
+# its converter has no Qwen 3.5 class, and it refuses trellis (_KT) quantization on Apple Silicon (pre-freeze
+# checks). Run both, record what happens, and do not substitute another engine's converter: that is the finding.
+$L run --stack ik_llama.cpp --task D1 --out-path $M/d1/27b-ik-bf16.gguf -- \
+  python3 $T/ik_llama.cpp/convert_hf_to_gguf.py $M/Qwen3.8-27B --outtype bf16 --outfile $M/d1/27b-ik-bf16.gguf
 $L run --stack ik_llama.cpp --task D1 --out-path $M/d1/27b-IQ4_KT.gguf -- \
-  $T/ik_llama.cpp/build/bin/llama-quantize $M/d1/27b-bf16.gguf $M/d1/27b-IQ4_KT.gguf IQ4_KT
+  $T/ik_llama.cpp/build/bin/llama-quantize $M/gguf/bartowski-Qwen3.8-27B/Qwen3.8-27B-bf16/Qwen3.8-27B-bf16-00001-of-00002.gguf \
+  $M/d1/27b-IQ4_KT.gguf IQ4_KT
+# For the record only (not D1 done): the route that works on the Mac, published bf16 GGUF -> ik's quantizer, _KS.
+$L note --stack ik_llama.cpp --task D1 --result failed --text "own converter cannot read Qwen 3.5 at 9513b3d4; \
+_KT refused on Apple Silicon; a _KS quant can be made from bartowski's published bf16 GGUF (another tool's converter)"
 ```
 
 MLXL3: open Quantization Studio in the app, point it at `$M/Qwen3.8-27B`, ask for 4 bpw, and record what it says.

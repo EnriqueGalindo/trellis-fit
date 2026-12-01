@@ -1,9 +1,9 @@
 # Study protocol: which engine to build on, on a Mac
 
-Status: **draft, revised after two rounds of independent review (`study/reviews/`).** It freezes when the commit
-that marks it frozen is pushed, after the pre-freeze checks below and before any result of tests A, B, D, E1 or F
-exists. Any later change goes in
-the deviations log at the end, with the date and the reason.
+Status: **frozen on 2026-12-01**, after two rounds of independent review (`study/reviews/`) and two pre-freeze passes
+on the M5 Max (`study/results/prefreeze_checks.md`, `prefreeze_checks_2.md`, `prefreeze_closeout.md`). No KL of any
+quant and no result of tests A, B, D, E1 or F existed at the freeze. Every later change goes in the deviations log at
+the end, with the date and the reason.
 
 ## The question
 
@@ -385,6 +385,8 @@ The outcomes:
 | | Engines pinned in the protocol; `run_a.py` resolves model paths; reference metadata git-ignored; home paths written as `~`. | Pre-freeze items 5, 12, 13, 15, 16. |
 | | A load-only raw file for `exl3sc-3.00` exists before the freeze. | The `SC_*` load check; it holds no measurement. |
 | 2026-12-01 | B set to 260 hours a year (5 hours a week on average). | My number, set before any result of D4. |
+| 2026-12-01 | Test D for ik_llama.cpp uses its own tools at the pinned commit only. D1 is expected to fail (no Qwen 3.5 converter at `9513b3d4`; `_KT` refused on Apple Silicon) and is recorded as such; the working route through bartowski's published bf16 GGUF is noted, not counted. | My decision before the freeze: the other stacks are not allowed another tool's converter either. |
+| 2026-12-01 | **Protocol frozen.** | All pre-freeze checks done; issue 1 on GitHub lists them. |
 | 2026-12-01 | **Changes after the second pre-freeze pass** (`study/results/prefreeze_checks_2.md`, `prefreeze_closeout.md`), before any KL or other result of A, B, D, E1 or F: | |
 | | Chat text: 800 tokens per reply, not 640. `make_chat_text.py` no longer writes a text too short for the windows over the committed one. | At 640 the text had 22,043 tokens; 12 windows need 24,577. At 800 it has 25,499 and the windows cover 38 of 40 exchanges. With a seed per prompt the 800-token text is the 640-token text continued, so nothing else about it changed. No KL had been computed on either. |
 | | NariQ fork pinned to `2644f7de`, not to the release `b12431-nariv0`. | The release aborts on the M5 Max's Metal, in the fork's own Metal test as well; `2644f7de`, six commits later on the same branch, passes it and runs `nariq-3.0` on Metal. Without this the NariQ rows would have moved to the NVIDIA machine and left the Mac decision. |
