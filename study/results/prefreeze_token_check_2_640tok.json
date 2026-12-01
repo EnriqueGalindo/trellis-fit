@@ -1,0 +1,106 @@
+{
+ "n_ctx": 2048,
+ "manifest_chat_text_windows": 12,
+ "cases": {
+  "llama.cpp-779b413": {
+   "gguf": "Qwen3.8-27B-IQ3_XXS.gguf",
+   "binary": "llama-tokenize",
+   "flags": "--no-parse-special --no-escape",
+   "texts": {
+    "wiki": {
+     "gguf_tokens": 297193,
+     "windows": 16,
+     "positions_compared": 16384,
+     "match": true,
+     "windows_differing": [],
+     "text": "wiki.test.raw",
+     "reference": "qwen38-27b-bf16"
+    },
+    "chat": {
+     "gguf_tokens": 22043,
+     "windows": 10,
+     "positions_compared": 10240,
+     "match": true,
+     "windows_differing": [],
+     "text": "prefreeze2_chat_640tok.raw",
+     "reference": "prefreeze2-chat-640tok-10win"
+    }
+   }
+  },
+  "ik-9513b3d4": {
+   "gguf": "Qwen3.8-27B-IQ3_XXS.gguf",
+   "binary": "llama-tokenize",
+   "flags": "--no-parse-special",
+   "texts": {
+    "wiki": {
+     "gguf_tokens": 297193,
+     "windows": 16,
+     "positions_compared": 16384,
+     "match": true,
+     "windows_differing": [],
+     "text": "wiki.test.raw",
+     "reference": "qwen38-27b-bf16"
+    },
+    "chat": {
+     "gguf_tokens": 22043,
+     "windows": 10,
+     "positions_compared": 10240,
+     "match": true,
+     "windows_differing": [],
+     "text": "prefreeze2_chat_640tok.raw",
+     "reference": "prefreeze2-chat-640tok-10win"
+    }
+   }
+  },
+  "nariq-b12431-nariv0": {
+   "gguf": "Qwen3.8-27B-NariQ-3.0bpw.gguf",
+   "binary": "llama-tokenize",
+   "flags": "--no-parse-special --no-escape",
+   "texts": {
+    "wiki": {
+     "gguf_tokens": 297193,
+     "windows": 16,
+     "positions_compared": 16384,
+     "match": true,
+     "windows_differing": [],
+     "text": "wiki.test.raw",
+     "reference": "qwen38-27b-bf16"
+    },
+    "chat": {
+     "gguf_tokens": 22043,
+     "windows": 10,
+     "positions_compared": 10240,
+     "match": true,
+     "windows_differing": [],
+     "text": "prefreeze2_chat_640tok.raw",
+     "reference": "prefreeze2-chat-640tok-10win"
+    }
+   }
+  },
+  "nariq-2644f7de": {
+   "gguf": "Qwen3.8-27B-NariQ-3.0bpw.gguf",
+   "binary": "llama-tokenize",
+   "flags": "--no-parse-special --no-escape",
+   "texts": {
+    "wiki": {
+     "gguf_tokens": 297193,
+     "windows": 16,
+     "positions_compared": 16384,
+     "match": true,
+     "windows_differing": [],
+     "text": "wiki.test.raw",
+     "reference": "qwen38-27b-bf16"
+    },
+    "chat": {
+     "gguf_tokens": 22043,
+     "windows": 10,
+     "positions_compared": 10240,
+     "match": true,
+     "windows_differing": [],
+     "text": "prefreeze2_chat_640tok.raw",
+     "reference": "prefreeze2-chat-640tok-10win"
+    }
+   }
+  }
+ }
+}

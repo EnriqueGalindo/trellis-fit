@@ -1,0 +1,28 @@
+{
+  "model": "~/llm-trellis/models/Qwen3.8-27B",
+  "runtime": "mlx",
+  "size_on_disk_gib": 51.76859629806131,
+  "weights_gib": 51.7470825240016,
+  "ppl_chat640": {
+    "ppl": 1.8243572739207992,
+    "scored_tokens": 10230,
+    "top1_acc": 0.8234604105571848,
+    "n_ctx": 2048,
+    "n_chunks": 10,
+    "tokens_sha": "d220423c182ea655",
+    "seconds": 21.775011916994117,
+    "saved_ref": "prefreeze2-chat-640tok-10win",
+    "at": "2026-11-30 23:10:11"
+  },
+  "ppl_chat800": {
+    "ppl": 1.733139565154114,
+    "scored_tokens": 12276,
+    "top1_acc": 0.838791137178234,
+    "n_ctx": 2048,
+    "n_chunks": 12,
+    "tokens_sha": "30ee9c879788281d",
+    "seconds": 26.592513625044376,
+    "saved_ref": "prefreeze2-chat-800tok-12win",
+    "at": "2026-11-30 23:55:10"
+  }
+}
