@@ -1,7 +1,7 @@
 {
  "exl3-3.00-q8emb": {
   "text_gib": 10.631,
-  "embed_gib": 0.0,
+  "embed_gib": 1.185,
   "excluded_gib": 1.056,
   "excluded_groups": [
    "model.visual",
@@ -32,6 +32,12 @@
  },
  "mlx-mixed_3_6": {
   "text_gib": 12.417,
+  "embed_gib": 0.444,
+  "excluded_gib": 0.0,
+  "excluded_groups": []
+ },
+ "mlx-dwq-3": {
+  "text_gib": 10.963,
   "embed_gib": 0.444,
   "excluded_gib": 0.0,
   "excluded_groups": []
