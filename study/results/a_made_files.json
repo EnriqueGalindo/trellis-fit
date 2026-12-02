@@ -1,0 +1,391 @@
+{
+ "what": "Test A files copied from the M5 Max to the Air: the two bf16 references and four made rows",
+ "written": "2026-12-02",
+ "machine": "m5max",
+ "relative_to": {
+  "repo": "the repository root",
+  "models": "../models (the manifest's models_dir)"
+ },
+ "n_files": 54,
+ "total_bytes": 65598070126,
+ "files": [
+  {
+   "relative_to": "repo",
+   "for": "qwen38-27b-bf16",
+   "path": "eval/refs/qwen38-27b-bf16/00.npy",
+   "bytes": 508062848,
+   "sha256": "94dd9a1d6977c2e326bd4a90e4c7f845149d2f142cd75d163799d00e2727303a"
+  },
+  {
+   "relative_to": "repo",
+   "for": "qwen38-27b-bf16",
+   "path": "eval/refs/qwen38-27b-bf16/01.npy",
+   "bytes": 508062848,
+   "sha256": "53a4fdcab28d42b1e6b16eac81e9701bfabe247d55e18dd2e56b4d64ec50d06f"
+  },
+  {
+   "relative_to": "repo",
+   "for": "qwen38-27b-bf16",
+   "path": "eval/refs/qwen38-27b-bf16/02.npy",
+   "bytes": 508062848,
+   "sha256": "624a992f9bded0119955937baaf5e695fc4328183ad8a85af9f2b91c4ea1fe00"
+  },
+  {
+   "relative_to": "repo",
+   "for": "qwen38-27b-bf16",
+   "path": "eval/refs/qwen38-27b-bf16/03.npy",
+   "bytes": 508062848,
+   "sha256": "ce1d4ea8232b942229b3fb27c9f415a0551363b3e3453b0ca9a31bc5c5c7a509"
+  },
+  {
+   "relative_to": "repo",
+   "for": "qwen38-27b-bf16",
+   "path": "eval/refs/qwen38-27b-bf16/04.npy",
+   "bytes": 508062848,
+   "sha256": "e152be3c3bfc09df3e73d64abc5190531a534435fa3b9c8b22c2de7e4e98a8b6"
+  },
+  {
+   "relative_to": "repo",
+   "for": "qwen38-27b-bf16",
+   "path": "eval/refs/qwen38-27b-bf16/05.npy",
+   "bytes": 508062848,
+   "sha256": "d4fd2fcfbf829985d5e6677b34255d2aa8f81303613b89f76a88bc2f4cc308dd"
+  },
+  {
+   "relative_to": "repo",
+   "for": "qwen38-27b-bf16",
+   "path": "eval/refs/qwen38-27b-bf16/06.npy",
+   "bytes": 508062848,
+   "sha256": "ba6f6040d37a0d49dcc8b42cfff17434a7d864ed8d2f0023d1a94433bca52d83"
+  },
+  {
+   "relative_to": "repo",
+   "for": "qwen38-27b-bf16",
+   "path": "eval/refs/qwen38-27b-bf16/07.npy",
+   "bytes": 508062848,
+   "sha256": "d79ad739ebd369d7c3232fdfe2a13bf18711288c5a59ca236a69e8b3c15202f5"
+  },
+  {
+   "relative_to": "repo",
+   "for": "qwen38-27b-bf16",
+   "path": "eval/refs/qwen38-27b-bf16/08.npy",
+   "bytes": 508062848,
+   "sha256": "547724975a582986f0eb017b2b8f5e786ccaa48b2131541effbc9a24872d223c"
+  },
+  {
+   "relative_to": "repo",
+   "for": "qwen38-27b-bf16",
+   "path": "eval/refs/qwen38-27b-bf16/09.npy",
+   "bytes": 508062848,
+   "sha256": "d4eab859761ffc8b487b96c79292222b01eb8528295f673e2431abbcb8188bbd"
+  },
+  {
+   "relative_to": "repo",
+   "for": "qwen38-27b-bf16",
+   "path": "eval/refs/qwen38-27b-bf16/10.npy",
+   "bytes": 508062848,
+   "sha256": "1e09db23b65ce1d7945a6af77458bbae1c2a2f4c24d212355040b53224630a00"
+  },
+  {
+   "relative_to": "repo",
+   "for": "qwen38-27b-bf16",
+   "path": "eval/refs/qwen38-27b-bf16/11.npy",
+   "bytes": 508062848,
+   "sha256": "a4ded9d9950c6cc6c3c23e0e262e8ec0b88e65bf99ffa00a0ea7a032a04a1aa2"
+  },
+  {
+   "relative_to": "repo",
+   "for": "qwen38-27b-bf16",
+   "path": "eval/refs/qwen38-27b-bf16/12.npy",
+   "bytes": 508062848,
+   "sha256": "3b6af92f3d2c1a57af9ba26cf06dddf97acfbf58c1cdcc5ffce81c5aa0703721"
+  },
+  {
+   "relative_to": "repo",
+   "for": "qwen38-27b-bf16",
+   "path": "eval/refs/qwen38-27b-bf16/13.npy",
+   "bytes": 508062848,
+   "sha256": "236192406529b5ce73f9bcc1fd9fc3958b6d65f8cbbedd514ba7a8a609c63259"
+  },
+  {
+   "relative_to": "repo",
+   "for": "qwen38-27b-bf16",
+   "path": "eval/refs/qwen38-27b-bf16/14.npy",
+   "bytes": 508062848,
+   "sha256": "44b4fc1729da094e7cd20594ae6f397f408f1d5e813930d5deb62d0b4b0257a9"
+  },
+  {
+   "relative_to": "repo",
+   "for": "qwen38-27b-bf16",
+   "path": "eval/refs/qwen38-27b-bf16/15.npy",
+   "bytes": 508062848,
+   "sha256": "0e5ae27aa57b7d24d5c3e47749fd8568a6c7266fe2c3c184186c5ffa1da197d0"
+  },
+  {
+   "relative_to": "repo",
+   "for": "qwen38-27b-bf16",
+   "path": "eval/refs/qwen38-27b-bf16/meta.json",
+   "bytes": 151,
+   "sha256": "2f957f75d1d5e81b2f8be68b8dd7170b7b1d80b1bc85f62dcffed99e1f95c9c0"
+  },
+  {
+   "relative_to": "repo",
+   "for": "qwen38-27b-bf16",
+   "path": "eval/refs/qwen38-27b-bf16/windows.json",
+   "bytes": 182802,
+   "sha256": "18629fb4fb4b9ba51dcbbebf20384158d2d387a54164fb92f4baa407cf11f5eb"
+  },
+  {
+   "relative_to": "repo",
+   "for": "qwen38-27b-bf16-chat",
+   "path": "eval/refs/qwen38-27b-bf16-chat/00.npy",
+   "bytes": 508062848,
+   "sha256": "be5d5d878e2b0e9ee8c84f88428930a265f124be78a48b7ea2ed81b87116ca14"
+  },
+  {
+   "relative_to": "repo",
+   "for": "qwen38-27b-bf16-chat",
+   "path": "eval/refs/qwen38-27b-bf16-chat/01.npy",
+   "bytes": 508062848,
+   "sha256": "7bd7b5549396e7e0c9d0798956a8191d1993d872302c7cb795fc3c47df0b6bed"
+  },
+  {
+   "relative_to": "repo",
+   "for": "qwen38-27b-bf16-chat",
+   "path": "eval/refs/qwen38-27b-bf16-chat/02.npy",
+   "bytes": 508062848,
+   "sha256": "692a57327ff6eda77d7b42b19b9855b7b394d1e445f33768efa55c6c1b7dbc01"
+  },
+  {
+   "relative_to": "repo",
+   "for": "qwen38-27b-bf16-chat",
+   "path": "eval/refs/qwen38-27b-bf16-chat/03.npy",
+   "bytes": 508062848,
+   "sha256": "36bd856eb0d13a697ceeea40142333efa181f79a4ef1b7b08a03cb5af010f2e7"
+  },
+  {
+   "relative_to": "repo",
+   "for": "qwen38-27b-bf16-chat",
+   "path": "eval/refs/qwen38-27b-bf16-chat/04.npy",
+   "bytes": 508062848,
+   "sha256": "00c99c20ab0f6dcef0320832cd6b7bbbec411548ba9d2bf6bf5dd35cde33f6a5"
+  },
+  {
+   "relative_to": "repo",
+   "for": "qwen38-27b-bf16-chat",
+   "path": "eval/refs/qwen38-27b-bf16-chat/05.npy",
+   "bytes": 508062848,
+   "sha256": "4fe9695489c661c794900451f49941d0c5958195a4194ed92efc33e6100178e3"
+  },
+  {
+   "relative_to": "repo",
+   "for": "qwen38-27b-bf16-chat",
+   "path": "eval/refs/qwen38-27b-bf16-chat/06.npy",
+   "bytes": 508062848,
+   "sha256": "7e86bd871e0b1da0b10b9371665afd5b70ed778f697049ee16fe723e3d4233df"
+  },
+  {
+   "relative_to": "repo",
+   "for": "qwen38-27b-bf16-chat",
+   "path": "eval/refs/qwen38-27b-bf16-chat/07.npy",
+   "bytes": 508062848,
+   "sha256": "2d91f0634c9f055f48438a9cff667ea26673b4b79fc85a29ae7bc7ffc3ca6e98"
+  },
+  {
+   "relative_to": "repo",
+   "for": "qwen38-27b-bf16-chat",
+   "path": "eval/refs/qwen38-27b-bf16-chat/08.npy",
+   "bytes": 508062848,
+   "sha256": "14b3ac831ed96b343fd52bed6834ee1f0cb27eaf61ab1ff7a3fde75289b77b9e"
+  },
+  {
+   "relative_to": "repo",
+   "for": "qwen38-27b-bf16-chat",
+   "path": "eval/refs/qwen38-27b-bf16-chat/09.npy",
+   "bytes": 508062848,
+   "sha256": "473973b7f3b1ec046c2c0a96a21b12575f928642765185a1cee38dbe953cff98"
+  },
+  {
+   "relative_to": "repo",
+   "for": "qwen38-27b-bf16-chat",
+   "path": "eval/refs/qwen38-27b-bf16-chat/10.npy",
+   "bytes": 508062848,
+   "sha256": "5af5f46cbd68d5bef84c352ac55f47ca9afe19ed78fda0f20a3ac3cf1a5233b6"
+  },
+  {
+   "relative_to": "repo",
+   "for": "qwen38-27b-bf16-chat",
+   "path": "eval/refs/qwen38-27b-bf16-chat/11.npy",
+   "bytes": 508062848,
+   "sha256": "abe7884073fc808c517dea06b4b338a0c5c30613cf87f1c98ca87471121ead82"
+  },
+  {
+   "relative_to": "repo",
+   "for": "qwen38-27b-bf16-chat",
+   "path": "eval/refs/qwen38-27b-bf16-chat/meta.json",
+   "bytes": 150,
+   "sha256": "54316a6f50cd67d1d1d1b3e274ffb5f1b00d8af760ed28d7c1bb86fdf578b3ef"
+  },
+  {
+   "relative_to": "repo",
+   "for": "qwen38-27b-bf16-chat",
+   "path": "eval/refs/qwen38-27b-bf16-chat/windows.json",
+   "bytes": 133263,
+   "sha256": "708a37a6d981131d2dc52f98f045902a4e622e5f4e0f0d5db4eb11b3ecbae6dd"
+  },
+  {
+   "relative_to": "models",
+   "for": "ik-IQ3_KS",
+   "path": "made/27b-IQ3_KS.gguf",
+   "bytes": 11294027328,
+   "sha256": "8c389efadbe089011c1405538dc0852cdc57833730426dfd03aed9789f519a03"
+  },
+  {
+   "relative_to": "models",
+   "for": "ik-IQ4_KS",
+   "path": "made/27b-IQ4_KS.gguf",
+   "bytes": 14932620864,
+   "sha256": "c5946e309cc0bbbd36cac1fcdf415d62b3d911030eccaff1d389ca9f79a6edd0"
+  },
+  {
+   "relative_to": "models",
+   "for": "mlx-3bit",
+   "path": "mlx/Qwen3.8-27B-3bit/README.md",
+   "bytes": 81,
+   "sha256": "748c964f9b7e5f2c3770ce013bbc0153be7c54311d9692c343b6188eefe77ac6"
+  },
+  {
+   "relative_to": "models",
+   "for": "mlx-3bit",
+   "path": "mlx/Qwen3.8-27B-3bit/chat_template.jinja",
+   "bytes": 9004,
+   "sha256": "af16f654968d47d09a6c604e00370b12dbc21f76456f59c9e98b82e84d9f6375"
+  },
+  {
+   "relative_to": "models",
+   "for": "mlx-3bit",
+   "path": "mlx/Qwen3.8-27B-3bit/config.json",
+   "bytes": 4089,
+   "sha256": "f01025d9054b0bea4d64c278bcb92aeb94d2a1fd7a5ca222b116ed1e2ee392b0"
+  },
+  {
+   "relative_to": "models",
+   "for": "mlx-3bit",
+   "path": "mlx/Qwen3.8-27B-3bit/generation_config.json",
+   "bytes": 202,
+   "sha256": "e70c136c1b78ddc1fb0905bac8e733a4dc448d4f852a5dd75143fffc70be550e"
+  },
+  {
+   "relative_to": "models",
+   "for": "mlx-3bit",
+   "path": "mlx/Qwen3.8-27B-3bit/model-00001-of-00003.safetensors",
+   "bytes": 5348273341,
+   "sha256": "68c5ad239e90a5a14ab8e2f3537fda0cd058fb057f74f77c7d7304d7d6399b8a"
+  },
+  {
+   "relative_to": "models",
+   "for": "mlx-3bit",
+   "path": "mlx/Qwen3.8-27B-3bit/model-00002-of-00003.safetensors",
+   "bytes": 5368521472,
+   "sha256": "0eba61020543a92a2454196d3bc5b141014e312efe53b57cc4d796dc4689fdcf"
+  },
+  {
+   "relative_to": "models",
+   "for": "mlx-3bit",
+   "path": "mlx/Qwen3.8-27B-3bit/model-00003-of-00003.safetensors",
+   "bytes": 1054579628,
+   "sha256": "27bdf04ea92787e896863103232f3ffb3f27b2b5bd098e285791be7e17c1423d"
+  },
+  {
+   "relative_to": "models",
+   "for": "mlx-3bit",
+   "path": "mlx/Qwen3.8-27B-3bit/model.safetensors.index.json",
+   "bytes": 189789,
+   "sha256": "f2d58e269f3d60bee657d756dd7df80f171d7ab5a50e1ca7633d27abb041c3a9"
+  },
+  {
+   "relative_to": "models",
+   "for": "mlx-3bit",
+   "path": "mlx/Qwen3.8-27B-3bit/tokenizer.json",
+   "bytes": 19989339,
+   "sha256": "a5cd9732badce41de57e6efce8302930ded1c1188c5f81feb2bd6c24c4a1941f"
+  },
+  {
+   "relative_to": "models",
+   "for": "mlx-3bit",
+   "path": "mlx/Qwen3.8-27B-3bit/tokenizer_config.json",
+   "bytes": 2522,
+   "sha256": "0b594c3d408bbd1679026daaf0f2e9b883506cef084d7dc6bc4af5582bccbeb0"
+  },
+  {
+   "relative_to": "models",
+   "for": "mlx-mixed_3_6",
+   "path": "mlx/Qwen3.8-27B-mixed_3_6/README.md",
+   "bytes": 81,
+   "sha256": "748c964f9b7e5f2c3770ce013bbc0153be7c54311d9692c343b6188eefe77ac6"
+  },
+  {
+   "relative_to": "models",
+   "for": "mlx-mixed_3_6",
+   "path": "mlx/Qwen3.8-27B-mixed_3_6/chat_template.jinja",
+   "bytes": 9004,
+   "sha256": "af16f654968d47d09a6c604e00370b12dbc21f76456f59c9e98b82e84d9f6375"
+  },
+  {
+   "relative_to": "models",
+   "for": "mlx-mixed_3_6",
+   "path": "mlx/Qwen3.8-27B-mixed_3_6/config.json",
+   "bytes": 160319,
+   "sha256": "d40fccb0f93fe50f82b2c1fab2d544ade72f48f0b2e3abaa47ceb2effe01148f"
+  },
+  {
+   "relative_to": "models",
+   "for": "mlx-mixed_3_6",
+   "path": "mlx/Qwen3.8-27B-mixed_3_6/generation_config.json",
+   "bytes": 202,
+   "sha256": "e70c136c1b78ddc1fb0905bac8e733a4dc448d4f852a5dd75143fffc70be550e"
+  },
+  {
+   "relative_to": "models",
+   "for": "mlx-mixed_3_6",
+   "path": "mlx/Qwen3.8-27B-mixed_3_6/model-00001-of-00003.safetensors",
+   "bytes": 5362760590,
+   "sha256": "68974b42eec8cda3a533baed0a65d765939a3f19c3e3e4fea36337cc10018770"
+  },
+  {
+   "relative_to": "models",
+   "for": "mlx-mixed_3_6",
+   "path": "mlx/Qwen3.8-27B-mixed_3_6/model-00002-of-00003.safetensors",
+   "bytes": 5368778955,
+   "sha256": "ab6247ffdce4d32264c1e502e02094e108ece14d1b4d393aeb1889c699a09541"
+  },
+  {
+   "relative_to": "models",
+   "for": "mlx-mixed_3_6",
+   "path": "mlx/Qwen3.8-27B-mixed_3_6/model-00003-of-00003.safetensors",
+   "bytes": 2601885556,
+   "sha256": "6e3c63c26215dfe7a954963bedc3f4ce6510460108ac98ce71974e04ae564998"
+  },
+  {
+   "relative_to": "models",
+   "for": "mlx-mixed_3_6",
+   "path": "mlx/Qwen3.8-27B-mixed_3_6/model.safetensors.index.json",
+   "bytes": 189789,
+   "sha256": "3f2f80916696c8c74827fe3491ebf367921ba987dc34af5d0c1f0b9bc62cc188"
+  },
+  {
+   "relative_to": "models",
+   "for": "mlx-mixed_3_6",
+   "path": "mlx/Qwen3.8-27B-mixed_3_6/tokenizer.json",
+   "bytes": 19989339,
+   "sha256": "a5cd9732badce41de57e6efce8302930ded1c1188c5f81feb2bd6c24c4a1941f"
+  },
+  {
+   "relative_to": "models",
+   "for": "mlx-mixed_3_6",
+   "path": "mlx/Qwen3.8-27B-mixed_3_6/tokenizer_config.json",
+   "bytes": 2522,
+   "sha256": "0b594c3d408bbd1679026daaf0f2e9b883506cef084d7dc6bc4af5582bccbeb0"
+  }
+ ]
+}
