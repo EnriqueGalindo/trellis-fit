@@ -1,0 +1,13 @@
+{
+  "model": "~/trellis-models/mlx/Qwen3.8-27B-3bit",
+  "runtime": "mlx",
+  "size_on_disk_gib": 10.981792981736362,
+  "weights_gib": 10.962958195246756,
+  "load": {
+    "ok": false,
+    "exit": 1,
+    "error": "Traceback (most recent call last):\n  File \"/Users/meatloaf/Documents/repos/trellis-fit/eval/worker_mlx.py\", line 226, in <module>\n    {\"load\": t_load, \"ppl\": t_ppl, \"speed\": t_speed, \"mem\": t_mem}[a.test](a)\n  File \"/Users/meatloaf/Documents/repos/trellis-fit/eval/worker_mlx.py\", line 86, in t_load\n    _, out = timed_generate(model, a.runtime, ids, 24)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/meatloaf/Documents/repos/trellis-fit/eval/worker_mlx.py\", line 66, in timed_generate\n    gen, stats = stream(model, runtime, prompt_ids, max_tokens)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/meatloaf/Documents/repos/trellis-fit/eval/worker_mlx.py\", line 55, in stream\n    from ponyexl3.mlx.generate import GenStats, stream_generate\nModuleNotFoundError: No module named 'ponyexl3'",
+    "seconds": 158.42528133280575,
+    "at": "2026-12-02 18:06:29"
+  }
+}
