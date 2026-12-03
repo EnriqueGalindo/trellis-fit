@@ -41,5 +41,11 @@
   "embed_gib": 0.444,
   "excluded_gib": 0.0,
   "excluded_groups": []
+ },
+ "mlx-dwq-3-gs32": {
+  "text_gib": 12.528,
+  "embed_gib": 0.444,
+  "excluded_gib": 0.0,
+  "excluded_groups": []
  }
 }
