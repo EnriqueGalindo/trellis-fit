@@ -158,7 +158,9 @@ def next_rows(a) -> int:
     for curve in sorted({r["curve"] for r in MAN["rows"]}):
         if curve in MAN.get("decision_curves_exclude", []) or curve.startswith("control") or curve == "exl3-crosscheck":
             continue
-        rows = sorted((r for r in MAN["rows"] if r["curve"] == curve), key=lambda r: r["text_gib"])
+        # controls share a curve name with their family (mlx-8bit is "mlx") but never take part in a bracket
+        rows = sorted((r for r in MAN["rows"] if r["curve"] == curve and not r.get("control")
+                       and r.get("machine") != "cuda"), key=lambda r: r["text_gib"])
         for t in AA.TEXTS:
             meas = [pts[r["id"]] for r in rows if r["id"] in pts and pts[r["id"]].get(t) is not None]
             if not meas or anchor.get(t) is None:
