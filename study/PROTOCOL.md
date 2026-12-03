@@ -128,8 +128,12 @@ agree within 0.005, or rows from the two machines are not mixed on one curve unt
 KL differs from MLXL3's by more than 0.005, the report says that part of EXL3's KL on the Mac comes from MLXL3, not
 from the format.
 
-**Gap:** for each curve, its Pareto points, and the GiB it needs to reach the KL of bartowski's `IQ3_XXS` (the
-anchor), by log-linear interpolation with no extrapolation. Gap = the GiB the best other curve needs minus the GiB
+**Decision points (two, since 2026-12-03):** the KL of bartowski's `IQ3_XXS` (about 3.6 bits per weight without
+the embedding; the "q3" point) and the KL of bartowski's `IQ2_XXS` (about 2.6; the "q2" point), where trellis
+quantization is expected to be strongest.
+
+**Gap:** at each decision point, for each curve, its Pareto points, and the GiB it needs to reach that point's KL,
+by log-linear interpolation with no extrapolation. Gap = the GiB the best other curve needs minus the GiB
 the best EXL3 curve (in MLXL3) needs, in bits per weight. There is a 90% interval from a paired bootstrap over
 windows. EXL3 with 8-bit embeddings is reported as what upstreaming that loader would buy; it is not used for the
 format decision.
@@ -142,11 +146,16 @@ that decides whether a model class fits with long context.
 - **fails** if its high end is below 0.5;
 - **inconclusive** otherwise.
 
-The worse of the two texts counts. "Inconclusive" does not satisfy condition 1. The MoE check is descriptive:
+The worse of the two texts counts, at each decision point. "Inconclusive" does not satisfy condition 1.
+
+**Gap profile (descriptive, declared 2026-12-03 before any gap was computed):** the same gap and interval at every
+bartowski quality level from `IQ2_XXS` to `Q6_K`, to show where trellis quantization's advantage is largest. It is
+reported, not used for the decision. The MoE check is descriptive:
 Stage 3's data already put EXL3 ahead of the one GGUF row there, so it cannot change a verdict.
 
-**Task tests:** on three rows chosen by rule once tier-1 KL is in: the anchor, the candidate row of the best EXL3
-curve and the candidate row of the best other curve. A candidate is each curve's row nearest the anchor's size.
+**Task tests:** at the decision point that holds (q3 if it holds, else q2), on three rows chosen by rule: that
+point's anchor, and the candidate rows of the best EXL3 curve and the best other curve there. A candidate is each
+curve's row nearest the anchor's size. If neither point holds, no task tests are run.
 - **Tests:** HumanEval (164) and the MMLU sample (150) with a 12,288-token reply limit, plus planted codes and the
   long-context gate.
 - **Errors:** server errors are retried, and items that still fail are excluded, not scored.
@@ -155,8 +164,9 @@ curve and the candidate row of the best other curve. A candidate is each curve's
 - **Non-inferiority:** EXL3 minus best other, on the combined paired items, with at least 250 of them (else "open").
   The one-sided 90% lower bound must be above -5 points.
 
-**Tiers:** tier 1 has the rows the verdict needs: for every curve, the rows either side of the anchor's size, plus
-the controls and the cross-check. If a curve's tier-1 rows do not bracket the anchor's KL, `run_a.py next` names
+**Tiers:** tier 1 has the rows the verdicts need: for every curve, the rows either side of each anchor's size, plus
+the controls and the cross-check. turboderp's 1.4-1.8 bpw `SC_*` files let the EXL3 curve reach the q2 point from
+both sides. If a curve's tier-1 rows do not bracket the anchor's KL, `run_a.py next` names
 the adjacent row. Tier 2 completes the curves if time allows.
 
 **Files:** `study/run_a.py` (runs and resumes), `study/a_analyze.py` (method in its header).
@@ -225,7 +235,9 @@ A task that needs a machine I do not own counts as not done on the Mac.
 
 **Model:** Qwen3.5-397B-A17B, the largest model all three Mac stacks run with published EXL3 quants.
 
-**Runs only if test A's condition 1 holds.** Any other result already leads to (iv), which the block cannot change.
+**Runs only if test A's condition 1 holds at either decision point.** Any other result already leads to (iv), which
+the block cannot change. If condition 1 holds at the q2 point only, test F is **mandatory** and decides condition 1:
+the 397B at 2-3 bits is the case the 2-bit point stands in for.
 At most one 24-hour AWS block. The same script runs again on the Studio in March at no cost.
 
 **Rows:** EXL3 at 2.00, 3.0 and 4.0 bpw; for each, the published GGUF nearest in size; MLX at about 2.6 and 4 bits;
@@ -310,7 +322,8 @@ The options:
 - (iv) no trellis work, contributing to the main stack directly.
 
 The conditions:
-1. **The format earns it:** test A's condition 1 is "holds" (quality part and task part).
+1. **The format earns it:** test A's condition 1 holds at the q3 point (quality part and task part), or holds at the
+   q2 point only and test F then agrees.
 2. **MLXL3 can reach the models at a cost I accept:** D4's port works inside its time box, and the yearly porting
    load fits my budget of **B = 260 hours a year** (all my MLXL3 time: 5 hours a week on average, with the odd
    10-hour week; set 2026-12-01). Yearly load = D4's hours x the architectures MLXL3 would need per year: in test C's
@@ -397,3 +410,4 @@ The outcomes:
 | 2026-12-02 | `mlx-dwq-3` was made with `--grad-checkpoint` and `--target-dir` added to the manifest's make line. The manifest's line is unchanged. | The manifest's line, and the line with `--grad-checkpoint` alone, ran out of GPU memory at the first training step on the 128 GB M5 Max. `--target-dir` computes the teacher's targets first and frees the teacher before training (peak 105.3 GB). It keeps the top 1,024 logits per position, so the training loss is over those and not over the whole vocabulary. Decided before the row was scored. |
 | 2026-12-02 | `mlx-dwq-3-gs32`: the second attempt adds `--batch-size 2` to the flags above and computes its own targets. | With the flags above at the default batch size of 4 it ran out of GPU memory at training step 7. `mlx_lm.dwq` saves targets one file per batch, so the batch-4 targets cannot be reused. Same 2,048 samples and seed, in 1,024 steps of 2 and not 512 steps of 4, so the row differs from `mlx-dwq-3` in batch size as well as group size. Decided after `mlx-dwq-3` was scored (WikiText KL 0.178) and before any result for this row. |
 | 2026-12-03 | `run_a.py next` leaves the control rows out of the bracketing check. | Harness fix: `mlx-8bit` shares the "mlx" curve name and made the check ask for `mlx-6bit`. The analysis already left controls out of every curve; no method changed. |
+| 2026-12-03 | **Second decision point added to test A at the KL of bartowski's `IQ2_XXS` (about 2.6 bits per weight).** Condition 1 holds at the `IQ3_XXS` point as before, or at the `IQ2_XXS` point only, in which case test F becomes mandatory and decides. Task tests run at the point that holds. A descriptive gap profile across bartowski's levels is added. turboderp's 1.4-1.8 bpw `SC_*` files join the EXL3 curve so it can reach the new point; tier 1 grows to 45 rows. | My decision, after noticing that the frozen decision point (`IQ3_XXS`, about 3.6 bits per weight without the embedding) sits above the 2-3 bit range where trellis quantization is expected to be strongest, and where test F's 256 GB case lives. Made after rows' individual KL values were published on the branch, but before any gap was computed by anyone: the interim analysis could not compute one. A second chance to pass favours MLXL3, so the 2-bit-only path hands the decision to test F. |

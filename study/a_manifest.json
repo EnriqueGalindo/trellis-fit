@@ -12,9 +12,18 @@
  },
  "anchors": {
   "q3": "gguf-IQ3_XXS",
-  "q4": "gguf-Q4_K_M"
+  "q2": "gguf-IQ2_XXS"
  },
- "anchor_text_gib": 11.436,
+ "profile_levels": [
+  "gguf-IQ2_XXS",
+  "gguf-IQ2_XS",
+  "gguf-IQ2_M",
+  "gguf-IQ3_XXS",
+  "gguf-IQ3_M",
+  "gguf-Q4_K_M",
+  "gguf-Q5_K_M",
+  "gguf-Q6_K"
+ ],
  "decision_curves_exclude": [
   "exl3-q8emb"
  ],
@@ -56,6 +65,7 @@
    "bpw_text": 9.069,
    "machine": "m5max",
    "tier": 1,
+   "candidate_for": [],
    "tasks": "none"
   },
   {
@@ -75,6 +85,7 @@
    "bpw_text": 9.069,
    "machine": "m5max",
    "tier": 1,
+   "candidate_for": [],
    "tasks": "none"
   },
   {
@@ -93,8 +104,11 @@
    "control": false,
    "bpw_text": 3.011,
    "machine": "air",
-   "tier": 2,
-   "tasks": "tier2"
+   "tier": 1,
+   "candidate_for": [
+    "q2"
+   ],
+   "tasks": "candidate"
   },
   {
    "id": "exl3-2.50",
@@ -113,6 +127,7 @@
    "bpw_text": 3.485,
    "machine": "air",
    "tier": 1,
+   "candidate_for": [],
    "tasks": "tier2"
   },
   {
@@ -132,6 +147,9 @@
    "bpw_text": 3.96,
    "machine": "air",
    "tier": 1,
+   "candidate_for": [
+    "q3"
+   ],
    "tasks": "candidate"
   },
   {
@@ -151,6 +169,7 @@
    "bpw_text": 4.435,
    "machine": "air",
    "tier": 2,
+   "candidate_for": [],
    "tasks": "tier2"
   },
   {
@@ -170,6 +189,7 @@
    "bpw_text": 4.91,
    "machine": "air",
    "tier": 2,
+   "candidate_for": [],
    "tasks": "tier2"
   },
   {
@@ -189,6 +209,7 @@
    "bpw_text": 5.859,
    "machine": "air",
    "tier": 2,
+   "candidate_for": [],
    "tasks": "none"
   },
   {
@@ -208,6 +229,7 @@
    "bpw_text": 6.808,
    "machine": "m5max",
    "tier": 1,
+   "candidate_for": [],
    "tasks": "none"
   },
   {
@@ -228,6 +250,10 @@
    "control": false,
    "bpw_text": 3.96,
    "tier": 1,
+   "candidate_for": [
+    "q3",
+    "q2"
+   ],
    "tasks": "none"
   },
   {
@@ -244,7 +270,73 @@
    "bpw_text": 3.563,
    "machine": "air",
    "tier": 1,
+   "candidate_for": [
+    "q3",
+    "q2"
+   ],
    "tasks": "none"
+  },
+  {
+   "id": "exl3sc-1.40",
+   "curve": "exl3-sc",
+   "runtime": "mlxl3",
+   "repo": "turboderp/Qwen3.8-27B-exl3",
+   "rev": "SC_1.40bpw_H3",
+   "file": null,
+   "path": "Qwen3.8-27B-exl3-SC_1.40bpw_H3",
+   "sha": "8b4f2c9b76dd706ae6da7df6919b17a0e61821b8",
+   "text_gib": 6.838,
+   "embed_gib": 2.368,
+   "excluded_gib": 0.957,
+   "size": "measured",
+   "control": false,
+   "bpw_text": 2.292,
+   "machine": "air",
+   "tier": 2,
+   "candidate_for": [],
+   "tasks": "tier2"
+  },
+  {
+   "id": "exl3sc-1.60",
+   "curve": "exl3-sc",
+   "runtime": "mlxl3",
+   "repo": "turboderp/Qwen3.8-27B-exl3",
+   "rev": "SC_1.60bpw_H3",
+   "file": null,
+   "path": "Qwen3.8-27B-exl3-SC_1.60bpw_H3",
+   "sha": "4aa1aedc36e895911312a1940a736f74a6ce218a",
+   "text_gib": 7.405,
+   "embed_gib": 2.368,
+   "excluded_gib": 0.958,
+   "size": "measured",
+   "control": false,
+   "bpw_text": 2.482,
+   "machine": "air",
+   "tier": 2,
+   "candidate_for": [],
+   "tasks": "tier2"
+  },
+  {
+   "id": "exl3sc-1.80",
+   "curve": "exl3-sc",
+   "runtime": "mlxl3",
+   "repo": "turboderp/Qwen3.8-27B-exl3",
+   "rev": "SC_1.80bpw_H3",
+   "file": null,
+   "path": "Qwen3.8-27B-exl3-SC_1.80bpw_H3",
+   "sha": "05f46db93c65c0a5edbd463e5af51eabde01dde0",
+   "text_gib": 7.975,
+   "embed_gib": 2.368,
+   "excluded_gib": 0.957,
+   "size": "measured",
+   "control": false,
+   "bpw_text": 2.673,
+   "machine": "air",
+   "tier": 1,
+   "candidate_for": [
+    "q2"
+   ],
+   "tasks": "candidate"
   },
   {
    "id": "exl3sc-2.00",
@@ -262,7 +354,8 @@
    "control": false,
    "bpw_text": 2.863,
    "machine": "air",
-   "tier": 2,
+   "tier": 1,
+   "candidate_for": [],
    "tasks": "tier2"
   },
   {
@@ -282,6 +375,7 @@
    "bpw_text": 3.053,
    "machine": "air",
    "tier": 1,
+   "candidate_for": [],
    "tasks": "tier2"
   },
   {
@@ -301,6 +395,9 @@
    "bpw_text": 3.862,
    "machine": "air",
    "tier": 1,
+   "candidate_for": [
+    "q3"
+   ],
    "tasks": "candidate"
   },
   {
@@ -320,6 +417,7 @@
    "bpw_text": 4.861,
    "machine": "air",
    "tier": 2,
+   "candidate_for": [],
    "tasks": "tier2"
   },
   {
@@ -339,7 +437,8 @@
    "size": "measured",
    "control": false,
    "bpw_text": 2.601,
-   "tier": 2,
+   "tier": 1,
+   "candidate_for": [],
    "tasks": "tier2"
   },
   {
@@ -359,8 +458,11 @@
    "size": "measured",
    "control": false,
    "bpw_text": 2.863,
-   "tier": 2,
-   "tasks": "tier2"
+   "tier": 1,
+   "candidate_for": [
+    "q2"
+   ],
+   "tasks": "candidate"
   },
   {
    "id": "exl3scp-2.20",
@@ -380,6 +482,7 @@
    "control": false,
    "bpw_text": 3.053,
    "tier": 1,
+   "candidate_for": [],
    "tasks": "tier2"
   },
   {
@@ -400,6 +503,9 @@
    "control": false,
    "bpw_text": 3.862,
    "tier": 1,
+   "candidate_for": [
+    "q3"
+   ],
    "tasks": "candidate"
   },
   {
@@ -420,6 +526,7 @@
    "control": false,
    "bpw_text": 4.861,
    "tier": 2,
+   "candidate_for": [],
    "tasks": "tier2"
   },
   {
@@ -440,6 +547,7 @@
    "control": false,
    "bpw_text": 5.86,
    "tier": 2,
+   "candidate_for": [],
    "tasks": "none"
   },
   {
@@ -460,6 +568,7 @@
    "control": true,
    "bpw_text": 6.81,
    "tier": 1,
+   "candidate_for": [],
    "tasks": "none"
   },
   {
@@ -478,8 +587,11 @@
    "control": false,
    "bpw_text": 2.76,
    "machine": "air",
-   "tier": 2,
-   "tasks": "tier2"
+   "tier": 1,
+   "candidate_for": [
+    "q2"
+   ],
+   "tasks": "candidate"
   },
   {
    "id": "gguf-IQ2_XS",
@@ -497,7 +609,8 @@
    "control": false,
    "bpw_text": 2.825,
    "machine": "air",
-   "tier": 2,
+   "tier": 1,
+   "candidate_for": [],
    "tasks": "tier2"
   },
   {
@@ -517,6 +630,7 @@
    "bpw_text": 3.272,
    "machine": "air",
    "tier": 2,
+   "candidate_for": [],
    "tasks": "tier2"
   },
   {
@@ -536,6 +650,9 @@
    "bpw_text": 3.834,
    "machine": "air",
    "tier": 1,
+   "candidate_for": [
+    "q3"
+   ],
    "tasks": "candidate"
   },
   {
@@ -555,6 +672,7 @@
    "bpw_text": 4.627,
    "machine": "air",
    "tier": 1,
+   "candidate_for": [],
    "tasks": "tier2"
   },
   {
@@ -574,6 +692,7 @@
    "bpw_text": 5.433,
    "machine": "air",
    "tier": 2,
+   "candidate_for": [],
    "tasks": "tier2"
   },
   {
@@ -593,6 +712,7 @@
    "bpw_text": 6.52,
    "machine": "air",
    "tier": 2,
+   "candidate_for": [],
    "tasks": "none"
   },
   {
@@ -612,6 +732,7 @@
    "bpw_text": 7.437,
    "machine": "m5max",
    "tier": 2,
+   "candidate_for": [],
    "tasks": "none"
   },
   {
@@ -631,6 +752,7 @@
    "bpw_text": 9.069,
    "machine": "m5max",
    "tier": 1,
+   "candidate_for": [],
    "tasks": "none"
   },
   {
@@ -649,7 +771,8 @@
    "control": false,
    "bpw_text": 2.626,
    "machine": "air",
-   "tier": 2,
+   "tier": 1,
+   "candidate_for": [],
    "tasks": "tier2"
   },
   {
@@ -668,8 +791,11 @@
    "control": false,
    "bpw_text": 2.887,
    "machine": "air",
-   "tier": 2,
-   "tasks": "tier2"
+   "tier": 1,
+   "candidate_for": [
+    "q2"
+   ],
+   "tasks": "candidate"
   },
   {
    "id": "gsq-IQ3_XXS",
@@ -688,6 +814,7 @@
    "bpw_text": 3.148,
    "machine": "air",
    "tier": 2,
+   "candidate_for": [],
    "tasks": "tier2"
   },
   {
@@ -707,6 +834,9 @@
    "bpw_text": 3.672,
    "machine": "air",
    "tier": 1,
+   "candidate_for": [
+    "q3"
+   ],
    "tasks": "candidate"
   },
   {
@@ -721,8 +851,11 @@
    "control": false,
    "bpw_text": 2.414,
    "machine": "air",
-   "tier": 2,
-   "tasks": "tier2"
+   "tier": 1,
+   "candidate_for": [
+    "q2"
+   ],
+   "tasks": "candidate"
   },
   {
    "id": "ik-IQ3_KS",
@@ -737,6 +870,9 @@
    "bpw_text": 3.413,
    "machine": "air",
    "tier": 1,
+   "candidate_for": [
+    "q3"
+   ],
    "tasks": "candidate"
   },
   {
@@ -752,6 +888,7 @@
    "bpw_text": 4.475,
    "machine": "air",
    "tier": 1,
+   "candidate_for": [],
    "tasks": "tier2"
   },
   {
@@ -766,8 +903,11 @@
    "control": false,
    "bpw_text": 2.35,
    "machine": "air",
-   "tier": 2,
-   "tasks": "tier2"
+   "tier": 1,
+   "candidate_for": [
+    "q2"
+   ],
+   "tasks": "candidate"
   },
   {
    "id": "ik-IQ3_KT",
@@ -782,6 +922,7 @@
    "bpw_text": 3.349,
    "machine": "air",
    "tier": 1,
+   "candidate_for": [],
    "tasks": "tier2"
   },
   {
@@ -797,6 +938,9 @@
    "bpw_text": 4.224,
    "machine": "air",
    "tier": 1,
+   "candidate_for": [
+    "q3"
+   ],
    "tasks": "candidate"
   },
   {
@@ -817,6 +961,7 @@
    "bpw_text": 2.105,
    "machine": "air",
    "tier": 2,
+   "candidate_for": [],
    "tasks": "tier2"
   },
   {
@@ -836,8 +981,11 @@
    "control": false,
    "bpw_text": 2.632,
    "machine": "air",
-   "tier": 2,
-   "tasks": "tier2"
+   "tier": 1,
+   "candidate_for": [
+    "q2"
+   ],
+   "tasks": "candidate"
   },
   {
    "id": "nariq-3.0",
@@ -857,6 +1005,9 @@
    "bpw_text": 3.157,
    "machine": "air",
    "tier": 1,
+   "candidate_for": [
+    "q3"
+   ],
    "tasks": "candidate"
   },
   {
@@ -876,6 +1027,7 @@
    "bpw_text": 2.246,
    "machine": "air",
    "tier": 2,
+   "candidate_for": [],
    "tasks": "tier2"
   },
   {
@@ -894,8 +1046,11 @@
    "control": false,
    "bpw_text": 2.626,
    "machine": "air",
-   "tier": 2,
-   "tasks": "tier2"
+   "tier": 1,
+   "candidate_for": [
+    "q2"
+   ],
+   "tasks": "candidate"
   },
   {
    "id": "gguf-UD-Q2_K_XL",
@@ -913,7 +1068,8 @@
    "control": false,
    "bpw_text": 3.089,
    "machine": "air",
-   "tier": 2,
+   "tier": 1,
+   "candidate_for": [],
    "tasks": "tier2"
   },
   {
@@ -933,6 +1089,7 @@
    "bpw_text": 3.397,
    "machine": "air",
    "tier": 1,
+   "candidate_for": [],
    "tasks": "tier2"
   },
   {
@@ -952,6 +1109,9 @@
    "bpw_text": 4.087,
    "machine": "air",
    "tier": 1,
+   "candidate_for": [
+    "q3"
+   ],
    "tasks": "candidate"
   },
   {
@@ -971,6 +1131,7 @@
    "bpw_text": 5.496,
    "machine": "air",
    "tier": 2,
+   "candidate_for": [],
    "tasks": "tier2"
   },
   {
@@ -990,6 +1151,7 @@
    "bpw_text": 6.532,
    "machine": "air",
    "tier": 2,
+   "candidate_for": [],
    "tasks": "none"
   },
   {
@@ -1009,6 +1171,7 @@
    "bpw_text": 7.881,
    "machine": "m5max",
    "tier": 2,
+   "candidate_for": [],
    "tasks": "none"
   },
   {
@@ -1023,8 +1186,11 @@
    "control": false,
    "bpw_text": 2.725,
    "machine": "air",
-   "tier": 2,
-   "tasks": "tier2"
+   "tier": 1,
+   "candidate_for": [
+    "q2"
+   ],
+   "tasks": "candidate"
   },
   {
    "id": "mlx-mixed_2_6",
@@ -1038,7 +1204,8 @@
    "control": false,
    "bpw_text": 3.124,
    "machine": "air",
-   "tier": 2,
+   "tier": 1,
+   "candidate_for": [],
    "tasks": "tier2"
   },
   {
@@ -1054,6 +1221,9 @@
    "bpw_text": 3.724,
    "machine": "air",
    "tier": 1,
+   "candidate_for": [
+    "q3"
+   ],
    "tasks": "candidate"
   },
   {
@@ -1069,6 +1239,7 @@
    "bpw_text": 4.026,
    "machine": "air",
    "tier": 1,
+   "candidate_for": [],
    "tasks": "tier2"
   },
   {
@@ -1088,6 +1259,7 @@
    "bpw_text": 4.724,
    "machine": "air",
    "tier": 2,
+   "candidate_for": [],
    "tasks": "tier2"
   },
   {
@@ -1107,6 +1279,7 @@
    "bpw_text": 5.774,
    "machine": "air",
    "tier": 2,
+   "candidate_for": [],
    "tasks": "none"
   },
   {
@@ -1126,6 +1299,7 @@
    "bpw_text": 6.823,
    "machine": "m5max",
    "tier": 2,
+   "candidate_for": [],
    "tasks": "none"
   },
   {
@@ -1145,6 +1319,7 @@
    "bpw_text": 8.922,
    "machine": "m5max",
    "tier": 1,
+   "candidate_for": [],
    "tasks": "none"
   },
   {
@@ -1159,8 +1334,11 @@
    "control": false,
    "bpw_text": 2.725,
    "machine": "m5max",
-   "tier": 2,
-   "tasks": "tier2"
+   "tier": 1,
+   "candidate_for": [
+    "q2"
+   ],
+   "tasks": "candidate"
   },
   {
    "id": "mlx-dwq-3",
@@ -1175,6 +1353,9 @@
    "bpw_text": 3.724,
    "machine": "m5max",
    "tier": 1,
+   "candidate_for": [
+    "q3"
+   ],
    "tasks": "candidate"
   },
   {
@@ -1190,6 +1371,7 @@
    "bpw_text": 4.224,
    "machine": "m5max",
    "tier": 1,
+   "candidate_for": [],
    "tasks": "tier2"
   },
   {
@@ -1205,6 +1387,7 @@
    "bpw_text": 4.723,
    "machine": "m5max",
    "tier": 2,
+   "candidate_for": [],
    "tasks": "tier2"
   }
  ]

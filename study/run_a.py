@@ -149,31 +149,34 @@ def kl(a) -> int:
 
 
 def next_rows(a) -> int:
+    """Rows each curve still needs so its points bracket the KL of every decision point (IQ3_XXS and IQ2_XXS), on
+    both texts. Fixed rule: the adjacent row, never a choice."""
     pts, _ = AA.load_points(RAW)
-    anchor = pts.get(MAN["anchors"]["q3"])
-    if not anchor:
-        print("measure the anchor first:", MAN["anchors"]["q3"])
-        return 1
     todo = set()
-    for curve in sorted({r["curve"] for r in MAN["rows"]}):
-        if curve in MAN.get("decision_curves_exclude", []) or curve.startswith("control") or curve == "exl3-crosscheck":
+    for level, anchor_id in MAN["anchors"].items():
+        anchor = pts.get(anchor_id)
+        if not anchor:
+            todo.add(f"{anchor_id} (the {level} decision point itself)")
             continue
-        # controls share a curve name with their family (mlx-8bit is "mlx") but never take part in a bracket
-        rows = sorted((r for r in MAN["rows"] if r["curve"] == curve and not r.get("control")
-                       and r.get("machine") != "cuda"), key=lambda r: r["text_gib"])
-        for t in AA.TEXTS:
-            meas = [pts[r["id"]] for r in rows if r["id"] in pts and pts[r["id"]].get(t) is not None]
-            if not meas or anchor.get(t) is None:
+        for curve in sorted({r["curve"] for r in MAN["rows"]}):
+            if curve in MAN.get("decision_curves_exclude", []) or curve.startswith("control") or curve == "exl3-crosscheck":
                 continue
-            if all(p[t] > anchor[t] for p in meas):  # every point worse: need a larger row
-                big = max(meas, key=lambda p: p["gib"])
-                nxt = [r for r in rows if r["text_gib"] > big["gib"] and r["id"] not in pts]
-                todo.add(nxt[0]["id"] if nxt else f"{curve}: no larger row exists")
-            elif all(p[t] < anchor[t] for p in meas):  # every point better: need a smaller row
-                small = min(meas, key=lambda p: p["gib"])
-                nxt = [r for r in rows if r["text_gib"] < small["gib"] and r["id"] not in pts]
-                todo.add(nxt[-1]["id"] if nxt else f"{curve}: no smaller row exists")
-    print("\n".join(sorted(todo)) if todo else "every curve brackets the anchor on both texts")
+            # controls share a curve name with their family (mlx-8bit is "mlx") but never take part in a bracket
+            rows = sorted((r for r in MAN["rows"] if r["curve"] == curve and not r.get("control")
+                           and r.get("machine") != "cuda"), key=lambda r: r["text_gib"])
+            for t in AA.TEXTS:
+                meas = [pts[r["id"]] for r in rows if r["id"] in pts and pts[r["id"]].get(t) is not None]
+                if not meas or anchor.get(t) is None:
+                    continue
+                if all(p[t] > anchor[t] for p in meas):  # every point worse: need a larger row
+                    big = max(meas, key=lambda p: p["gib"])
+                    nxt = [r for r in rows if r["text_gib"] > big["gib"] and r["id"] not in pts]
+                    todo.add(nxt[0]["id"] if nxt else f"{curve}: no larger row exists ({level})")
+                elif all(p[t] < anchor[t] for p in meas):  # every point better: need a smaller row
+                    small = min(meas, key=lambda p: p["gib"])
+                    nxt = [r for r in rows if r["text_gib"] < small["gib"] and r["id"] not in pts]
+                    todo.add(nxt[-1]["id"] if nxt else f"{curve}: no smaller row exists ({level})")
+    print("\n".join(sorted(todo)) if todo else "every curve brackets both decision points on both texts")
     return 0
 
 

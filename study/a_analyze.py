@@ -234,10 +234,11 @@ def paired(a: dict, b: dict) -> dict:
             "diff": round(mean, 4), "lower_90": round(lo, 4)}
 
 
-def tasks_rows(pts: dict, best_ex: str | None, best_ot: str | None) -> list[str]:
-    anchor = MAN["anchors"]["q3"]
-    cand = {r["curve"]: r["id"] for r in MAN["rows"] if r.get("tasks") == "candidate"}
-    out = [anchor]
+def tasks_rows(level: str, best_ex: str | None, best_ot: str | None) -> list[str]:
+    """The task-test rows for the decision point that holds: its anchor, and the candidate rows (nearest the anchor's
+    size) of the best EXL3 curve and the best other curve at that point."""
+    cand = {r["curve"]: r["id"] for r in MAN["rows"] if level in r.get("candidate_for", [])}
+    out = [MAN["anchors"][level]]
     for c in (best_ex, best_ot):
         if c and cand.get(c) and cand[c] not in out:
             out.append(cand[c])
@@ -264,20 +265,13 @@ def task_part(raw: Path, ex_row: str | None, ot_row: str | None) -> dict:
     return {"state": state, "exl3_row": ex_row, "other_row": ot_row, "combined": comb, "per_task": per}
 
 
-def analyse(raw: Path, out: Path, n_boot: int) -> dict:
-    pts, excluded = load_points(raw)
-    anchor_id = MAN["anchors"]["q3"]
-    used_rt = {p["runtime"] for ps in decision_curves(pts).values() for p in ps}
-    ctl = controls(pts, used_rt)
-    bad_ctl = [rt for rt, c in ctl.items() if not c["pass"]]
-    void = frozenset(bad_ctl)
-    curves = decision_curves(pts, void)
+def quality_at(pts: dict, curves: dict, anchor_id: str, n_boot: int, void: frozenset) -> dict:
+    """Gap per text at one decision point, with its interval and verdict; the worse text decides."""
     texts = {}
-    best = {}
     for t in TEXTS:
         anc = pts.get(anchor_id, {}).get(t)
         if anc is None:
-            texts[t] = {"state": "open", "why": "anchor not measured"}
+            texts[t] = {"state": "open", "why": f"{anchor_id} not measured"}
             continue
         missing = sorted(c for c, ps in curves.items() if any(p.get("wiki") is not None for p in ps)
                          and not any(p.get(t) is not None for p in ps))
@@ -292,25 +286,68 @@ def analyse(raw: Path, out: Path, n_boot: int) -> dict:
                     "best_exl3": ce, "best_other": co,
                     "gib_needed": {c: (round(v, 3) if v is not None else None) for c, v in need.items()},
                     "state": state}
-        if t == "wiki":
-            best = {"exl3": ce, "other": co}
+    state = min((texts[t]["state"] for t in TEXTS), key=lambda s: ORDER.get(s, -1))
+    best = {"exl3": texts.get("wiki", {}).get("best_exl3"), "other": texts.get("wiki", {}).get("best_other")}
+    return {"anchor": anchor_id, "texts": texts, "state": state, "best": best}
+
+
+def analyse(raw: Path, out: Path, n_boot: int) -> dict:
+    pts, excluded = load_points(raw)
+    used_rt = {p["runtime"] for ps in decision_curves(pts).values() for p in ps}
+    ctl = controls(pts, used_rt)
+    bad_ctl = [rt for rt, c in ctl.items() if not c["pass"]]
+    void = frozenset(bad_ctl)
+    curves = decision_curves(pts, void)
+    levels = {k: quality_at(pts, curves, rid, n_boot, void) for k, rid in MAN["anchors"].items()}
+
+    # Descriptive gap profile (declared 2026-12-03, before any gap was computed): EXL3's advantage at every
+    # bartowski quality level from IQ2_XXS to Q6_K. Not part of the decision.
+    profile = []
+    for rid in MAN.get("profile_levels", []):
+        if rid not in pts:
+            profile.append({"level": rid, "state": "not measured"})
+            continue
+        row = {"level": rid, "gib": pts[rid]["gib"], "bpw": round(pts[rid]["bpw"], 2)}
+        for t in TEXTS:
+            if pts[rid].get(t) is None:
+                continue
+            g, need, ce, co = gap_for(curves, t, pts[rid][t])
+            boots, _, _ = bootstrap(pts, t, rid, max(200, n_boot // 4), void)
+            boots.sort()
+            row[t] = {"gap_bpw": g, "best_exl3": ce, "best_other": co,
+                      "ci90": [boots[int(0.05 * len(boots))], boots[int(0.95 * len(boots)) - 1]] if boots else None}
+        profile.append(row)
+
     xc = {}
     if "xcheck-exl3-3.00" in pts and "exl3-3.00" in pts:
         a, b = pts["exl3-3.00"]["wiki"], pts["xcheck-exl3-3.00"]["wiki"]
         xc = {"mlxl3": a, "exllamav3": b, "diff": b - a, "pass": abs(b - a) <= 0.005}
-    q = min((texts[t]["state"] for t in TEXTS), key=lambda s: ORDER.get(s, -1))
     moe = moe_check()  # descriptive only
-    trows = tasks_rows(pts, best.get("exl3"), best.get("other"))
-    cand = {r["curve"]: r["id"] for r in MAN["rows"] if r.get("tasks") == "candidate"}
-    tp = task_part(raw, cand.get(best.get("exl3")), cand.get(best.get("other")))
-    if q == "holds":
-        cond1 = "holds" if tp["state"] == "non-inferior" else ("open" if tp["state"] == "open" else "fails on tasks")
+
+    # Condition 1 (revised 2026-12-03): holds at the IQ3_XXS point, or holds at the IQ2_XXS point only, in which
+    # case test F becomes mandatory and decides. The task part is run at the point that holds.
+    q3, q2 = levels["q3"]["state"], levels["q2"]["state"]
+    if q3 == "holds":
+        path = "q3"
+    elif q2 == "holds":
+        path = "q2"
     else:
-        cond1 = q
-    res = {"condition_1": cond1, "quality_part": q, "texts": texts, "moe_check": moe, "controls": ctl,
-           "crosscheck": xc or {"state": "not run"},
-           "controls_failing": bad_ctl, "task_rows": trows, "task_part": tp, "excluded": excluded,
-           "points": list(pts.values())}
+        path = None
+    if path:
+        best = levels[path]["best"]
+        trows = tasks_rows(path, best["exl3"], best["other"])
+        cand = {r["curve"]: r["id"] for r in MAN["rows"] if path in r.get("candidate_for", [])}
+        tp = task_part(raw, cand.get(best["exl3"]), cand.get(best["other"]))
+        if tp["state"] == "non-inferior":
+            cond1 = "holds" if path == "q3" else "holds at about 2.6 bits only: test F is mandatory and decides"
+        else:
+            cond1 = "open" if tp["state"] == "open" else "fails on tasks"
+    else:
+        trows, tp = [], {"state": "not run", "why": "neither decision point holds"}
+        cond1 = "open" if "open" in (q3, q2) else ("fails" if (q3, q2) == ("fails", "fails") else "inconclusive")
+    res = {"condition_1": cond1, "decision_point": path, "levels": levels, "profile": profile, "moe_check": moe,
+           "controls": ctl, "crosscheck": xc or {"state": "not run"}, "controls_failing": bad_ctl,
+           "task_rows": trows, "task_part": tp, "excluded": excluded, "points": list(pts.values())}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.with_suffix(".json").write_text(json.dumps(res, indent=1, default=str) + "\n")
     with open(f"{out}_points.csv", "w", newline="") as f:
@@ -326,23 +363,36 @@ def write_md(res: dict, path: Path) -> None:
     f = lambda x, n=4: "" if x is None else f"{x:.{n}f}"  # noqa: E731
     L = ["# Test A: quality against size, Qwen3.8-27B", "",
          f"Generated by `study/a_analyze.py`. **Condition 1: {res['condition_1']}** "
-         f"(quality part: {res['quality_part']}; task part: {res['task_part']['state']}).", ""]
+         f"(decided at: {res['decision_point'] or 'neither point'}; task part: {res['task_part']['state']}).", ""]
     if res["controls_failing"]:
         L += [f"Controls failing or missing for: {', '.join(res['controls_failing'])}. Their rows are left out of the "
               "decision.", ""]
-    for t, v in res["texts"].items():
-        if v.get("curves_missing_this_text"):
-            L += [f"{t}: no KL for curves {', '.join(v['curves_missing_this_text'])}, so this text's verdict is open.", ""]
-        if v.get("rows_without_full_windows"):
-            L += [f"{t}: rows without the full set of window means, left out of the interval: "
-                  f"{', '.join(v['rows_without_full_windows'])}.", ""]
-    L += ["## Gap at the IQ3_XXS anchor's KL", "", "| Text | Anchor KL | Gap (bpw) | 90% interval | Best EXL3 | Best other | Verdict |",
-          "|---|---|---|---|---|---|---|"]
-    for t, v in res["texts"].items():
-        ci = v.get("ci90") or [None, None]
-        L.append(f"| {t} | {f(v.get('anchor_kl'))} | {f(v.get('gap_bpw'), 3)} | {f(ci[0], 3)} to {f(ci[1], 3)} "
-                 f"({v.get('boot_n')} replicates, {v.get('boot_dropped')} dropped) | "
-                 f"{v.get('best_exl3')} | {v.get('best_other')} | {v['state']} |")
+    for k, lv in res["levels"].items():
+        L += [f"## Decision point {k}: the KL of {lv['anchor']} (verdict: {lv['state']})", "",
+              "| Text | Anchor KL | Gap (bpw) | 90% interval | Best EXL3 | Best other | Verdict |", "|---|---|---|---|---|---|---|"]
+        for t, v in lv["texts"].items():
+            ci = v.get("ci90") or [None, None]
+            L.append(f"| {t} | {f(v.get('anchor_kl'))} | {f(v.get('gap_bpw'), 3)} | {f(ci[0], 3)} to {f(ci[1], 3)} "
+                     f"({v.get('boot_n')} replicates, {v.get('boot_dropped')} dropped) | "
+                     f"{v.get('best_exl3')} | {v.get('best_other')} | {v['state']} |")
+        for t, v in lv["texts"].items():
+            if v.get("curves_missing_this_text"):
+                L.append(f"\n{t}: no KL for curves {', '.join(v['curves_missing_this_text'])}, so this verdict is open.")
+            if v.get("rows_without_full_windows"):
+                L.append(f"\n{t}: rows without the full set of window means, left out of the interval: "
+                         f"{', '.join(v['rows_without_full_windows'])}.")
+        L.append("")
+    L += ["## Gap profile (descriptive)", "",
+          "EXL3's advantage at each bartowski quality level, in bits per weight; positive means EXL3 needs fewer.", "",
+          "| Level | GiB | bpw | Gap, wiki | 90% interval | Gap, chat | 90% interval |", "|---|---|---|---|---|---|---|"]
+    for r in res["profile"]:
+        if "gib" not in r:
+            L.append(f"| {r['level']} | | | not measured | | | |")
+            continue
+        w, c = r.get("wiki") or {}, r.get("chat") or {}
+        wc, cc = w.get("ci90") or [None, None], c.get("ci90") or [None, None]
+        L.append(f"| {r['level']} | {f(r['gib'], 2)} | {r['bpw']} | {f(w.get('gap_bpw'), 3)} | {f(wc[0], 3)} to {f(wc[1], 3)} | "
+                 f"{f(c.get('gap_bpw'), 3)} | {f(cc[0], 3)} to {f(cc[1], 3)} |")
     m = res["moe_check"]
     xc = res["crosscheck"]
     xs = (f"MLXL3 {xc['mlxl3']:.4f}, exllamav3 {xc['exllamav3']:.4f}, " + ("same within 0.005" if xc["pass"] else
@@ -356,7 +406,7 @@ def write_md(res: dict, path: Path) -> None:
     if res["excluded"]:
         L += ["", "Excluded: " + "; ".join(f"{e['id']} ({e['why']})" for e in res["excluded"])]
     tp = res["task_part"]
-    L += ["", "## Task tests", "", f"Rows: {', '.join(res['task_rows'])}. State: {tp['state']}."]
+    L += ["", "## Task tests", "", f"Rows: {', '.join(res['task_rows']) or 'none'}. State: {tp['state']}."]
     if tp.get("combined"):
         c = tp["combined"]
         L.append(f"Combined HumanEval + MMLU, {c['items']} paired items: EXL3 {c['a_pass']}, other {c['b_pass']}, "
@@ -371,9 +421,10 @@ def main() -> int:
     ap.add_argument("--boot", type=int, default=2000)
     a = ap.parse_args()
     res = analyse(a.raw, a.out, a.boot)
-    print("condition 1:", res["condition_1"], "| quality:", res["quality_part"], "| tasks:", res["task_part"]["state"])
-    for t, v in res["texts"].items():
-        print(t, v.get("state"), "gap", v.get("gap_bpw"), "ci", v.get("ci90"), v.get("best_exl3"), v.get("best_other"))
+    print("condition 1:", res["condition_1"], "| decided at:", res["decision_point"], "| tasks:", res["task_part"]["state"])
+    for k, lv in res["levels"].items():
+        for t, v in lv["texts"].items():
+            print(k, t, v.get("state"), "gap", v.get("gap_bpw"), "ci", v.get("ci90"), v.get("best_exl3"), v.get("best_other"))
     print("task rows:", res["task_rows"], "| MoE:", res["moe_check"]["state"])
     return 0
 

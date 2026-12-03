@@ -53,7 +53,9 @@ def published() -> list[dict]:
                          note="MLXL3 refuses fractional-K trellis tensors (linear.rs, codec.rs; checked 2026-11-30 on the "
                               "SCP_3.00bpw headers), so this curve runs in exllamav3 on CUDA and is reported as "
                               "'EXL3, needs a CUDA engine', outside the Mac decision"))
-    for b, h in (("2.00", "H3"), ("2.20", "H3"), ("3.00", "H4"), ("4.00", "H5")):
+    # 1.40-1.80: below the plain 2.00 branch, so the EXL3 curve can reach the 2-bit decision point from both sides
+    # (added 2026-12-03 with that point; whole-number bit widths per tensor, as the other SC branches)
+    for b, h in (("1.40", "H3"), ("1.60", "H3"), ("1.80", "H3"), ("2.00", "H3"), ("2.20", "H3"), ("3.00", "H4"), ("4.00", "H5")):
         # turboderp's self-calibrated quants with whole-number bit widths per tensor, which MLXL3 can load
         # (SC_3.00bpw_H4's trellis tensors are 2-5 bits; round-two review, R2 item 5). Load-checked before the freeze.
         rows.append(dict(id=f"exl3sc-{b}", curve="exl3-sc", runtime="mlxl3", repo=exl, rev=f"SC_{b}bpw_{h}", file=None,
@@ -139,6 +141,9 @@ def self_made() -> list[dict]:
     return rows
 
 
+ANCHORS = {"q3": "gguf-IQ3_XXS", "q2": "gguf-IQ2_XXS"}
+PROFILE = ["gguf-IQ2_XXS", "gguf-IQ2_XS", "gguf-IQ2_M", "gguf-IQ3_XXS", "gguf-IQ3_M", "gguf-Q4_K_M", "gguf-Q5_K_M",
+           "gguf-Q6_K"]  # quality levels for the descriptive gap profile (declared 2026-12-03, before any gap)
 CONTROLS = {"gguf-Q8_0", "mlx-8bit", "exl3-6.00", "exl3scp-6.00", "ik-control-Q8_0", "nariq-control-Q8_0"}
 
 
@@ -170,8 +175,9 @@ def main() -> int:
     x = next(r for r in rows if r["id"] == "exl3-3.00")
     rows.append(dict(x, id="xcheck-exl3-3.00", curve="exl3-crosscheck", runtime="exllamav3", machine="cuda",
                      note="same file as exl3-3.00, run in exllamav3 on a rented NVIDIA GPU (study/crosscheck_runbook.md)"))
-    anchor = next(r for r in rows if r["id"] == "gguf-IQ3_XXS")
-    A = anchor["text_gib"]
+    # Two decision points (revised 2026-12-03, deviations log): the KL of bartowski's IQ3_XXS (about 3.6 bits per
+    # weight) and of bartowski's IQ2_XXS (about 2.6), where trellis quantization is expected to be strongest.
+    anchors = {k: next(r for r in rows if r["id"] == rid)["text_gib"] for k, rid in ANCHORS.items()}
     for r in rows:
         r["control"] = r["id"] in CONTROLS
         r["bpw_text"] = round(r["text_gib"] * GIB * 8 / PARAMS, 3)
@@ -181,14 +187,18 @@ def main() -> int:
             r["machine"] = "m5max" if r["curve"] == "mlx-dwq" else r["machine"]
     curves = sorted({r["curve"] for r in rows})
     for c in curves:
-        cr = sorted((r for r in rows if r["curve"] == c), key=lambda r: r["text_gib"])
-        below = [r for r in cr if r["text_gib"] <= A]
-        above = [r for r in cr if r["text_gib"] > A]
-        pick = ([below[-1]] if below else []) + ([above[0]] if above else [])
-        nearest = min(cr, key=lambda r: abs(r["text_gib"] - A))
-        for r in cr:
-            r["tier"] = 1 if (r in pick or r["control"]) else 2
-            r["tasks"] = "candidate" if r is nearest else ("tier2" if r["text_gib"] <= 17 else "none")
+        cr = sorted((r for r in rows if r["curve"] == c and r["id"] not in CONTROLS), key=lambda r: r["text_gib"])
+        picks, cands = set(), {}
+        for k, A in anchors.items():
+            below = [r for r in cr if r["text_gib"] <= A]
+            above = [r for r in cr if r["text_gib"] > A]
+            picks |= {r["id"] for r in ([below[-1]] if below else []) + ([above[0]] if above else [])}
+            if cr:
+                cands.setdefault(min(cr, key=lambda r: abs(r["text_gib"] - A))["id"], []).append(k)
+        for r in (x for x in rows if x["curve"] == c):
+            r["tier"] = 1 if (r["id"] in picks or r["control"]) else 2
+            r["candidate_for"] = cands.get(r["id"], [])
+            r["tasks"] = "candidate" if r["candidate_for"] else ("tier2" if r["text_gib"] <= 17 else "none")
     for r in rows:
         if r["curve"] in ("exl3-q8emb", "exl3-crosscheck") or r["curve"].startswith("control-"):
             r["tier"], r["tasks"] = 1, "none"
@@ -199,8 +209,8 @@ def main() -> int:
         "models_dir": "../models",
         "reference": {"wiki": "qwen38-27b-bf16", "chat": "qwen38-27b-bf16-chat", "source": "Qwen/Qwen3.8-27B",
                       "runtime": "mlx", "machine": "m5max"},
-        "anchors": {"q3": "gguf-IQ3_XXS", "q4": "gguf-Q4_K_M"},
-        "anchor_text_gib": A,
+        "anchors": ANCHORS,
+        "profile_levels": PROFILE,
         "decision_curves_exclude": ["exl3-q8emb"],
         "control_max_kl": 0.01,
         "chat_text_windows": 12,
@@ -211,7 +221,7 @@ def main() -> int:
     a.out.write_text(json.dumps(man, indent=1) + "\n")
     t1 = [r for r in rows if r["tier"] == 1]
     print(f"{len(rows)} rows; tier 1: {len(t1)} ({', '.join(r['id'] for r in t1)}); "
-          f"task candidates: {', '.join(r['id'] for r in rows if r['tasks'] == 'candidate')}")
+          f"task candidates: {', '.join(r['id'] + str(r['candidate_for']) for r in rows if r['tasks'] == 'candidate')}")
     return 0
 
 
