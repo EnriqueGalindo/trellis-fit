@@ -1,13 +1,14 @@
 {
- "what": "Test A files copied from the M5 Max to the Air: the two bf16 references and four made rows",
+ "what": "Test A files copied from the M5 Max to the Air: the two bf16 references and 7 made rows",
  "written": "2026-12-02",
  "machine": "m5max",
  "relative_to": {
   "repo": "the repository root",
   "models": "../models (the manifest's models_dir)"
  },
- "n_files": 54,
- "total_bytes": 65598070126,
+ "n_files": 73,
+ "total_bytes": 92689728341,
+ "updated": "2026-12-03",
  "files": [
   {
    "relative_to": "repo",
@@ -384,6 +385,139 @@
    "relative_to": "models",
    "for": "mlx-mixed_3_6",
    "path": "mlx/Qwen3.8-27B-mixed_3_6/tokenizer_config.json",
+   "bytes": 2522,
+   "sha256": "0b594c3d408bbd1679026daaf0f2e9b883506cef084d7dc6bc4af5582bccbeb0"
+  },
+  {
+   "relative_to": "models",
+   "for": "ik-IQ2_KS",
+   "path": "made/27b-IQ2_KS.gguf",
+   "bytes": 8148966976,
+   "sha256": "90fc008c80cf2a84f1aa15de3515088ae26cabf1f8e8f9d9d38f5300cae401f8"
+  },
+  {
+   "relative_to": "models",
+   "for": "mlx-2bit",
+   "path": "mlx/Qwen3.8-27B-2bit/README.md",
+   "bytes": 81,
+   "sha256": "748c964f9b7e5f2c3770ce013bbc0153be7c54311d9692c343b6188eefe77ac6"
+  },
+  {
+   "relative_to": "models",
+   "for": "mlx-2bit",
+   "path": "mlx/Qwen3.8-27B-2bit/chat_template.jinja",
+   "bytes": 9004,
+   "sha256": "af16f654968d47d09a6c604e00370b12dbc21f76456f59c9e98b82e84d9f6375"
+  },
+  {
+   "relative_to": "models",
+   "for": "mlx-2bit",
+   "path": "mlx/Qwen3.8-27B-2bit/config.json",
+   "bytes": 4089,
+   "sha256": "ab12427bd7c384aa76a0540bcaf08a99bf0ed659cc39911ea5a41446d5fd3aa2"
+  },
+  {
+   "relative_to": "models",
+   "for": "mlx-2bit",
+   "path": "mlx/Qwen3.8-27B-2bit/generation_config.json",
+   "bytes": 202,
+   "sha256": "e70c136c1b78ddc1fb0905bac8e733a4dc448d4f852a5dd75143fffc70be550e"
+  },
+  {
+   "relative_to": "models",
+   "for": "mlx-2bit",
+   "path": "mlx/Qwen3.8-27B-2bit/model-00001-of-00002.safetensors",
+   "bytes": 5368605228,
+   "sha256": "263566417dd090f4e8da66ee816987f96a9cd275d05d77d0b5a558448ced25e3"
+  },
+  {
+   "relative_to": "models",
+   "for": "mlx-2bit",
+   "path": "mlx/Qwen3.8-27B-2bit/model-00002-of-00002.safetensors",
+   "bytes": 3041099933,
+   "sha256": "135eddfb2ff2c519c8c1e79b085b21d109f3b9b24cf5ab98afc590eec3a545c9"
+  },
+  {
+   "relative_to": "models",
+   "for": "mlx-2bit",
+   "path": "mlx/Qwen3.8-27B-2bit/model.safetensors.index.json",
+   "bytes": 189788,
+   "sha256": "27c78b251737d7677dcc627950e667c569289487caebf39428d0d3e4b75c5c4d"
+  },
+  {
+   "relative_to": "models",
+   "for": "mlx-2bit",
+   "path": "mlx/Qwen3.8-27B-2bit/tokenizer.json",
+   "bytes": 19989339,
+   "sha256": "a5cd9732badce41de57e6efce8302930ded1c1188c5f81feb2bd6c24c4a1941f"
+  },
+  {
+   "relative_to": "models",
+   "for": "mlx-2bit",
+   "path": "mlx/Qwen3.8-27B-2bit/tokenizer_config.json",
+   "bytes": 2522,
+   "sha256": "0b594c3d408bbd1679026daaf0f2e9b883506cef084d7dc6bc4af5582bccbeb0"
+  },
+  {
+   "relative_to": "models",
+   "for": "mlx-mixed_2_6",
+   "path": "mlx/Qwen3.8-27B-mixed_2_6/README.md",
+   "bytes": 81,
+   "sha256": "748c964f9b7e5f2c3770ce013bbc0153be7c54311d9692c343b6188eefe77ac6"
+  },
+  {
+   "relative_to": "models",
+   "for": "mlx-mixed_2_6",
+   "path": "mlx/Qwen3.8-27B-mixed_2_6/chat_template.jinja",
+   "bytes": 9004,
+   "sha256": "af16f654968d47d09a6c604e00370b12dbc21f76456f59c9e98b82e84d9f6375"
+  },
+  {
+   "relative_to": "models",
+   "for": "mlx-mixed_2_6",
+   "path": "mlx/Qwen3.8-27B-mixed_2_6/config.json",
+   "bytes": 160319,
+   "sha256": "564f5477096fdc57c2b241d7d5a6775b5cc7700f27559e13388a516fb8ff4a5a"
+  },
+  {
+   "relative_to": "models",
+   "for": "mlx-mixed_2_6",
+   "path": "mlx/Qwen3.8-27B-mixed_2_6/generation_config.json",
+   "bytes": 202,
+   "sha256": "e70c136c1b78ddc1fb0905bac8e733a4dc448d4f852a5dd75143fffc70be550e"
+  },
+  {
+   "relative_to": "models",
+   "for": "mlx-mixed_2_6",
+   "path": "mlx/Qwen3.8-27B-mixed_2_6/model-00001-of-00002.safetensors",
+   "bytes": 5365311651,
+   "sha256": "cf1f0569bffd000e3409e65a2599733d5d9925e75c3afa5b4fa0a4d07cf2a399"
+  },
+  {
+   "relative_to": "models",
+   "for": "mlx-mixed_2_6",
+   "path": "mlx/Qwen3.8-27B-mixed_2_6/model-00002-of-00002.safetensors",
+   "bytes": 5127128146,
+   "sha256": "e17fd952e06b2b215a07dfec153c01183145fbb4681e9e7de6d4648041050fa5"
+  },
+  {
+   "relative_to": "models",
+   "for": "mlx-mixed_2_6",
+   "path": "mlx/Qwen3.8-27B-mixed_2_6/model.safetensors.index.json",
+   "bytes": 189789,
+   "sha256": "65146cbd1a3deedd9c4983100b5aeda18dd8e89ba7899bacd92b741d2a1348b5"
+  },
+  {
+   "relative_to": "models",
+   "for": "mlx-mixed_2_6",
+   "path": "mlx/Qwen3.8-27B-mixed_2_6/tokenizer.json",
+   "bytes": 19989339,
+   "sha256": "a5cd9732badce41de57e6efce8302930ded1c1188c5f81feb2bd6c24c4a1941f"
+  },
+  {
+   "relative_to": "models",
+   "for": "mlx-mixed_2_6",
+   "path": "mlx/Qwen3.8-27B-mixed_2_6/tokenizer_config.json",
    "bytes": 2522,
    "sha256": "0b594c3d408bbd1679026daaf0f2e9b883506cef084d7dc6bc4af5582bccbeb0"
   }

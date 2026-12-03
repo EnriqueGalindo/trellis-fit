@@ -47,5 +47,25 @@
   "embed_gib": 0.444,
   "excluded_gib": 0.0,
   "excluded_groups": []
+ },
+ "ik-IQ2_KS": {
+  "text_gib": 7.566,
+  "embed_gib": 0.324,
+  "excluded_gib": 0.013,
+  "excluded_groups": [
+   "blk"
+  ]
+ },
+ "mlx-2bit": {
+  "text_gib": 7.832,
+  "embed_gib": 0.296,
+  "excluded_gib": 0.0,
+  "excluded_groups": []
+ },
+ "mlx-mixed_2_6": {
+  "text_gib": 9.772,
+  "embed_gib": 0.296,
+  "excluded_gib": 0.0,
+  "excluded_groups": []
  }
 }
