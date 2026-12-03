@@ -7,3 +7,4 @@ eval/refs/*/meta.json
 eval/refs/*/windows.json
 llama.log
 eval/*.too-short
+results/logs/
