@@ -10,5 +10,79 @@
     "prompt": "What is the capital of France? Answer with just the city name. (chat turn)",
     "completion": "ve knowledge: Capital of France = Paris.\n3.  Apply constraints: \"Answer with just the city name.\"\n4.  Formulate output: Paris. (No punctuation, no extra words).\n5.  Final check: Does \"Paris\" meet all constraints? Yes. Just the city name. No period needed to be strictly \"just the city name\", though a period is usually fine, it's safer to just output \"Paris\". Let's output \"Paris\".\n\n\u2014 Answer \u2014\n\nParis",
     "at": "2026-12-02 18:44:19"
+  },
+  "ppl": {
+    "ppl": 6.1019646613025245,
+    "scored_tokens": 16368,
+    "top1_acc": 0.5845552297165201,
+    "n_ctx": 2048,
+    "n_chunks": 16,
+    "tokens_sha": "c206c280ac95644f",
+    "seconds": 16103.838922417257,
+    "at": "2026-12-02 23:12:45"
+  },
+  "kld": {
+    "kld_mean": 0.07068367006140507,
+    "kld_median": 0.022547942586243153,
+    "kld_p95": 0.19968317076563835,
+    "kld_p99": 0.6905415672063827,
+    "kld_tokens": 16368,
+    "kld_window_means": [
+      0.06433363777314034,
+      0.042325759708180845,
+      0.04263880803051267,
+      0.0620224489829143,
+      0.06556264750024159,
+      0.04693113039957131,
+      0.26954919614953404,
+      0.06688872698494482,
+      0.10534175327445136,
+      0.03688852885511629,
+      0.0395137062820121,
+      0.047570914180779036,
+      0.04095772467462888,
+      0.03658586567721809,
+      0.03193785785430048,
+      0.13189001465493502
+    ],
+    "ref": "qwen38-27b-bf16",
+    "ref_ppl": 6.174653821857462,
+    "top1_agree_with_ref": 0.9019428152492669,
+    "at": "2026-12-02 23:12:45"
+  },
+  "ppl_chat": {
+    "ppl": 1.7716579912059431,
+    "scored_tokens": 12276,
+    "top1_acc": 0.8294232649071359,
+    "n_ctx": 2048,
+    "n_chunks": 12,
+    "tokens_sha": "30ee9c879788281d",
+    "seconds": 14213.534177375026,
+    "at": "2026-12-03 03:09:45"
+  },
+  "kld_chat": {
+    "kld_mean": 0.03787691779231618,
+    "kld_median": 0.008331608027219772,
+    "kld_p95": 0.15205836966633796,
+    "kld_p99": 0.32585627019405367,
+    "kld_tokens": 12276,
+    "kld_window_means": [
+      0.03315875582598077,
+      0.027336636226110822,
+      0.049868001250078745,
+      0.032395837456540795,
+      0.03022761976272457,
+      0.04233236379570162,
+      0.0523143414885495,
+      0.03897547637998341,
+      0.02412356135746017,
+      0.03942197739879396,
+      0.03892310534460648,
+      0.04544533722126333
+    ],
+    "ref": "qwen38-27b-bf16-chat",
+    "ref_ppl": 1.733139565154114,
+    "top1_agree_with_ref": 0.9332029977191267,
+    "at": "2026-12-03 03:09:45"
   }
 }

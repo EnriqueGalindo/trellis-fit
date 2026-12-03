@@ -1,0 +1,53 @@
+{
+  "model": "~/trellis-models/Qwen3.8-27B-exl3-3.00bpw",
+  "runtime": "mlxl3",
+  "size_on_disk_gib": 12.893046436831355,
+  "weights_gib": 12.870821458287537,
+  "load": {
+    "ok": true,
+    "sane": true,
+    "wall_s_including_load": 333.51814495772123,
+    "prompt": "What is the capital of France? Answer with just the city name. (chat turn)",
+    "completion": "\u2014 Thinking \u2014\nThe user asks: \"What is the capital of France? Answer with just the city name.\"\nThe capital of France is Paris.\nConstraint: Answer with just the city name.\nOutput: Paris.\n\n\u2014 Answer \u2014\n\nParis",
+    "at": "2026-12-03 03:15:20"
+  },
+  "ppl": {
+    "ppl": 6.0360297746803875,
+    "scored_tokens": 16368,
+    "top1_acc": 0.58547165200391,
+    "n_ctx": 2048,
+    "n_chunks": 16,
+    "tokens_sha": "c206c280ac95644f",
+    "seconds": 13682.928847959265,
+    "at": "2026-12-03 07:03:27"
+  },
+  "kld": {
+    "kld_mean": 0.06889661071820678,
+    "kld_median": 0.015976606868207455,
+    "kld_p95": 0.1744773156940937,
+    "kld_p99": 0.7585482919216155,
+    "kld_tokens": 16368,
+    "kld_window_means": [
+      0.041015023403061984,
+      0.04277280612130839,
+      0.04232639833294867,
+      0.04146370259033702,
+      0.04999588856784148,
+      0.04353045483489712,
+      0.3635814903349385,
+      0.05678936778109744,
+      0.09723912018332083,
+      0.025557141379461187,
+      0.029058914440141956,
+      0.062192044944226005,
+      0.03170091591049639,
+      0.02615022423497314,
+      0.023841381575790813,
+      0.12513089685646747
+    ],
+    "ref": "qwen38-27b-bf16",
+    "ref_ppl": 6.174653821857462,
+    "top1_agree_with_ref": 0.9081744868035191,
+    "at": "2026-12-03 07:03:27"
+  }
+}
