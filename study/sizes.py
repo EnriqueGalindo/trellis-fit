@@ -118,11 +118,19 @@ def gguf_tensors(src) -> dict[str, tuple[int, list[int]]]:
     return out
 
 
+def mtp_blocks(names) -> set[str]:
+    """GGUF stores the multi-token-prediction layer as an ordinary block (blk.N.attn_*, blk.N.ffn_*) next to its
+    nextn.* tensors. Any block that has nextn tensors is the MTP block, and all of it is left out, as EXL3's mtp.*
+    tensors are (fixed 2026-12-04: only the nextn.* tensors were excluded before, about 0.2 GiB on Qwen3.8-27B)."""
+    return {m.group(1) for n in names for m in [re.match(r"(blk\.\d+\.)nextn\.", n)] if m}
+
+
 def summarize(tensors: dict[str, tuple[int, list[int]]]) -> dict:
     text = embed = excl = 0
     groups = set()
+    mtp = mtp_blocks(tensors)
     for name, (nbytes, _) in tensors.items():
-        if EXCLUDE.search(name):
+        if EXCLUDE.search(name) or any(name.startswith(b) for b in mtp):
             excl += nbytes
             groups.add(re.split(r"[.]", name)[0] if not name.startswith("model.") else ".".join(name.split(".")[:2]))
             continue
