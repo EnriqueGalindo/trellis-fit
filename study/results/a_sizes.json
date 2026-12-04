@@ -67,5 +67,11 @@
   "embed_gib": 0.296,
   "excluded_gib": 0.0,
   "excluded_groups": []
+ },
+ "mlx-dwq-2": {
+  "text_gib": 7.832,
+  "embed_gib": 0.296,
+  "excluded_gib": 0.0,
+  "excluded_groups": []
  }
 }
