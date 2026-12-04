@@ -18,6 +18,26 @@ Recorded 2026-12-02 on the 32 GB MacBook Air. No test A row was measured on this
 The Air is an M4, so MLXL3 takes the portable Apple Silicon path for EXL3, not the M5-only path the M5 Max
 takes (`PROTOCOL.md`, "What runs where").
 
+## Where the rows live
+
+The Air's internal disk cannot hold tier 1, so the manifest's `models_dir` is a symlink to an NFS share on a
+local Linux server (NVMe, 916 GiB), mounted over Wi-Fi. `../models` -> `~/trellis-models` ->
+`192.168.1.156:/data/fast/trellis-models`. The references and `eval/wiki.test.raw` are on the internal disk,
+where every KL run reads them.
+
+| Mount | Options | Read | Write |
+|---|---|---|---|
+| 2026-12-02 to 2026-12-04, the first tier-1 pass | `vers=3,resvport`; macOS defaults these to **`rsize=32768,wsize=32768`** | 35 MB/s | 51 MB/s |
+| From 2026-12-04, the 2-bit extension | `vers=3,resvport,rsize=1048576,wsize=1048576,readahead=128` | **82 MB/s** | — |
+
+The read size matters only for the clock, not for any value: nothing about a KL depends on where the weights
+were read from. It is recorded because it dominated the run time of the MLXL3 rows. `worker_mlxl3.py` starts one
+engine process per scored window, so an MLXL3 row re-reads its whole file 28 times (16 WikiText windows and 12
+chat); at 32 KiB blocks over Wi-Fi each MLXL3 row took about 6 hours, against about 1 hour for the
+llama.cpp-family and MLX rows, which load once per text. The 1 MiB remount reads 2.3 times faster, so the MLXL3
+rows of the extension cost about a quarter of what the first pass's did. Rows measured before and after the
+remount are directly comparable; only the wall clock changed.
+
 ## Python
 
 | Environment | Python | mlx | mlx-lm | Used for |

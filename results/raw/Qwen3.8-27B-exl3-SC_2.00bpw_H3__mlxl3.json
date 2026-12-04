@@ -1,0 +1,14 @@
+{
+  "model": "~/trellis-models/Qwen3.8-27B-exl3-SC_2.00bpw_H3",
+  "runtime": "mlxl3",
+  "size_on_disk_gib": 9.527750494889915,
+  "weights_gib": 9.499697311781347,
+  "load": {
+    "ok": true,
+    "sane": true,
+    "wall_s_including_load": 138.92451145779341,
+    "prompt": "What is the capital of France? Answer with just the city name. (chat turn)",
+    "completion": "\u2014 Thinking \u2014\nThe user is asking for the capital of France and wants just the city name. The capital of France is Paris.\n\n\u2014 Answer \u2014\n\nParis",
+    "at": "2026-12-04 10:08:52"
+  }
+}
