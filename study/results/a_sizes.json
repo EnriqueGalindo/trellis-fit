@@ -9,17 +9,17 @@
   ]
  },
  "ik-IQ3_KS": {
-  "text_gib": 10.489,
+  "text_gib": 10.35,
   "embed_gib": 0.472,
-  "excluded_gib": 0.02,
+  "excluded_gib": 0.158,
   "excluded_groups": [
    "blk"
   ]
  },
  "ik-IQ4_KS": {
-  "text_gib": 13.871,
+  "text_gib": 13.686,
   "embed_gib": 0.63,
-  "excluded_gib": 0.026,
+  "excluded_gib": 0.211,
   "excluded_groups": [
    "blk"
   ]
@@ -49,9 +49,9 @@
   "excluded_groups": []
  },
  "ik-IQ2_KS": {
-  "text_gib": 7.566,
+  "text_gib": 7.469,
   "embed_gib": 0.324,
-  "excluded_gib": 0.013,
+  "excluded_gib": 0.11,
   "excluded_groups": [
    "blk"
   ]
@@ -71,6 +71,12 @@
  "mlx-dwq-2": {
   "text_gib": 7.832,
   "embed_gib": 0.296,
+  "excluded_gib": 0.0,
+  "excluded_groups": []
+ },
+ "mlx-dwq-4": {
+  "text_gib": 14.093,
+  "embed_gib": 0.592,
   "excluded_gib": 0.0,
   "excluded_groups": []
  }
