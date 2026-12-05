@@ -6,7 +6,7 @@ description: Rent a vast.ai GPU from this Mac and run a job on it end to end: bu
 # Renting a GPU on vast.ai
 
 A rental costs money every hour it exists, whether or not anything runs on it. The December 2026 rental for
-trellis-fit needed about 4.5 GPU hours, about $3.50, but cost $25.46: 11 h went by after a failed step that a broken
+trellis-fit needed about 4.5 GPU hours, about 3.50 USD, but cost $25.46: 11 h went by after a failed step that a broken
 watcher never reported, and 27 h more while the finished instance waited for a "yes, destroy it". Most of this skill
 exists to stop that from happening again: an idle watchdog that saves and destroys an idle instance, honest
 monitoring, and offering a stop whenever a finished or blocked instance has to wait for the user.
@@ -90,7 +90,7 @@ What the watchdog does:
   **destroys** the instance (`-y`), checks `vastai show instances` that it is gone, notifies, and exits.
 - **It destroys only after a complete save.** If any save-file line fails to copy (including a path that does not
   exist on the machine), or the instance never answered over SSH, it **stops** the instance instead: the disk and its
-  data stay, storage keeps billing at the offer's disk rate (about $0.11/h for 300 GB), and the notification says
+  data stay, storage keeps billing at the offer's disk rate (about 0.11 USD/h for 300 GB), and the notification says
   why. So keep the save list to paths that exist, and add lines as the job produces files; a line written ahead for a
   file that never appears turns the destroy into a stop.
 - `--action stop` makes it always stop instead, for a rental where the disk must survive (unfinished work that is
@@ -113,7 +113,7 @@ disk, price, location, reliability.
   final marker line (`GPU_DONE`). Register it for the watchdog at the top:
 
   ```sh
-  mkdir -p ~/.rental/busy && echo $$ > ~/.rental/busy/$(basename "$0") && trap 'rm -f ~/.rental/busy/$(basename "$0")' EXIT
+  mkdir -p ~/.rental/busy && me=${BASH_SOURCE[0]##*/} && echo $$ > ~/.rental/busy/$me && trap "rm -f ~/.rental/busy/$me" EXIT
   ```
 
   Builds and downloads that use no GPU must register the same way, or a long build will look idle.
