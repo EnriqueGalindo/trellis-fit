@@ -6,9 +6,9 @@
   "repo": "the repository root",
   "models": "../models (the manifest's models_dir)"
  },
- "n_files": 73,
- "total_bytes": 92689728341,
- "updated": "2026-12-03",
+ "n_files": 76,
+ "total_bytes": 126455516693,
+ "updated": "2026-12-04",
  "files": [
   {
    "relative_to": "repo",
@@ -520,6 +520,27 @@
    "path": "mlx/Qwen3.8-27B-mixed_2_6/tokenizer_config.json",
    "bytes": 2522,
    "sha256": "0b594c3d408bbd1679026daaf0f2e9b883506cef084d7dc6bc4af5582bccbeb0"
+  },
+  {
+   "relative_to": "models",
+   "for": "ik-IQ2_KT",
+   "path": "made/27b-IQ2_KT.gguf",
+   "bytes": 8472778304,
+   "sha256": "77ad515f2b7e0960943606154fbc3796d4bcde45977fd06f18ee3e5f0e36b6e0"
+  },
+  {
+   "relative_to": "models",
+   "for": "ik-IQ3_KT",
+   "path": "made/27b-IQ3_KT.gguf",
+   "bytes": 11171561024,
+   "sha256": "004cb28ef5014184e87071600e4710c667ad930d8ca3f9f2b204fb53e11c29df"
+  },
+  {
+   "relative_to": "models",
+   "for": "ik-IQ4_KT",
+   "path": "made/27b-IQ4_KT.gguf",
+   "bytes": 14121449024,
+   "sha256": "3bfe164aaf0602a8f003893ad4996acac68469052e99eb741473f8854b7c7348"
   }
  ]
 }

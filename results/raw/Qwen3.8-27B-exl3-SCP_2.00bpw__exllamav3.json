@@ -1,0 +1,133 @@
+{
+  "model": "~/models/Qwen3.8-27B-exl3-SCP_2.00bpw",
+  "runtime": "exllamav3",
+  "size_on_disk_gib": 9.204422481358051,
+  "weights_gib": 9.172570249065757,
+  "load": {
+    "ok": true,
+    "sane": true,
+    "load_s": 10.375155279994942,
+    "model_type": "qwen3_5",
+    "prompt": "The capital of France is",
+    "completion": " Paris.\nThe capital of France is Paris.\nThe capital of France is Paris.\nThe capital of France is",
+    "engine": {
+      "exllamav3": "1.6.7",
+      "exllamav3_commit": "8c593e4e5c88da76a4aaf8f1b1838bb7c1fce4e0",
+      "torch": "2.11.0+cu128",
+      "cuda": "12.8",
+      "gpu": "NVIDIA RTX A6000",
+      "bpw_layer": 2.0180326066113143,
+      "bpw_head": 3.003189458158827,
+      "vocab_size": 248320,
+      "exl3_args": "",
+      "exl3_env": {
+        "EXL3_COMMIT": "8c593e4e5c88da76a4aaf8f1b1838bb7c1fce4e0"
+      }
+    },
+    "at": "2026-12-04 16:55:20"
+  },
+  "ppl": {
+    "ppl": 6.718332512779564,
+    "scored_tokens": 16368,
+    "top1_acc": 0.5684261974584556,
+    "n_ctx": 2048,
+    "n_chunks": 16,
+    "tokens_sha": "c206c280ac95644f",
+    "seconds": 105.94383011292666,
+    "gpu_peak_gib": 11.42047929763794,
+    "engine": {
+      "exllamav3": "1.6.7",
+      "exllamav3_commit": "8c593e4e5c88da76a4aaf8f1b1838bb7c1fce4e0",
+      "torch": "2.11.0+cu128",
+      "cuda": "12.8",
+      "gpu": "NVIDIA RTX A6000",
+      "bpw_layer": 2.0180326066113143,
+      "bpw_head": 3.003189458158827,
+      "vocab_size": 248320,
+      "exl3_args": "",
+      "exl3_env": {
+        "EXL3_COMMIT": "8c593e4e5c88da76a4aaf8f1b1838bb7c1fce4e0"
+      }
+    },
+    "at": "2026-12-04 16:57:22"
+  },
+  "kld": {
+    "kld_mean": 0.2426968858225491,
+    "kld_median": 0.09216659516096115,
+    "kld_p95": 0.8160384476184845,
+    "kld_p99": 2.5328495597839353,
+    "kld_tokens": 16368,
+    "kld_window_means": [
+      0.18224652843318453,
+      0.17943183605399643,
+      0.20190653177448678,
+      0.24890343348797153,
+      0.3011924424603344,
+      0.17164474260224985,
+      0.6579404992299908,
+      0.21082366188543342,
+      0.3219997354726018,
+      0.16649280696015434,
+      0.15582726018314727,
+      0.22088810158254768,
+      0.166661047266006,
+      0.13892807763200962,
+      0.1444329840763586,
+      0.4138304840603131
+    ],
+    "ref": "qwen38-27b-bf16",
+    "ref_ppl": 6.174653821857462,
+    "top1_agree_with_ref": 0.8145772238514174,
+    "at": "2026-12-04 16:57:22"
+  },
+  "ppl_chat": {
+    "ppl": 1.8445291160164174,
+    "scored_tokens": 12276,
+    "top1_acc": 0.8119094167481264,
+    "n_ctx": 2048,
+    "n_chunks": 12,
+    "tokens_sha": "30ee9c879788281d",
+    "seconds": 79.90159454999957,
+    "gpu_peak_gib": 11.42047929763794,
+    "engine": {
+      "exllamav3": "1.6.7",
+      "exllamav3_commit": "8c593e4e5c88da76a4aaf8f1b1838bb7c1fce4e0",
+      "torch": "2.11.0+cu128",
+      "cuda": "12.8",
+      "gpu": "NVIDIA RTX A6000",
+      "bpw_layer": 2.0180326066113143,
+      "bpw_head": 3.003189458158827,
+      "vocab_size": 248320,
+      "exl3_args": "",
+      "exl3_env": {
+        "EXL3_COMMIT": "8c593e4e5c88da76a4aaf8f1b1838bb7c1fce4e0"
+      }
+    },
+    "at": "2026-12-04 16:58:56"
+  },
+  "kld_chat": {
+    "kld_mean": 0.13339902763430234,
+    "kld_median": 0.028933548368513584,
+    "kld_p95": 0.5442479997873306,
+    "kld_p99": 1.3232810163497926,
+    "kld_tokens": 12276,
+    "kld_window_means": [
+      0.10580107003481803,
+      0.0851130102397951,
+      0.1764240984969371,
+      0.1043156901015108,
+      0.0921019301189297,
+      0.15184628089486346,
+      0.17197187160496347,
+      0.22584520172493844,
+      0.09265035579738748,
+      0.12262117480679591,
+      0.10096843988331915,
+      0.1711292079073694
+    ],
+    "ref": "qwen38-27b-bf16-chat",
+    "ref_ppl": 1.733139565154114,
+    "top1_agree_with_ref": 0.88326816552623,
+    "at": "2026-12-04 16:58:56"
+  }
+}

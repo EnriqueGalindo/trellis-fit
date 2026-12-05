@@ -79,5 +79,29 @@
   "embed_gib": 0.592,
   "excluded_gib": 0.0,
   "excluded_groups": []
+ },
+ "ik-IQ2_KT": {
+  "text_gib": 7.769,
+  "embed_gib": 0.315,
+  "excluded_gib": 0.112,
+  "excluded_groups": [
+   "blk"
+  ]
+ },
+ "ik-IQ3_KT": {
+  "text_gib": 10.237,
+  "embed_gib": 0.509,
+  "excluded_gib": 0.157,
+  "excluded_groups": [
+   "blk"
+  ]
+ },
+ "ik-IQ4_KT": {
+  "text_gib": 12.942,
+  "embed_gib": 0.593,
+  "excluded_gib": 0.199,
+  "excluded_groups": [
+   "blk"
+  ]
  }
 }
