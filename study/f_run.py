@@ -167,7 +167,10 @@ def _gap(pts: dict, key: str, idx: list[int]) -> float | None:
         for g, k in sorted(ps):
             if not par or k < par[-1][1]:
                 par.append((g, k))
-        need[c] = _gib_at(par, kl[TARGET])
+        g = _gib_at(par, kl[TARGET])
+        if g is None and par and all(k <= kl[TARGET] for _, k in par):
+            g = min(gg for gg, _ in par)  # every file already beats the target: its smallest file (as test A)
+        need[c] = g
     others = [v for c, v in need.items() if c != "exl3" and v is not None]
     if need.get("exl3") is None or not others:
         return None

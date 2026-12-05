@@ -141,16 +141,50 @@ def decision_curves(pts: dict, void_runtimes: frozenset = frozenset()) -> dict[s
     return out
 
 
-def gap_for(curves: dict, key: str, anchor_kl: float) -> tuple[float | None, dict, str | None, str | None]:
-    need = {}
-    for c, ps in curves.items():
-        need[c] = gib_at(pareto(ps, key), key, anchor_kl)
-    ex = [(g, c) for c, g in need.items() if is_exl3(c) and g is not None]
-    ot = [(g, c) for c, g in need.items() if not is_exl3(c) and g is not None]
+def need_interval(curve: list[dict], key: str, target: float) -> tuple[float, float] | None:
+    """GiB a curve needs to reach `target` KL, as an interval: interpolated (g, g) when two points bracket it;
+    (0, smallest size) when every point is better; (largest size, inf) when every point is worse. Reported as the
+    strict bounds; the decision uses need_available."""
+    par = pareto(curve, key)
+    if not par:
+        return None
+    g = gib_at(par, key, target)
+    if g is not None:
+        return (g, g)
+    if all(p[key] <= target for p in par):
+        return (0.0, min(p["gib"] for p in par))
+    return (max(p["gib"] for p in par), math.inf)
+
+
+def need_available(iv: tuple[float, float] | None) -> float | None:
+    """The size at which an available file of the curve reaches the target (revised 2026-12-05, deviations log):
+    interpolated when bracketed; the smallest file's size when every file already beats the target (it exists and
+    delivers that quality; dropping such a curve, as before, removed the strongest competitors); none when no file
+    reaches the target (the format offers no file of that quality)."""
+    if iv is None or not math.isfinite(iv[1]):
+        return None
+    return iv[1]
+
+
+def gap_for(curves: dict, key: str, anchor_kl: float):
+    """Returns (gap, strict lower bound, strict upper bound, intervals, best EXL3 curve, best other curve), in bits
+    per weight. gap compares the best available files (need_available); the strict bounds say how far a curve's
+    missing smaller or larger files could move it, and are reported only."""
+    need = {c: need_interval(ps, key, anchor_kl) for c, ps in curves.items()}
+    scale = GIB * 8 / PARAMS
+    avail = {c: need_available(v) for c, v in need.items()}
+    ex = {c: v for c, v in avail.items() if is_exl3(c) and v is not None}
+    ot = {c: v for c, v in avail.items() if not is_exl3(c) and v is not None}
     if not ex or not ot:
-        return None, need, None, None
-    (ge, ce), (go, co) = min(ex), min(ot)
-    return (go - ge) * GIB * 8 / PARAMS, need, ce, co
+        return None, None, None, need, None, None
+    ce, co = min(ex, key=ex.get), min(ot, key=ot.get)
+    gap = (ot[co] - ex[ce]) * scale
+    exi = [v for c, v in need.items() if is_exl3(c) and v is not None]
+    oti = [v for c, v in need.items() if not is_exl3(c) and v is not None]
+    lower = (min(v[0] for v in oti) - min(v[1] for v in exi)) * scale
+    up_o = min(v[1] for v in oti)
+    upper = (up_o - min(v[0] for v in exi)) * scale if math.isfinite(up_o) else math.inf
+    return gap, lower, upper, need, ce, co
 
 
 WINDOWS = {"wiki": 16, "chat": None}  # chat: the manifest's chat_text_windows
@@ -188,6 +222,13 @@ def verdict_from(lo: float | None, hi: float | None) -> str:
     if lo is None:
         return "open"
     return "holds" if lo >= THRESH else "fails" if hi < THRESH else "inconclusive"
+
+
+def ci(boots: list[float]) -> tuple[float | None, float | None]:
+    if not boots:
+        return None, None
+    b = sorted(boots)
+    return b[int(0.05 * len(b))], b[int(0.95 * len(b)) - 1]
 
 
 def controls(pts: dict, used_runtimes: set[str]) -> dict:
@@ -275,16 +316,16 @@ def quality_at(pts: dict, curves: dict, anchor_id: str, n_boot: int, void: froze
             continue
         missing = sorted(c for c, ps in curves.items() if any(p.get("wiki") is not None for p in ps)
                          and not any(p.get(t) is not None for p in ps))
-        g, need, ce, co = gap_for(curves, t, anc)
+        g, g_lo, g_up, need, ce, co = gap_for(curves, t, anc)
         boots, dropped, bad_w = bootstrap(pts, t, anchor_id, n_boot, void)
-        boots.sort()
-        lo = boots[int(0.05 * len(boots))] if boots else None
-        hi = boots[int(0.95 * len(boots)) - 1] if boots else None
+        lo, hi = ci(boots)
         state = "open" if (g is None or missing) else verdict_from(lo, hi)
-        texts[t] = {"anchor_kl": anc, "gap_bpw": g, "ci90": [lo, hi], "boot_n": len(boots),
-                    "boot_dropped": dropped, "rows_without_full_windows": bad_w, "curves_missing_this_text": missing,
-                    "best_exl3": ce, "best_other": co,
-                    "gib_needed": {c: (round(v, 3) if v is not None else None) for c, v in need.items()},
+        texts[t] = {"anchor_kl": anc, "gap_bpw": g, "ci90": [lo, hi],
+                    "strict_bounds_bpw": [g_lo, g_up if g_up is None or math.isfinite(g_up) else "inf"],
+                    "boot_n": len(boots), "boot_dropped": dropped, "rows_without_full_windows": bad_w,
+                    "curves_missing_this_text": missing, "best_exl3": ce, "best_other": co,
+                    "gib_needed": {c: (None if v is None else [round(v[0], 3), round(v[1], 3) if math.isfinite(v[1]) else "inf"])
+                                   for c, v in need.items()},
                     "state": state}
     state = min((texts[t]["state"] for t in TEXTS), key=lambda s: ORDER.get(s, -1))
     best = {"exl3": texts.get("wiki", {}).get("best_exl3"), "other": texts.get("wiki", {}).get("best_other")}
@@ -311,11 +352,11 @@ def analyse(raw: Path, out: Path, n_boot: int) -> dict:
         for t in TEXTS:
             if pts[rid].get(t) is None:
                 continue
-            g, need, ce, co = gap_for(curves, t, pts[rid][t])
+            g, g_lo, g_up, need, ce, co = gap_for(curves, t, pts[rid][t])
             boots, _, _ = bootstrap(pts, t, rid, max(200, n_boot // 4), void)
-            boots.sort()
-            row[t] = {"gap_bpw": g, "best_exl3": ce, "best_other": co,
-                      "ci90": [boots[int(0.05 * len(boots))], boots[int(0.95 * len(boots)) - 1]] if boots else None}
+            lo, hi = ci(boots)
+            row[t] = {"gap_bpw": g, "strict_bounds_bpw": [g_lo, g_up if g_up is None or math.isfinite(g_up) else "inf"],
+                      "best_exl3": ce, "best_other": co, "ci90": [lo, hi] if boots else None}
         profile.append(row)
 
     xc = {}
@@ -372,7 +413,10 @@ def write_md(res: dict, path: Path) -> None:
               "| Text | Anchor KL | Gap (bpw) | 90% interval | Best EXL3 | Best other | Verdict |", "|---|---|---|---|---|---|---|"]
         for t, v in lv["texts"].items():
             ci = v.get("ci90") or [None, None]
-            L.append(f"| {t} | {f(v.get('anchor_kl'))} | {f(v.get('gap_bpw'), 3)} | {f(ci[0], 3)} to {f(ci[1], 3)} "
+            b = v.get("strict_bounds_bpw") or [None, None]
+            gtxt = f(v.get("gap_bpw"), 3) + ("" if b[0] is None or (b[0] == b[1]) else
+                   f" (strict bounds {f(b[0], 3)} to {b[1] if isinstance(b[1], str) else f(b[1], 3)})")
+            L.append(f"| {t} | {f(v.get('anchor_kl'))} | {gtxt} | {f(ci[0], 3)} to {f(ci[1], 3)} "
                      f"({v.get('boot_n')} replicates, {v.get('boot_dropped')} dropped) | "
                      f"{v.get('best_exl3')} | {v.get('best_other')} | {v['state']} |")
         for t, v in lv["texts"].items():
@@ -391,8 +435,9 @@ def write_md(res: dict, path: Path) -> None:
             continue
         w, c = r.get("wiki") or {}, r.get("chat") or {}
         wc, cc = w.get("ci90") or [None, None], c.get("ci90") or [None, None]
-        L.append(f"| {r['level']} | {f(r['gib'], 2)} | {r['bpw']} | {f(w.get('gap_bpw'), 3)} | {f(wc[0], 3)} to {f(wc[1], 3)} | "
-                 f"{f(c.get('gap_bpw'), 3)} | {f(cc[0], 3)} to {f(cc[1], 3)} |")
+        gw = lambda d: f(d.get("gap_bpw"), 3)  # noqa: E731
+        L.append(f"| {r['level']} | {f(r['gib'], 2)} | {r['bpw']} | {gw(w)} | {f(wc[0], 3)} to {f(wc[1], 3)} | "
+                 f"{gw(c)} | {f(cc[0], 3)} to {f(cc[1], 3)} |")
     m = res["moe_check"]
     xc = res["crosscheck"]
     xs = (f"MLXL3 {xc['mlxl3']:.4f}, exllamav3 {xc['exllamav3']:.4f}, " + ("same within 0.005" if xc["pass"] else

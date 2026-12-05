@@ -76,7 +76,7 @@ def sections(row: dict) -> dict:
 
 
 def rows_for(a, need_tier: bool = True) -> list[dict]:
-    rows = [r for r in MAN["rows"] if r.get("machine") != "cuda"]
+    rows = [r for r in MAN["rows"] if r.get("machine") != "cuda" or getattr(a, "only", None)]
     if getattr(a, "machine", None):
         rows = [r for r in rows if r["machine"] == a.machine]
     if need_tier and getattr(a, "tier", None):
