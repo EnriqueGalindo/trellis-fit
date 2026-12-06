@@ -1,0 +1,14 @@
+{
+  "model": "~/trellis-models/made/27b-IQ2_KS.gguf",
+  "runtime": "llama",
+  "size_on_disk_gib": 7.58931690454483,
+  "weights_gib": 7.58931690454483,
+  "load": {
+    "ok": true,
+    "sane": true,
+    "load_s": 179.93889158405364,
+    "prompt": "The capital of France is",
+    "completion": " Paris.\nThe capital of Germany is Berlin.\nThe capital of Italy is Rome.\nThe capital of Spain is",
+    "at": "2026-12-05 19:34:15"
+  }
+}
