@@ -145,7 +145,7 @@ the hashes computed on the machine. Only then does the copy count. Copy small re
 1. Ask the user before destroying (with the stop alternative, as above).
 2. `vastai destroy instance <ID> -y` (without `-y` it waits for a y/N prompt that a non-interactive shell aborts).
 3. `vastai show instances --raw`: the instance must be gone.
-4. The real cost: `vastai show invoices --raw` lists the GPU, storage, download and upload charges per instance;
+4. The real cost: `vastai show invoices --raw` (deprecated since December 2026; `invoices-v1` is paginated) lists the GPU, storage, download and upload charges per instance;
    `vastai show user` gives the balance after. Record both, and what is left of any study-wide cap. If the job went
    past its limit, say so plainly and why.
 5. Pull before editing shared files, commit only the files the job produced (never `git add -A`), pull again, push.

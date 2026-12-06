@@ -140,3 +140,63 @@ Lesson for the next rental: when the work is done and the destroy is waiting on 
 | This rental | $25.46 |
 | Study total so far | $25.46 |
 | Left of the $100 cap | $74.54 |
+
+# Second rental: re-deriving the `_KT` inputs (2026-12-05)
+
+**The imatrix that fed the three `_KT` quants on instance 64005106 was never hashed, and that instance is destroyed,
+so the rental's own file is unrecoverable: nothing below attests to it.** This rental re-derives the chain from pinned
+inputs (bartowski's imatrix GGUF at `87410e7b` → ik's `convert_imatrix_gguf_to_dat.py` at `9513b3d4`), records the
+rebuilt imatrix's hash with its platform, and re-quantizes `ik-IQ2_KT` with the rental's exact command to compare with
+the committed `77ad515f…`. Only that comparison can tie the rebuild to what the first rental produced.
+
+Account before (`vastai show user`, 2026-12-05 23:11 UTC): balance 0, credit 24.53 (the user added $25; $0.47 went to
+the first rental's overdraw).
+
+| | |
+|---|---|
+| Offer | 63528301: RTX A6000 48 GB, Virginia, reliability 0.9936; $0.589/h ($0.533 GPU + $0.056 for 150 GB); in/out $3.91/TB |
+| Projected | about 2 h ($1.20) + 60 GB in ($0.25) ≈ $1.50; 3 h ≈ $2.00 |
+| Instance | 64310857, created 23:11:32 UTC, running 23:11:57; host 71.166.139.33, the same host as 64005106 (same CPU, driver 610.57.04, cgroup quota 10.56 CPUs) |
+| Image | `pytorch/pytorch:2.11.0-cuda12.8-cudnn9-devel`, the same as the first rental; venv pins as before (numpy 2.5.5) |
+| Watchdog | `.claude/skills/rental-gpu/scripts/idle_watchdog.sh` on the Mac mini, from 23:13 UTC: destroys the instance after 60 idle minutes once `~/out/` is copied back |
+
+## Result (2026-12-05, 23:13 to 23:44 UTC)
+
+**The re-quantized `ik-IQ2_KT` is bit-for-bit identical to the first rental's file**: SHA-256
+`77ad515f2b7e0960943606154fbc3796d4bcde45977fd06f18ee3e5f0e36b6e0`, 8,472,778,304 bytes, the same as
+`a_made_files.json`. Same quantize command as the first rental (`--cuda-quantize --ignore-imatrix-rules`, ik
+`9513b3d4`, CUDA arch 86), on the same host and GPU. A quantized file is a function of its imatrix, so this reproduces
+the first rental's `IQ2_KT` from pinned inputs and makes it very unlikely that the first rental's imatrix differed from
+the rebuild below in any way that reached `IQ2_KT`. It is evidence by reproduction, not a hash of the original file,
+which remains unrecorded. `IQ3_KT` and `IQ4_KT` were made from the same imatrix in the same run but were not
+re-quantized here.
+
+Inputs, downloaded on the machine without a token; each SHA-256 equals Hugging Face's LFS hash at `87410e7b`:
+
+| File | Bytes | SHA-256 |
+|---|---|---|
+| `Qwen3.8-27B-imatrix.gguf` | 13,642,688 | `aaa933d4b9ce23e1f65c548ad34f16956d8af44a51b5c15bf4f393ba59508cd8` |
+| `Qwen3.8-27B-bf16-00001-of-00002.gguf` | 39,960,209,472 | `b858156bc4553b81cadcb239590f4195cb3f8982bc9578909671154230dc31e9` |
+| `Qwen3.8-27B-bf16-00002-of-00002.gguf` | 14,697,524,672 | `b8571e12434e553d5bce6ede14c2191e85ee31ab318c42418f395ca398699773` |
+
+**Rebuilt imatrix** (a re-derivation, not the first rental's file): `made/27b-ik.imatrix`, 13,582,681 bytes (the
+same size as the first rental's), SHA-256 `690560c57a211a1bd01b371200e2cd7bb3d475b50ab4d477ca1c70a7d500ac9f`, from
+`convert_imatrix_gguf_to_dat.py` at ik_llama.cpp `9513b3d44f480fd83fe26fa55eaad77f582019ba` (496 entries). Platform:
+Linux 5.15.0-204-generic x86_64, Intel Xeon E5-2699 v4 (AVX2, no AVX-512), Python 3.12.3, numpy 2.5.5. The converter
+is a numpy script; on another platform or numpy version, the same inputs may not give the same bytes.
+
+## Second rental's cost
+
+Instance 64310857 destroyed at 2026-12-06 00:28 UTC on the user's yes; `vastai show instances` lists none. Credit after:
+$23.59.
+
+| Charge (`vastai show invoices`) | Quantity | Amount |
+|---|---|---|
+| GPU, $0.533/h | 1.27 h | $0.68 |
+| Storage, 150 GB | 1.28 h | $0.07 |
+| Download | 48 GB | $0.19 |
+| Upload | 0.9 GB | $0.00 |
+| **Total** | | **$0.94** |
+
+The job took 31 minutes; the rest was the wait for the destroy (the watchdog would have destroyed it at about
+00:44 UTC). Study total: $25.46 + $0.94 = **$26.40**, leaving **$73.60** of the $100 cap.
