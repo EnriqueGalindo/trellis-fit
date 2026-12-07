@@ -6,7 +6,7 @@ Notes for Enrique, delete before publishing:
 3. Every other number: study/results/post1_numbers.md (EXL3 and family gaps, SCP included), test_a_trellis_family.md
    (KT/KS), test_a_quality.md (points), test_a_machinecheck.md.
 4. Figures: study/blog/fig1_quality_vs_size.png and fig2_kt_vs_ks.png (make_figures.py rebuilds them).
-5. Fill in the [link] at the end.
+5. The data link points to the repo's study/engine-choice branch, study/ folder (author's choice: the repo as is).
 -->
 
 # Is trellis quantization best at 2 to 3 bits?
@@ -291,4 +291,5 @@ file of each is too little to say whether mixture-of-experts models favour trell
 - **MLX's standard quants fall off sharply below 4 bits** on this model.
 
 Everything is public: the file list with exact versions, the scripts, the raw measurements, the analysis and the two
-reviews of this post. [link]
+reviews of this post, in the
+[trellis-fit repository](https://github.com/EnriqueGalindo/trellis-fit/tree/study/engine-choice/study).
