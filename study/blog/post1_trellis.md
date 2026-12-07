@@ -1,10 +1,7 @@
 <!--
 Notes for Enrique, delete before publishing:
-1. The claim. The QTIP abstract says trellis codes "achieve state-of-the-art results in both quantization quality and
-   inference speed". It does not say "strongest at 2-3 bits" in those words; that is how the paper is usually summed
-   up, from its tables, where the headline results are at 2 bits. arXiv is blocked from my container, so I could not
-   check the tables. Before publishing, check the paper's Llama 2 tables (2, 3 and 4 bits against QuIP# and AQLM)
-   and adjust the "What the paper claims" paragraph if its margin does not shrink from 2 to 4 bits.
+1. Paper quotes and numbers are from arXiv 2406.11235v4 (NeurIPS 2024): abstract, Figure 1 caption, section 4.2,
+   Table 5 (Llama 2, Wikitext2, ctx 4096), section 4.2's note on Table 9, and the conclusion.
 2. Every number here is from study/results/test_a_quality.md, test_a_sensitivity.md and test_a_trellis_family.md.
 3. Figures: study/blog/fig1_quality_vs_size.png and fig2_kt_vs_ks.png (SVGs alongside; make_figures.py rebuilds them).
 4. The "data" link at the end needs the public URL of the repo or results.
@@ -14,8 +11,9 @@ Notes for Enrique, delete before publishing:
 
 QTIP, from Cornell, quantizes a model's weights with a trellis code instead of rounding each weight or looking it up
 in a small codebook. It is the idea behind EXL3, the format turboderp's exllamav3 uses, and the format of the 2-bit
-models in my last post. The usual summary of the paper is that trellis coding gets the most quality
-out of each bit, especially at the very low rates of 2 to 3 bits per weight.
+models in my last post. The paper shows trellis coding beating the
+best methods of its day at 2, 3 and 4 bits per weight, with by far the largest gains at the low end. The usual
+summary is that trellis matters most at 2 to 3 bits.
 
 I wanted to know whether that holds on a current model, against the quantized files people actually download. So I
 measured 36 files of one model in ten formats and plotted quality against size.
@@ -50,8 +48,25 @@ exponential in the dimension", which limits it to coding about eight weights at 
 codebook size from the bitrate and effective dimension", allowing "ultra-high-dimensional quantization", and the
 paper's codes "achieve state-of-the-art results in both quantization quality and inference speed".
 
-The paper compares QTIP with other research methods, such as QuIP# and AQLM, on Llama 2. It does not compare against
-GGUF files, which is what most people running models on their own machines use. That gap is what I tested.
+The comparison is against QuIP# and AQLM, the best vector quantizers of 2024, mostly on Llama 2. The conclusion
+says QTIP "improves quantization quality at all tested bitrates". The gains are largest at 2 bits. On Llama 2 70B,
+measured as perplexity above the full model's 3.12:
+
+| Bits | QuIP# | QTIP |
+|---|---|---|
+| 2 | +0.79 | +0.58 |
+| 3 | +0.24 | +0.14 |
+| 4 | +0.06 | +0.04 |
+
+The paper's headline is the 2-bit row: its Figure 1 says that "with QTIP, 2 bit models scale better than
+theoretically optimal 4 bit models." At 3 and 4 bits, it says, QTIP "roughly halves the perplexity gap", but by then
+the gap is small for every method.
+
+Two details matter later. First, the paper's bit rates count only the layers, not the embedding table, and it notes
+itself that for small Llama 3 models "the embedding layers are very large relative to the decoder layers", so that
+"quantizing the decoder layers to fewer than 4 bits does not make a significant difference on the final model size."
+Second, it does not compare against GGUF files, which is what most people running models on their own machines use.
+That gap is what I tested.
 
 ## What I measured
 
@@ -165,8 +180,12 @@ fewer bits; 90% intervals in brackets.
 The non-trellis line has only three files, so these come from reading between points far
 apart; the direction is more reliable than the exact size.
 
-This is the paper's claim, in miniature, and it holds: with everything else equal, trellis is a little better at 2
-and 3 bits, and the advantage fades by 4. On chat text, 0.16 bits per weight is about half a gigabyte on this model.
+This is the paper's pattern, in miniature: with everything else equal, trellis is a little better at 2 and 3 bits,
+and the advantage fades by 4. On chat text, 0.16 bits per weight is about half a gigabyte on this model.
+
+It fades faster than in the paper, though. There, QTIP still "roughly halves" QuIP#'s small gap at 4 bits. Here, at
+4.3 bits, the trellis file is no better than its neighbour on WikiText. ik's non-trellis types are a stronger
+baseline at 4 bits than QuIP# was, or this model behaves differently, or both.
 
 ## Putting the two together
 
@@ -202,8 +221,9 @@ favour trellis.
 - **Up to about 4.6 bits.** I measured nothing above that, so this says nothing about 5 or 6 bits.
 - **Files as published.** Every format was measured the way its authors ship it. Another quantizer of the same format
   could do better or worse.
-- **Not a verdict on QTIP.** The paper compared against the research methods of 2024, on Llama 2. GGUF has since
-  borrowed trellis codes of its own, which are among the best files here.
+- **Not a verdict on QTIP.** The paper compared against the research methods of 2024, mostly on Llama 2, and its
+  bit rates leave out the embedding table, as EXL3's names do. GGUF has since borrowed trellis codes of its own,
+  which are among the best files here.
 
 ## The short version
 
