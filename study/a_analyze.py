@@ -419,6 +419,24 @@ def write_md(res: dict, path: Path) -> None:
             L.append(f"| {t} | {f(v.get('anchor_kl'))} | {gtxt} | {f(ci[0], 3)} to {f(ci[1], 3)} "
                      f"({v.get('boot_n')} replicates, {v.get('boot_dropped')} dropped) | "
                      f"{v.get('best_exl3')} | {v.get('best_other')} | {v['state']} |")
+        L += ["", "How each curve enters (GiB it needs to reach the point's KL): a single number is interpolated; "
+              "\"≤ x\" means every file already beats the point, so the curve competes at its smallest file; "
+              "\"> x\" means no file reaches it, so the curve is out at this point.", "",
+              "| Curve | " + " | ".join(lv["texts"]) + " |", "|---|" + "---|" * len(lv["texts"])]
+        curves_here = sorted({c for v in lv["texts"].values() for c in (v.get("gib_needed") or {})})
+        for c in curves_here:
+            cells = []
+            for v in lv["texts"].values():
+                iv = (v.get("gib_needed") or {}).get(c)
+                if iv is None:
+                    cells.append("no points")
+                elif iv[1] == "inf":
+                    cells.append(f"> {iv[0]:.2f} (out)")
+                elif iv[0] == 0.0:
+                    cells.append(f"≤ {iv[1]:.2f} (smallest file)")
+                else:
+                    cells.append(f"{iv[0]:.2f}")
+            L.append(f"| {c} | " + " | ".join(cells) + " |")
         for t, v in lv["texts"].items():
             if v.get("curves_missing_this_text"):
                 L.append(f"\n{t}: no KL for curves {', '.join(v['curves_missing_this_text'])}, so this verdict is open.")
