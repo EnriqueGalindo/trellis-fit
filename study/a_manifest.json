@@ -954,7 +954,7 @@
    "note": "needs nari-labs/nari-llama.cpp (NARIQ_DIR); if its Metal path does not run, quality on CUDA",
    "sha": "f886dfa7581169661d218f22fc83a186b78e385a",
    "text_gib": 6.28,
-   "embed_gib": 0.0,
+   "embed_gib": 0.196,
    "excluded_gib": 0.0,
    "size": "measured",
    "control": false,

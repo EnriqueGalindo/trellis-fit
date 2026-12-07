@@ -1,30 +1,39 @@
 <!--
 Notes for Enrique, delete before publishing:
-1. Paper quotes and numbers are from arXiv 2406.11235v4 (NeurIPS 2024): abstract, Figure 1 caption, section 4.2,
-   Table 5 (Llama 2, Wikitext2, ctx 4096), section 4.2's note on Table 9, and the conclusion.
-2. Every number here is from study/results/test_a_quality.md, test_a_sensitivity.md and test_a_trellis_family.md.
-3. Figures: study/blog/fig1_quality_vs_size.png and fig2_kt_vs_ks.png (SVGs alongside; make_figures.py rebuilds them).
-4. The "data" link at the end needs the public URL of the repo or results.
+1. Revised after two independent reviews (study/reviews/post1/synthesis.md), with your decisions: KT/KS kept and
+   softened, SCP files included, both disclosures, both texts equal.
+2. Paper quotes and numbers: arXiv 2406.11235v4, abstract, Figure 1, section 4.2, Tables 5 and 7, conclusion.
+3. Every other number: study/results/post1_numbers.md (EXL3 and family gaps, SCP included), test_a_trellis_family.md
+   (KT/KS), test_a_quality.md (points), test_a_machinecheck.md.
+4. Figures: study/blog/fig1_quality_vs_size.png and fig2_kt_vs_ks.png (make_figures.py rebuilds them).
+5. Fill in the [link] at the end.
 -->
 
 # Is trellis quantization best at 2 to 3 bits?
 
 QTIP, from Cornell, quantizes a model's weights with a trellis code instead of rounding each weight or looking it up
 in a small codebook. It is the idea behind EXL3, the format turboderp's exllamav3 uses, and the format of the 2-bit
-models in my last post. The paper shows trellis coding beating the
-best methods of its day at 2, 3 and 4 bits per weight, with by far the largest gains at the low end. The usual
-summary is that trellis matters most at 2 to 3 bits.
+models in my last post. The paper shows trellis coding beating the best methods of its day at 2, 3 and 4 bits per
+weight, with the biggest gains at the low end. The usual summary is that trellis matters most at 2 to 3 bits.
 
 I wanted to know whether that holds on a current model, against the quantized files people actually download. So I
-measured 36 files of one model in ten formats and plotted quality against size.
+measured 40 files of one model in eleven formats and plotted quality against size.
 
-My claim is narrow. On Qwen3.8-27B, the trellis code does give a small edge at 2 to 3 bits, and the edge shrinks by 4
-bits. But that edge is smaller than two other choices: how many bits the embedding table gets, and how the bits are
-spread across the model. EXL3 as published loses about 0.6 bits per weight to the best GGUF files at both 2.7 and 3.8
-bits, almost all of it because it leaves the embedding table at 16 bits.
+My claim is narrow, and it comes in three parts.
 
-One caveat belongs at the top. This is one model, a dense 27B, and quality here means how closely a quantized model's
-next-word probabilities follow the full model's. I ran no task benchmarks for this post.
+- **A trellis code helps a little.** Within one toolkit, ik_llama.cpp's trellis files beat its non-trellis files by
+  a small margin at 2.6 and 3.4 bits per weight, and not at 4.3. The two recipes differ in more than the trellis, so
+  this is suggestive, not clean.
+- **EXL3's trellis-coded layers roughly tie the best GGUF files.** Depending on how you count the embedding table,
+  EXL3 is from about 0.1 bits per weight behind to about 0.2 ahead.
+- **EXL3 files as published lose by about 0.5 bits per weight,** because they store the embedding table at 16 bits.
+  That is a default, not a limit of the format.
+
+And one finding I did not expect: which format looks best depends on the text you score it on.
+
+Caveats belong at the top. This is one model, a dense 27B. Quality here means how closely a quantized model's
+next-word probabilities follow the full model's; I ran no task benchmarks for this post. I contribute to MLXL3, the
+Mac engine I used to run the EXL3 files, and I used EXL3 files in my last post.
 
 ## A few terms first
 
@@ -32,54 +41,64 @@ next-word probabilities follow the full model's. I ran no task benchmarks for th
   smaller file and a damaged model; the question is always how damaged.
 - **Bits per weight (bpw).** Here I count every byte the model uses to generate text, embedding table and output
   layer included, divided by the 25.6 billion weights in its layers. Format names count only the layers, so the
-  numbers differ: turboderp's "2.00 bpw" EXL3 file is 3.01 bpw on this scale.
-- **Trellis.** A way of coding a long run of weights as a path through a fixed state machine. Each weight's value
-  depends on the bits before it, which lets a few bits per weight describe the whole run more accurately than coding
-  each weight, or each group of eight, on its own. That is QTIP's core idea.
+  numbers differ: turboderp's "2.00 bpw" EXL3 file is 3.01 bpw on this scale. Where I name a file by its own label,
+  I give this scale's number beside it.
+- **Codebook (vector) quantization.** Code several weights at once by picking the nearest entry from a fixed list of
+  short vectors. QuIP#, the method QTIP was measured against, uses a list built from the E8 lattice. llama.cpp's
+  "i-quants" (`IQ2_XXS`, `IQ3_XXS` and so on) borrow that idea, so most of the GGUF files below are, roughly, the
+  kind of method QTIP set out to beat.
+- **Trellis.** Code a long run of weights as a path through a fixed state machine. Each weight's value depends on the
+  bits before it, which lets a few bits per weight describe hundreds of weights together, where a codebook manages
+  about eight. QTIP pairs this with a random rotation of each weight matrix first, which makes the weights look like
+  Gaussian noise that the trellis codes well.
 - **KL divergence.** How far a quantized model's next-word probabilities drift from the full model's. Zero means
   identical. Lower is better.
-- **GGUF.** The file format of llama.cpp and its forks. It holds many quantization types, from simple rounding to
-  codebooks and, in ik_llama.cpp, trellis types of its own.
 
 ## What the paper claims
 
-QTIP's abstract puts it this way: vector quantization, the previous best approach, "requires a codebook with size
-exponential in the dimension", which limits it to coding about eight weights at once. A trellis "separates the
-codebook size from the bitrate and effective dimension", allowing "ultra-high-dimensional quantization", and the
-paper's codes "achieve state-of-the-art results in both quantization quality and inference speed".
+QTIP's abstract: vector quantization "requires a codebook with size exponential in the dimension", which limits it to
+about eight dimensions. A trellis "separates the codebook size from the bitrate and effective dimension", allowing
+"ultra-high-dimensional quantization", and QTIP's codes "achieve state-of-the-art results in both quantization quality
+and inference speed". Its conclusion: QTIP "improves quantization quality at all tested bitrates over the latest
+VQ-based PTQ methods, QuIP# and AQLM".
 
-The comparison is against QuIP# and AQLM, the best vector quantizers of 2024, mostly on Llama 2. The conclusion
-says QTIP "improves quantization quality at all tested bitrates". The gains are largest at 2 bits. On Llama 2 70B,
-measured as perplexity above the full model's 3.12:
+Here is how big the gains are on Llama 2 70B, as perplexity above the full model's 3.12 (Table 5):
 
 | Bits | QuIP# | QTIP |
 |---|---|---|
 | 2 | +0.79 | +0.58 |
-| 3 | +0.24 | +0.14 |
+| 3 | +0.23 | +0.14 |
 | 4 | +0.06 | +0.04 |
 
-The paper's headline is the 2-bit row: its Figure 1 says that "with QTIP, 2 bit models scale better than
-theoretically optimal 4 bit models." At 3 and 4 bits, it says, QTIP "roughly halves the perplexity gap", but by then
-the gap is small for every method.
+Read this way, the gain is largest at 2 bits: 0.21 of perplexity, against 0.09 at 3 bits and 0.02 at 4. The paper's
+Figure 1 makes the 2-bit case its headline: "with QTIP, 2 bit models scale better than theoretically optimal 4 bit
+models."
 
-Two details matter later. First, the paper's bit rates count only the layers, not the embedding table, and it notes
-itself that for small Llama 3 models "the embedding layers are very large relative to the decoder layers", so that
-"quantizing the decoder layers to fewer than 4 bits does not make a significant difference on the final model size."
-Second, it does not compare against GGUF files, which is what most people running models on their own machines use.
-That gap is what I tested.
+This post measures in a different unit, though: how many fewer bits per weight a method needs for the same quality.
+Read that way, the same table says something else. QuIP# would need about 2.4 bits to match QTIP's 2-bit model, and
+about 3.5 bits to match QTIP's 3-bit model: QTIP saves about 0.4 bits per weight at 2 bits and about 0.5 at 3 (0.41
+and 0.59 on Llama 2 7B). In bits, the advantage is not concentrated at 2 bits; it is about half a bit at both 2 and
+3. On Llama 3 (Table 7) QTIP's lead stays large at 3 and 4 bits too.
+
+Two details matter later. The paper's bit rates count only the layers, not the embedding table or the output layer,
+and it notes itself that for small Llama 3 models "the embedding layers are very large relative to the decoder
+layers", so that "quantizing the decoder layers to fewer than 4 bits does not make a significant difference on the
+final model size." And it does not compare against GGUF files, which is what most people running models on their own
+machines use. That gap is what I tested.
 
 ## What I measured
 
 **The model.** Qwen3.8-27B, a dense model: every token passes through every weight. Its embedding table alone is
 2.37 GiB at 16 bits.
 
-**The files.** 36 quantized files. Most are published on Hugging Face. I made the ik_llama.cpp files with its own
+**The files.** 40 quantized files. Most are published on Hugging Face. I made the ik_llama.cpp files with its own
 tools from bartowski's published importance data, and the MLX files below 4 bits and the DWQ files with mlx-lm.
 
 | Format | Trellis? | Files | Engine |
 |---|---|---|---|
-| EXL3, turboderp | yes | 3 | MLXL3 on Mac |
+| EXL3, turboderp, plain | yes | 3 | MLXL3 on Mac |
 | EXL3, turboderp "SC" (self-calibrated) | yes | 4 | MLXL3 on Mac |
+| EXL3, turboderp "SCP" | yes | 4 | exllamav3 on an NVIDIA GPU |
 | ik_llama.cpp `IQn_KT` | yes | 3 | ik_llama.cpp |
 | NariQ GGUF | yes | 3 | NariQ's llama.cpp fork |
 | bartowski i-quants | no | 4 | llama.cpp |
@@ -89,87 +108,135 @@ tools from bartowski's published importance data, and the MLX files below 4 bits
 | MLX | no | 4 | mlx-lm |
 | MLX DWQ | no | 4 | mlx-lm |
 
-Plus an 8-bit file per engine as a control, and the 6-bit EXL3 file for the EXL3 engine.
+turboderp's SCP files are his newest. MLXL3 cannot load them yet, so I measured them in his own exllamav3, on a
+rented GPU.
 
-**Two texts.** WikiText-2, 16 windows of 2,048 tokens, the standard test. And chat: the full model's own sampled
-replies to 40 prompts covering code, reasoning, writing, tool use and other languages, 12 windows, because a model mostly reads and writes conversation, not encyclopedia.
+**Two texts.**
+- WikiText-2: 16 windows of 2,048 tokens, scoring the second half of each. The standard test.
+- Chat: the full model's own sampled replies to 40 prompts covering code, reasoning, writing, tool use and other
+  languages, with thinking on and up to 800 tokens each; 12 windows, covering 38 of the 40. Most of this text,
+  about three-quarters, is the model's reasoning before its answer, and 14 of the 40 replies run out of tokens before
+  answering. It is the kind of text a reasoning model actually produces, and it is very predictable to the model
+  that wrote it.
 
 **The reference.** The full bf16 model's probabilities on both texts, computed once.
 
 **Checks.**
-- Every engine's 8-bit control stayed under KL 0.01, so no engine adds error of its own.
+- Every engine's 8-bit file (6-bit for EXL3) stayed under KL 0.01, so no engine adds error of its own at high bit
+  rates. These controls do not exercise the low-bit code paths.
 - The same file measured on two Macs agreed to 0.0001.
-- One EXL3 file measured in MLXL3 on a Mac and in turboderp's own exllamav3 on an NVIDIA GPU: KL 0.0689 against
-  0.0695. The EXL3 numbers below are the format's, not the engine's.
+- One EXL3 file measured in MLXL3 on a Mac and in exllamav3 on an NVIDIA GPU: KL 0.0689 against 0.0695. So the
+  EXL3 numbers are the format's, not the Mac engine's.
 
 **How I compare.** Pick a quality level, such as the KL of bartowski's `IQ3_XXS` file. For each format, find how many
-bits per weight it needs to reach that KL, reading between its files. The difference is the gap, in bits per weight.
-The intervals come from resampling the text windows 2,000 times.
+bits per weight it needs to reach that KL, reading between its files on a log scale. If every file of a format is
+already better than the level, I count its smallest file; if none reaches it, the format sits out that level. The
+difference between two formats is the gap, in bits per weight. The intervals come from resampling the text windows
+2,000 times; they do not cover which files happen to exist or how a curve bends between two files, and for gaps that
+rest on a few widely spaced files those matter more.
+
+**What was planned.** I fixed the main comparison (EXL3 against the best of the rest at two quality levels) before
+computing any gap. The 2.7-bit level and the rule for files that already beat a level were set after individual file
+results were visible, but before any gap. Everything else here was added after the results: including the SCP
+files, the embedding comparison, the ik comparison and the family comparison.
 
 ## The result
 
 [Figure 1: fig1_quality_vs_size.png. Quality against size for every format, WikiText on the left, chat on the right.
-Solid lines are trellis formats.]
+Solid lines are trellis formats, dashed are not.]
 
-Lower and further left is better. Three things stand out.
+Lower and further left is better.
 
-**The best lines are a mix of trellis and not.** On WikiText, unsloth's UD files (dashed purple) are the lowest line
-almost everywhere. On chat, NariQ (solid green) is. ik_llama.cpp's trellis `KT` files sit close behind both.
+**On WikiText, the best line is not a trellis format.** unsloth's UD files are lowest almost everywhere, with NariQ
+close at 2 to 3 bits and ik's `KT` and GSQ-RCO close at 3.5 to 4.
 
-**EXL3 sits in the middle.** turboderp's SC curve (solid blue) is better than his plain EXL3 files and roughly level
-with bartowski's i-quants, but behind the best GGUF formats at every size.
+**On chat, the best line is a trellis format.** NariQ is lowest by a clear margin. EXL3 SCP, ik's `KT`, unsloth UD
+and GSQ-RCO bunch together behind it.
 
-**MLX falls off a cliff below 4 bits.** KL 0.063 at 4 bits, 0.204 at 3 bits and 1.46 at 2 bits on WikiText. The
-DWQ versions are better (0.178 at 3 bits) but follow the same shape.
+**EXL3 sits in the middle on both.** turboderp's three EXL3 variants improve in order (plain, SC, SCP). At the 3.8-bit
+level, SCP is ahead of bartowski on WikiText and second only to NariQ on chat, but behind the best on both.
+
+**MLX falls off sharply below 4 bits.** KL 0.063 at 4 bits and 0.204 at 3 bits on WikiText (near bartowski at a
+similar size), then 1.46 at 2 bits, which is not usable. The DWQ versions are better at 2 and 3 bits but follow the
+same shape.
 
 ### EXL3 against the best of the rest
 
-| Quality level | Text | Bits per weight EXL3 needs, minus the best other format's | 90% interval | Best other format |
+Bits per weight EXL3's best file needs, minus the best other format's, at the same KL:
+
+| Quality level | Text | EXL3 needs | 90% interval | Best other format |
 |---|---|---|---|---|
-| bartowski `IQ2_XXS` (2.69 bpw) | WikiText | 0.57 more | 0.52 to 0.64 | unsloth UD |
-| | chat | 0.61 more | 0.59 to 0.63 | NariQ |
-| bartowski `IQ3_XXS` (3.77 bpw) | WikiText | 0.57 more | 0.50 to 0.63 | unsloth UD |
-| | chat | 0.72 more | 0.65 to 0.81 | NariQ |
+| bartowski `IQ2_XXS` (2.69 bpw) | WikiText | at least 0.54 more | 0.50 to 0.59 | unsloth UD |
+| | chat | at least 0.50 more | | NariQ |
+| bartowski `IQ3_XXS` (3.77 bpw) | WikiText | 0.52 more | 0.47 to 0.58 | unsloth UD |
+| | chat | 0.49 more | 0.42 to 0.56 | NariQ |
 
-On a 27B model, 0.57 bits per weight is about 1.7 GiB. And the gap is the same at 2.7 and at 3.8 bits: EXL3 does not
-pull ahead as the bit rate falls.
+The best EXL3 file is turboderp's SCP at every level. On a 27B model, half a bit per weight is about 1.5 GiB.
 
-At the 2.7-bit level, unsloth's smallest file and NariQ's smallest file are already better than the level, so I count
-them at their smallest size. Leaving them out does not change the answer: ik's `KS` files and bartowski's need fewer
-bits than EXL3 there too.
+At the 2.7-bit level, both winners are already better than the level with their smallest file, so I count them at
+that size; the real gap could be larger, hence "at least", and on chat the interval collapses because both ends are
+fixed files. With only formats whose curves pass through the level, the gap is 0.51 on WikiText (against NariQ) but
+only 0.15 on chat (against ik's `KS`). Single files matter here: dropping NariQ's smallest file alone would shrink the
+2.7-bit chat gap from 0.50 to 0.35.
 
 ### Where EXL3's bits go
 
-EXL3 stores the embedding table, the lookup that turns each token into its first vector, at 16 bits: 2.37 GiB of an
-8.98 GiB file. GGUF files store it in about 0.67 GiB.
+EXL3 stores the embedding table, the lookup that turns each token into its first vector, at 16 bits by default: 2.37
+GiB of the 8.98 GiB of text-model weights in turboderp's 2.00 file. The GGUF files here store theirs in 0.2 to 0.7
+GiB. exllamav3 can quantize it (`--embed_bits`); the published files just don't.
 
-In my last post I stored that table in 8 bits and measured no loss. Doing the same here moves EXL3's line left by
-1.19 GiB at the same KL:
+In my last post I stored that table in 8 bits and measured no loss in KL. Here is the gap under three ways of
+counting:
 
-| EXL3 embedding table | 2.7 bpw, WikiText | 2.7 bpw, chat | 3.8 bpw, WikiText | 3.8 bpw, chat |
+| How EXL3's embedding is counted | 2.7 bpw, WikiText | 2.7 bpw, chat | 3.8 bpw, WikiText | 3.8 bpw, chat |
 |---|---|---|---|---|
-| 16-bit, as published | -0.57 | -0.61 | -0.57 | -0.72 |
-| 8-bit, measured | -0.18 | -0.21 | -0.18 | -0.33 |
-| as small as GGUF's (estimate) | -0.00 | -0.04 | -0.00 | -0.15 |
+| 16-bit, as published | -0.54 or worse | -0.50 or worse | -0.52 | -0.49 |
+| 8-bit, measured | -0.14 or worse | -0.10 or worse | -0.12 | -0.09 |
+| Layers only: every file's own embedding left out | +0.15 at most | +0.23 at most | +0.14 | +0.21 |
 
-Gap in bits per weight; negative means EXL3 needs more. The last row is a calculation, not a file: it assumes an
-embedding table the size of the GGUF one costs nothing in KL, which held at 8 bits but I have not tested lower.
+Gap in bits per weight; negative means EXL3 needs more. The 8-bit row is measured: I stored one EXL3 file's table in
+8 bits, it lost 1.18 GiB and its KL did not change. The layers-only row is the paper's way of counting. It flatters
+EXL3, because EXL3's full-precision table costs it no quality while every GGUF file pays a little for its compressed
+one.
 
-So EXL3's trellis-coded layers roughly tie the best GGUF formats. They do not beat them, at 2.7 bits or at 3.8.
+So EXL3's trellis-coded layers roughly tie the best GGUF files: a little behind if EXL3 shipped an 8-bit table, a
+little ahead if you ignore the table entirely. The files as published lose by about half a bit, almost all of it the
+table.
 
-## Isolating the trellis
+## Trellis against everything else
 
-The comparison above mixes many things at once: different authors, calibration data, bit allocation and embedding
-handling. To see what the trellis code itself does, I need two formats that differ only in the quantizer.
+The paper's claim is about trellis codes in general, not EXL3. Taking the best trellis file of any format against the
+best non-trellis file, as published:
 
-ik_llama.cpp has that. Its `IQn_KT` types are trellis codes inspired by QTIP; its `IQn_KS` types are not. I made both
-from the same model with the same tools, the same importance data and the same embedding and output types, and ran
-them in the same engine.
+| Quality level | WikiText | Chat |
+|---|---|---|
+| 2.7 bpw | -0.03 (-0.08 to +0.03): unsloth UD and NariQ tie | +0.14: NariQ ahead of unsloth UD |
+| 3.8 bpw | -0.36 (-0.45 to -0.29): unsloth UD ahead of ik `KT` | +0.53 (+0.46 to +0.60): NariQ ahead of GSQ-RCO |
 
-[Figure 2: fig2_kt_vs_ks.png. ik_llama.cpp's trellis KT files against its non-trellis KS files.]
+Positive means the best trellis file needs fewer bits. At 3.8 bits the answer flips with the text: on WikiText the
+best non-trellis file leads by a third of a bit, on chat the best trellis file leads by half a bit. Counting layers
+only, the best trellis file (EXL3 SCP) leads on all four, by 0.14 to 0.71, but that count flatters EXL3, as above.
 
-Bits per weight the trellis file saves against the non-trellis line at the same KL. Positive means trellis needs
-fewer bits; 90% intervals in brackets.
+Why the flip? Almost every format scores better on chat than on WikiText, but some much more than others: chat KL is
+about 0.35 to 0.55 of WikiText KL for NariQ and SCP, and 0.7 to 1.0 for bartowski. NariQ's model card says it was
+calibrated on coding-agent traces, text much like this chat text, and turboderp's SC and SCP files are
+self-calibrated. Calibration is not the whole story, though: ik's `KT` and `KS` files share the same importance
+data, and `KT` still gains more on chat than `KS` does.
+
+## Isolating the trellis, as far as one toolkit allows
+
+To see what the trellis code itself does, I need two formats that differ only in the quantizer. The closest I have is
+ik_llama.cpp: its `IQn_KT` types are trellis codes inspired by QTIP, its `IQn_KS` types are not, and I made both from
+the same model with the same tools and importance data, and ran them in the same engine.
+
+They are not a clean pair. ik's recipes for the two also differ in the embedding table's type and in a few other
+tensors. The 2-bit trellis recipe gives the attention projections of the linear-attention layers a 3-bit
+non-trellis type, which makes up most of the 0.3 GiB the `IQ2_KT` file has over `IQ2_KS`. And the trellis files
+were made on a different machine. So part of what follows is bit allocation, not the trellis.
+
+[Figure 2: fig2_kt_vs_ks.png. ik_llama.cpp's KT files against its KS files.]
+
+Bits per weight the `KT` file saves against the `KS` line at the same KL; positive means trellis needs fewer bits:
 
 | Trellis file | WikiText | Chat |
 |---|---|---|
@@ -177,63 +244,51 @@ fewer bits; 90% intervals in brackets.
 | `IQ3_KT` (3.43 bpw) | +0.03 (-0.01 to +0.08) | +0.16 (+0.13 to +0.20) |
 | `IQ4_KT` (4.34 bpw) | -0.06 (-0.18 to +0.06) | +0.05 (+0.00 to +0.10) |
 
-The non-trellis line has only three files, so these come from reading between points far
-apart; the direction is more reliable than the exact size.
+The `KS` line has only three files, so these numbers come from reading between points far apart; drawn differently,
+the 2.6-bit WikiText number could be anywhere from about -0.03 to +0.12. The direction is more reliable than the size.
 
-This is the paper's pattern, in miniature: with everything else equal, trellis is a little better at 2 and 3 bits,
-and the advantage fades by 4. On chat text, 0.16 bits per weight is about half a gigabyte on this model.
-
-It fades faster than in the paper, though. There, QTIP still "roughly halves" QuIP#'s small gap at 4 bits. Here, at
-4.3 bits, the trellis file is no better than its neighbour on WikiText. ik's non-trellis types are a stronger
-baseline at 4 bits than QuIP# was, or this model behaves differently, or both.
-
-## Putting the two together
-
-Trellis does what QTIP says, and the advantage is largest at low bit rates. What surprised me is how small it is next
-to the other decisions a quantizer makes:
-
-| Choice | Effect on this model, in bits per weight |
-|---|---|
-| Trellis instead of non-trellis, same toolkit, 2 to 3 bits | 0.03 to 0.17 |
-| 16-bit instead of 8-bit embedding table | about 0.40 |
-| Best bit allocation (unsloth UD) against the best trellis file, 3.8 bpw, WikiText | 0.36 |
-
-A trellis quantizer with a careless embedding table loses to a simpler quantizer with a careful one. The formats
-that do best here, unsloth's UD and NariQ, are the ones that spend their bits most carefully across the model.
+With those caveats: the trellis files are a little better at 2.6 and 3.4 bits, mostly on chat, and the advantage is
+gone or reversed at 4.3. That matches the paper's pattern that trellis helps less at 4 bits. Two things do not match.
+The edge does not grow from 3.4 to 2.6 bits; it is flat. And it is small: 0.03 to 0.17 bits per weight, against the
+paper's 0.4 to 0.6 over QuIP#. ik's trellis types are a different design from QTIP's, and ik's non-trellis types are
+a stronger baseline than QuIP# was, so this is not a replication. It is what a trellis code buys inside one current
+toolkit.
 
 ## Two things I can't explain
 
-**NariQ is much better on chat than on WikiText.** Almost every format scores better on chat, but NariQ most of all:
-its 2.5-bit file has KL 0.21 on WikiText and 0.077 on chat, about a third. For the other formats chat KL is between
-half and all of the WikiText KL. One untested guess is that NariQ's calibration
-data looks more like chat than like Wikipedia. Which text matters more depends on what you use the model for.
+**The text-dependent ranking.** Calibration data explains part of it, as above, but not the `KT`/`KS` difference. I
+don't know what about the model's own reasoning text favours some quantizers.
 
-**The mixture-of-experts check points the other way.** I also measured Qwen3.6-35B-A3B, but only two EXL3 files and
-one bartowski file. There, EXL3 was comfortably ahead: KL 0.092 at the size where bartowski's `IQ2_XS` has 0.167. On
-the dense model the same two formats roughly tie. One GGUF file is too little to say whether mixture-of-experts models
-favour trellis.
+**The mixture-of-experts check points the other way.** I also measured Qwen3.6-35B-A3B, but only two EXL3 files (by
+UnstableLlama, not turboderp) and one bartowski file, in an earlier round. There, EXL3 was comfortably ahead: KL
+0.092 at the size where bartowski's `IQ2_XS` has 0.167. On the dense model, plain EXL3 and bartowski roughly tie. One
+file of each is too little to say whether mixture-of-experts models favour trellis.
 
 ## What this does and doesn't show
 
 - **One dense model.** Quantization results vary between models; this is Qwen3.8-27B.
 - **KL, not tasks.** KL measures closeness to the full model. In my last post, KL ranked files in the wrong order
   for coding. A format that wins here can still lose on a benchmark.
-- **Up to about 4.6 bits.** I measured nothing above that, so this says nothing about 5 or 6 bits.
-- **Files as published.** Every format was measured the way its authors ship it. Another quantizer of the same format
-  could do better or worse.
-- **Not a verdict on QTIP.** The paper compared against the research methods of 2024, mostly on Llama 2, and its
-  bit rates leave out the embedding table, as EXL3's names do. GGUF has since borrowed trellis codes of its own,
-  which are among the best files here.
+- **Two texts that disagree.** Neither is "the" answer; which one matters depends on what you use the model for.
+- **Up to about 4.7 bits.** I measured nothing above that.
+- **Files as their authors ship them,** except the ik and low-bit MLX files I made. Other recipes of the same formats
+  could do better or worse. ik_llama.cpp also has newer trellis types (`TQ2_T` and others) that I did not test.
+- **Not a verdict on QTIP.** The paper compared against the research methods of 2024, on Llama models, counting only
+  the layers. Under that count, EXL3's trellis layers do hold their own here.
 
 ## The short version
 
-- **Trellis helps a little at 2 to 3 bits.** With everything else equal, 0.03 to 0.17 bits per weight, fading by 4.
-- **EXL3 as published needs about 0.6 bits per weight more** than the best GGUF files at both 2.7 and 3.8 bits on
-  this model.
-- **The embedding table explains most of that.** Stored in 8 bits, it closes half to two-thirds of the gap.
-- **How bits are spent matters more than how they are coded.** The best results come from careful allocation
-  (unsloth UD) or careful calibration (NariQ), trellis or not.
-- **MLX's standard quants are unusable below 4 bits on this model.**
+- **The paper's gain is about half a bit per weight at both 2 and 3 bits** when measured as bits saved, not
+  concentrated at 2 bits; in perplexity it is largest at 2 bits.
+- **A trellis code helps a little inside one toolkit:** 0.03 to 0.17 bits per weight at 2.6 to 3.4 bits, gone by
+  4.3. The pair is not perfectly matched.
+- **EXL3's trellis-coded layers roughly tie the best GGUF files,** from about 0.1 behind to 0.2 ahead depending on
+  how the embedding table is counted.
+- **EXL3 files as published need about 0.5 bits per weight more** than the best GGUF files, at both 2.7 and 3.8 bits,
+  because of a 16-bit embedding table that exllamav3 could quantize.
+- **Which format looks best depends on the text.** On WikiText a non-trellis format leads; on the model's own chat
+  text a trellis format does.
+- **MLX's standard quants fall off sharply below 4 bits** on this model.
 
-Everything is public: the file list with exact versions, the scripts, the raw measurements and the analysis.
-[link]
+Everything is public: the file list with exact versions, the scripts, the raw measurements, the analysis and the two
+reviews of this post. [link]

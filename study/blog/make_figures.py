@@ -23,14 +23,17 @@ FONT = "font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif'"
 
 # curve -> (label, color or None for context, trellis?)
 SERIES = {
-    "exl3-sc": ("EXL3 (turboderp SC)", "#257de0", True),
+    "exl3-scp": ("EXL3 (turboderp SCP)", "#257de0", True),
     "gguf-kt": ("ik_llama.cpp KT", "#f47230", True),
     "gguf-nariq": ("NariQ", "#00b894", True),
     "gguf-ud": ("unsloth UD", "#6a4ce2", False),
+    "gguf-gsq": ("GSQ-RCO", "#ee7fac", False),
+    "exl3-sc": ("EXL3 SC", None, True),
+    "exl3": ("EXL3 plain", None, True),
     "gguf": ("bartowski", None, False),
     "gguf-ks": ("ik KS", None, False),
-    "gguf-gsq": ("GSQ-RCO", None, False),
     "mlx": ("MLX", None, False),
+    "mlx-dwq": ("MLX DWQ", None, False),
 }
 
 
@@ -84,34 +87,46 @@ def line(p: Panel, pts, color, dashed, width, out):
 
 
 def labels(p: Panel, items, out, min_gap=15):
-    """items: (x_data, y_data, text, color_for_text_marker). Labels right of the last point, nudged apart."""
-    placed = sorted(([p.X(x) + 9, p.Y(y), t, c] for x, y, t, c in items), key=lambda r: r[1])
+    """items: (x_data, y_data, text, color or None). Labels in a column right of the plot, at the height of each
+    curve's last point, nudged apart, with a thin leader line from the point."""
+    col = p.x0 + p.w + 14
+    placed = sorted(([p.X(x), p.Y(y), p.Y(y), t, c] for x, y, t, c in items), key=lambda r: r[1])
     for i in range(1, len(placed)):
-        if placed[i][1] - placed[i - 1][1] < min_gap and abs(placed[i][0] - placed[i - 1][0]) < 120:
-            placed[i][1] = placed[i - 1][1] + min_gap
-    for x, y, t, c in placed:
+        if placed[i][2] - placed[i - 1][2] < min_gap:
+            placed[i][2] = placed[i - 1][2] + min_gap
+    over = placed[-1][2] - (p.y0 + p.h) if placed else 0
+    if over > 0:
+        for r in placed:
+            r[2] -= over
+        for i in range(len(placed) - 2, -1, -1):
+            if placed[i + 1][2] - placed[i][2] < min_gap:
+                placed[i][2] = placed[i + 1][2] - min_gap
+    for px, py, ly, t, c in placed:
+        out.append(f"<polyline points='{px + 6:.1f},{py:.1f} {col - 14:.1f},{py:.1f} {col - 4:.1f},{ly:.1f}' "
+                   f"fill='none' stroke='{GRID if not c else AXIS}' stroke-width='1'/>")
         w = "600" if c else "400"
-        out.append(f"<text x='{x:.1f}' y='{y + 4:.1f}' {FONT} font-size='12' font-weight='{w}' fill='{TEXT if c else TEXT2}'>{t}</text>")
+        out.append(f"<text x='{col:.1f}' y='{ly + 4:.1f}' {FONT} font-size='12' font-weight='{w}' "
+                   f"fill='{TEXT if c else TEXT2}'>{t}</text>")
 
 
 def fig1() -> str:
     W, H = 1200, 560
     out = [f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {W} {H}' width='{W}' height='{H}'>",
            f"<rect width='{W}' height='{H}' fill='{SURF}'/>"]
-    xr, yr = (2.0, 5.0), (0.02, 0.5)
+    xr, yr = (2.0, 5.0), (0.01, 0.5)
     for i, (key, title) in enumerate((("wiki", "WikiText"), ("chat", "Chat text"))):
-        p = Panel(90 + i * 570, 60, 420, 400, xr, yr)
-        axes(p, title, [2, 2.5, 3, 3.5, 4, 4.5, 5], [0.02, 0.05, 0.1, 0.2, 0.5], out, ylabel=(i == 0))
+        p = Panel(90 + i * 600, 60, 360, 400, xr, yr)
+        axes(p, title, [2, 2.5, 3, 3.5, 4, 4.5, 5], [0.01, 0.02, 0.05, 0.1, 0.2, 0.5], out, ylabel=(i == 0))
         items = []
         for cid, (lab, col, tr) in list(SERIES.items())[::-1]:  # context first, highlighted on top
             c = curve(cid, key)
             line(p, c, col or CONTEXT, not tr, 2.25 if col else 1.25, out)
             vis = [q for q in c if p.inside(*q)]
-            if vis and col:
+            if vis:
                 items.append((vis[-1][0], vis[-1][1], lab, col))
         labels(p, items, out)
     out.append(f"<text x='90' y='{H - 18}' {FONT} font-size='12' fill='{TEXT2}'>Qwen3.8-27B. Solid lines are trellis "
-               f"formats, dashed are not. Gray: bartowski, ik KS, GSQ-RCO and MLX (MLX's 2-bit file, KL 1.46 / 1.70, is off the chart).</text>")
+               f"formats, dashed are not. Off the chart: the 2-bit MLX (KL 1.46 / 1.70) and MLX DWQ (0.82 / 0.91) files.</text>")
     out.append("</svg>")
     return "\n".join(out)
 
@@ -122,7 +137,7 @@ def fig2() -> str:
            f"<rect width='{W}' height='{H}' fill='{SURF}'/>"]
     xr, yr = (2.3, 4.8), (0.01, 0.4)
     for i, (key, title) in enumerate((("wiki", "WikiText"), ("chat", "Chat text"))):
-        p = Panel(90 + i * 570, 60, 420, 360, xr, yr)
+        p = Panel(90 + i * 600, 60, 360, 360, xr, yr)
         axes(p, title, [2.5, 3, 3.5, 4, 4.5], [0.01, 0.02, 0.05, 0.1, 0.2], out, ylabel=(i == 0))
         items = []
         for cid, lab, col, tr in (("gguf-ks", "IQn_KS (not trellis)", "#6a4ce2", False),
@@ -132,7 +147,7 @@ def fig2() -> str:
             items.append((c[-1][0], c[-1][1], lab, col))
         labels(p, items, out, min_gap=16)
     out.append(f"<text x='90' y='{H - 18}' {FONT} font-size='12' fill='{TEXT2}'>Qwen3.8-27B, ik_llama.cpp. Same "
-               f"author, imatrix, engine and embedding type; only the quantizer differs.</text>")
+               f"author, tools, importance data and engine. The recipes also differ in embedding type and a few tensors' types.</text>")
     out.append("</svg>")
     return "\n".join(out)
 

@@ -1,0 +1,247 @@
+{
+ "q8_shift_gib": 1.1829999999999998,
+ "exl3": {
+  "2.7/wiki/published": {
+   "gap_bpw": -0.5388351880900989,
+   "ci90": [
+    -0.5877886179316866,
+    -0.5010978230949293
+   ],
+   "replicates": 1000,
+   "best_side": "exl3-scp",
+   "best_other": "gguf-ud"
+  },
+  "2.7/wiki/q8emb": {
+   "gap_bpw": -0.14226733544242226,
+   "ci90": [
+    -0.19122076528401025,
+    -0.1045299704472527
+   ],
+   "replicates": 1000,
+   "best_side": "exl3-scp",
+   "best_other": "gguf-ud"
+  },
+  "2.7/wiki/layers": {
+   "gap_bpw": 0.15272819315432823,
+   "ci90": [
+    0.1062506773862359,
+    0.1952660639085318
+   ],
+   "replicates": 1000,
+   "best_side": "exl3-scp",
+   "best_other": "gguf-ud"
+  },
+  "2.7/wiki/published-interp": {
+   "gap_bpw": -0.5136319370238894,
+   "ci90": [
+    -0.5692671968531369,
+    -0.4667635652691109
+   ],
+   "replicates": 1000,
+   "best_side": "exl3-scp",
+   "best_other": "gguf-nariq"
+  },
+  "2.7/chat/published": {
+   "gap_bpw": -0.4957936213574927,
+   "ci90": [
+    -0.4957936213574927,
+    -0.4957936213574927
+   ],
+   "replicates": 1000,
+   "best_side": "exl3-scp",
+   "best_other": "gguf-nariq"
+  },
+  "2.7/chat/q8emb": {
+   "gap_bpw": -0.09922576870981607,
+   "ci90": [
+    -0.09922576870981607,
+    -0.09922576870981607
+   ],
+   "replicates": 1000,
+   "best_side": "exl3-scp",
+   "best_other": "gguf-nariq"
+  },
+  "2.7/chat/layers": {
+   "gap_bpw": 0.23230897876994097,
+   "ci90": [
+    0.23230897876994097,
+    0.23230897876994097
+   ],
+   "replicates": 1000,
+   "best_side": "exl3-scp",
+   "best_other": "gguf-nariq"
+  },
+  "2.7/chat/published-interp": {
+   "gap_bpw": -0.15454898148171967,
+   "ci90": [
+    -0.2145772407782,
+    -0.08161358768214036
+   ],
+   "replicates": 1000,
+   "best_side": "exl3-sc",
+   "best_other": "gguf-ks"
+  },
+  "3.8/wiki/published": {
+   "gap_bpw": -0.5213697613575224,
+   "ci90": [
+    -0.5769393056218515,
+    -0.46753784544857496
+   ],
+   "replicates": 1000,
+   "best_side": "exl3-scp",
+   "best_other": "gguf-ud"
+  },
+  "3.8/wiki/q8emb": {
+   "gap_bpw": -0.12480190870984573,
+   "ci90": [
+    -0.18037145297417476,
+    -0.07096999280089829
+   ],
+   "replicates": 1000,
+   "best_side": "exl3-scp",
+   "best_other": "gguf-ud"
+  },
+  "3.8/wiki/layers": {
+   "gap_bpw": 0.14203495579357872,
+   "ci90": [
+    0.0864654115292491,
+    0.19586687170252617
+   ],
+   "replicates": 1000,
+   "best_side": "exl3-scp",
+   "best_other": "gguf-ud"
+  },
+  "3.8/wiki/published-interp": {
+   "gap_bpw": -0.5213697613575224,
+   "ci90": [
+    -0.5769393056218515,
+    -0.46753784544857496
+   ],
+   "replicates": 1000,
+   "best_side": "exl3-scp",
+   "best_other": "gguf-ud"
+  },
+  "3.8/chat/published": {
+   "gap_bpw": -0.48622630773102515,
+   "ci90": [
+    -0.5567237407670257,
+    -0.4232848432176012
+   ],
+   "replicates": 1000,
+   "best_side": "exl3-scp",
+   "best_other": "gguf-nariq"
+  },
+  "3.8/chat/q8emb": {
+   "gap_bpw": -0.08965845508334849,
+   "ci90": [
+    -0.16015588811934905,
+    -0.026716990569924503
+   ],
+   "replicates": 1000,
+   "best_side": "exl3-scp",
+   "best_other": "gguf-nariq"
+  },
+  "3.8/chat/layers": {
+   "gap_bpw": 0.20835407323768707,
+   "ci90": [
+    0.1378566402016859,
+    0.27129553775111137
+   ],
+   "replicates": 1000,
+   "best_side": "exl3-scp",
+   "best_other": "gguf-nariq"
+  },
+  "3.8/chat/published-interp": {
+   "gap_bpw": -0.48622630773102515,
+   "ci90": [
+    -0.5567237407670257,
+    -0.4232848432176012
+   ],
+   "replicates": 1000,
+   "best_side": "exl3-scp",
+   "best_other": "gguf-nariq"
+  }
+ },
+ "trellis": {
+  "2.7/wiki/published": {
+   "gap_bpw": -0.02520325106620954,
+   "ci90": [
+    -0.08317980896931619,
+    0.030063859246958292
+   ],
+   "replicates": 1000,
+   "best_side": "gguf-nariq",
+   "best_other": "gguf-ud"
+  },
+  "2.7/wiki/layers": {
+   "gap_bpw": 0.15272819315432823,
+   "ci90": [
+    0.10626525484041313,
+    0.19716366839177235
+   ],
+   "replicates": 1000,
+   "best_side": "exl3-scp",
+   "best_other": "gguf-ud"
+  },
+  "2.7/chat/published": {
+   "gap_bpw": 0.1411285426582178,
+   "ci90": [
+    0.1411285426582178,
+    0.1411285426582178
+   ],
+   "replicates": 1000,
+   "best_side": "gguf-nariq",
+   "best_other": "gguf-ud"
+  },
+  "2.7/chat/layers": {
+   "gap_bpw": 0.33689830254515224,
+   "ci90": [
+    0.33689830254515224,
+    0.33689830254515224
+   ],
+   "replicates": 1000,
+   "best_side": "exl3-scp",
+   "best_other": "gguf-ud"
+  },
+  "3.8/wiki/published": {
+   "gap_bpw": -0.3573841982787856,
+   "ci90": [
+    -0.448427796804388,
+    -0.2926595101851478
+   ],
+   "replicates": 1000,
+   "best_side": "gguf-kt",
+   "best_other": "gguf-ud"
+  },
+  "3.8/wiki/layers": {
+   "gap_bpw": 0.14203495579357872,
+   "ci90": [
+    0.0864654115292491,
+    0.19586687170252617
+   ],
+   "replicates": 1000,
+   "best_side": "exl3-scp",
+   "best_other": "gguf-ud"
+  },
+  "3.8/chat/published": {
+   "gap_bpw": 0.5281077218704696,
+   "ci90": [
+    0.4595310271712294,
+    0.5998085395618671
+   ],
+   "replicates": 1000,
+   "best_side": "gguf-nariq",
+   "best_other": "gguf-gsq"
+  },
+  "3.8/chat/layers": {
+   "gap_bpw": 0.7086383532064177,
+   "ci90": [
+    0.6724488547083087,
+    0.7457772178990177
+   ],
+   "replicates": 1000,
+   "best_side": "exl3-scp",
+   "best_other": "gguf-gsq"
+  }
+ }
+}
