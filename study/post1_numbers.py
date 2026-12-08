@@ -25,6 +25,7 @@ import a_analyze as A
 TRELLIS = {"exl3", "exl3-sc", "exl3-scp", "gguf-kt", "gguf-nariq"}
 EXL3 = {"exl3", "exl3-sc", "exl3-scp"}
 LEVELS = {"2.7": "gguf-IQ2_XXS", "3.8": "gguf-IQ3_XXS"}
+FAMILY_LEVELS = {"2.69": "gguf-IQ2_XXS", "2.76": "gguf-IQ2_XS", "3.77": "gguf-IQ3_XXS", "4.56": "gguf-IQ3_M"}
 SCALE = A.GIB * 8 / A.PARAMS
 Q8_SHIFT = None  # GiB saved by an 8-bit EXL3 embedding, measured: exl3-3.00 minus exl3-3.00-q8emb
 
@@ -128,8 +129,14 @@ def main() -> int:
             for mode in ("published", "q8emb", "layers"):
                 res["exl3"][f"{lv}/{key}/{mode}"] = with_ci(pts, key, rid, mode, emb, "exl3", False, a.boot)
             res["exl3"][f"{lv}/{key}/published-interp"] = with_ci(pts, key, rid, "published", emb, "exl3", True, a.boot)
+    for lv, rid in FAMILY_LEVELS.items():
+        for key in A.TEXTS:
             for mode in ("published", "layers"):
-                res["trellis"][f"{lv}/{key}/{mode}"] = with_ci(pts, key, rid, mode, emb, "trellis", False, a.boot)
+                r = with_ci(pts, key, rid, mode, emb, "trellis", False, a.boot)
+                cs = curves(pts, mode, emb)
+                r["smallest_file"] = sorted(c for c in (r["best_side"], r["best_other"])
+                                            if c and A.need_interval(cs[c], key, pts[rid][key])[0] == 0.0)
+                res["trellis"][f"{lv}/{key}/{mode}"] = r
     out = A.HERE / "results" / "post1_numbers"
     out.with_suffix(".json").write_text(json.dumps(res, indent=1) + "\n")
 
@@ -148,14 +155,15 @@ def main() -> int:
                 r = res["exl3"][f"{lv}/{key}/{mode}"]
                 row.append(f"{f(r['gap_bpw'])} ({f(r['ci90'][0])} to {f(r['ci90'][1])}), {r['best_side']} vs {r['best_other']}")
             L.append("| " + " | ".join(row) + " |")
-    L += ["", "## Best trellis file against best non-trellis file", "",
+    L += ["", "## Best trellis file against best non-trellis file, at the KL of each measured bartowski level (bpw)", "",
           "| Level | Text | As published | Layers only |", "|---|---|---|---|"]
-    for lv in LEVELS:
+    for lv in FAMILY_LEVELS:
         for key in A.TEXTS:
             row = [lv, key]
             for mode in ("published", "layers"):
                 r = res["trellis"][f"{lv}/{key}/{mode}"]
-                row.append(f"{f(r['gap_bpw'])} ({f(r['ci90'][0])} to {f(r['ci90'][1])}), {r['best_side']} vs {r['best_other']}")
+                sm = f"; at smallest file: {', '.join(r['smallest_file'])}" if r.get("smallest_file") else ""
+                row.append(f"{f(r['gap_bpw'])} ({f(r['ci90'][0])} to {f(r['ci90'][1])}), {r['best_side']} vs {r['best_other']}{sm}")
             L.append("| " + " | ".join(row) + " |")
     out.with_suffix(".md").write_text("\n".join(L) + "\n")
     print("\n".join(L))

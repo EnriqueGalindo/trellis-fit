@@ -163,7 +163,7 @@
   }
  },
  "trellis": {
-  "2.7/wiki/published": {
+  "2.69/wiki/published": {
    "gap_bpw": -0.02520325106620954,
    "ci90": [
     -0.08587674758642384,
@@ -171,9 +171,12 @@
    ],
    "replicates": 2000,
    "best_side": "gguf-nariq",
-   "best_other": "gguf-ud"
+   "best_other": "gguf-ud",
+   "smallest_file": [
+    "gguf-ud"
+   ]
   },
-  "2.7/wiki/layers": {
+  "2.69/wiki/layers": {
    "gap_bpw": 0.15272819315432823,
    "ci90": [
     0.1064970890120293,
@@ -181,9 +184,12 @@
    ],
    "replicates": 2000,
    "best_side": "exl3-scp",
-   "best_other": "gguf-ud"
+   "best_other": "gguf-ud",
+   "smallest_file": [
+    "gguf-ud"
+   ]
   },
-  "2.7/chat/published": {
+  "2.69/chat/published": {
    "gap_bpw": 0.1411285426582178,
    "ci90": [
     0.1411285426582178,
@@ -191,9 +197,13 @@
    ],
    "replicates": 2000,
    "best_side": "gguf-nariq",
-   "best_other": "gguf-ud"
+   "best_other": "gguf-ud",
+   "smallest_file": [
+    "gguf-nariq",
+    "gguf-ud"
+   ]
   },
-  "2.7/chat/layers": {
+  "2.69/chat/layers": {
    "gap_bpw": 0.33689830254515224,
    "ci90": [
     0.33689830254515224,
@@ -201,9 +211,67 @@
    ],
    "replicates": 2000,
    "best_side": "exl3-scp",
-   "best_other": "gguf-ud"
+   "best_other": "gguf-ud",
+   "smallest_file": [
+    "exl3-scp",
+    "gguf-ud"
+   ]
   },
-  "3.8/wiki/published": {
+  "2.76/wiki/published": {
+   "gap_bpw": -0.054544434623729016,
+   "ci90": [
+    -0.14011861205009835,
+    0.034290961941401785
+   ],
+   "replicates": 2000,
+   "best_side": "gguf-nariq",
+   "best_other": "gguf-ud",
+   "smallest_file": [
+    "gguf-ud"
+   ]
+  },
+  "2.76/wiki/layers": {
+   "gap_bpw": 0.14082053438669107,
+   "ci90": [
+    0.10471288504305837,
+    0.17704134512776207
+   ],
+   "replicates": 2000,
+   "best_side": "exl3-scp",
+   "best_other": "gguf-ud",
+   "smallest_file": [
+    "gguf-ud"
+   ]
+  },
+  "2.76/chat/published": {
+   "gap_bpw": 0.1411285426582178,
+   "ci90": [
+    0.1411285426582178,
+    0.1411285426582178
+   ],
+   "replicates": 2000,
+   "best_side": "gguf-nariq",
+   "best_other": "gguf-ud",
+   "smallest_file": [
+    "gguf-nariq",
+    "gguf-ud"
+   ]
+  },
+  "2.76/chat/layers": {
+   "gap_bpw": 0.33689830254515224,
+   "ci90": [
+    0.33689830254515224,
+    0.33689830254515224
+   ],
+   "replicates": 2000,
+   "best_side": "exl3-scp",
+   "best_other": "gguf-ud",
+   "smallest_file": [
+    "exl3-scp",
+    "gguf-ud"
+   ]
+  },
+  "3.77/wiki/published": {
    "gap_bpw": -0.3573841982787856,
    "ci90": [
     -0.448427796804388,
@@ -211,9 +279,10 @@
    ],
    "replicates": 2000,
    "best_side": "gguf-kt",
-   "best_other": "gguf-ud"
+   "best_other": "gguf-ud",
+   "smallest_file": []
   },
-  "3.8/wiki/layers": {
+  "3.77/wiki/layers": {
    "gap_bpw": 0.14203495579357872,
    "ci90": [
     0.08655648244975546,
@@ -221,9 +290,10 @@
    ],
    "replicates": 2000,
    "best_side": "exl3-scp",
-   "best_other": "gguf-ud"
+   "best_other": "gguf-ud",
+   "smallest_file": []
   },
-  "3.8/chat/published": {
+  "3.77/chat/published": {
    "gap_bpw": 0.5281077218704696,
    "ci90": [
     0.45568466933287427,
@@ -231,9 +301,10 @@
    ],
    "replicates": 2000,
    "best_side": "gguf-nariq",
-   "best_other": "gguf-gsq"
+   "best_other": "gguf-gsq",
+   "smallest_file": []
   },
-  "3.8/chat/layers": {
+  "3.77/chat/layers": {
    "gap_bpw": 0.7086383532064177,
    "ci90": [
     0.6734519143288767,
@@ -241,7 +312,52 @@
    ],
    "replicates": 2000,
    "best_side": "exl3-scp",
-   "best_other": "gguf-gsq"
+   "best_other": "gguf-gsq",
+   "smallest_file": []
+  },
+  "4.56/wiki/published": {
+   "gap_bpw": -0.22185577145620636,
+   "ci90": [
+    -0.3448936866607497,
+    -0.03291292014511782
+   ],
+   "replicates": 2000,
+   "best_side": "gguf-kt",
+   "best_other": "gguf-ud",
+   "smallest_file": []
+  },
+  "4.56/wiki/layers": {
+   "gap_bpw": -0.19217684955852463,
+   "ci90": [
+    -0.30735024475087214,
+    -0.022404089556321873
+   ],
+   "replicates": 2000,
+   "best_side": "gguf-kt",
+   "best_other": "gguf-ud",
+   "smallest_file": []
+  },
+  "4.56/chat/published": {
+   "gap_bpw": 0.5116041006466081,
+   "ci90": [
+    0.0018151706221503309,
+    0.5883766435028326
+   ],
+   "replicates": 2000,
+   "best_side": "gguf-nariq",
+   "best_other": "gguf-gsq",
+   "smallest_file": []
+  },
+  "4.56/chat/layers": {
+   "gap_bpw": 0.6709948854152491,
+   "ci90": [
+    0.621809395810127,
+    0.7102205026663629
+   ],
+   "replicates": 2000,
+   "best_side": "exl3-scp",
+   "best_other": "gguf-gsq",
+   "smallest_file": []
   }
  }
 }

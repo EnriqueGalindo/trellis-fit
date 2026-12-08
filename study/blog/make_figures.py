@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Figures for the test A blog post, as standalone SVG (no plotting library), from study/results/test_a_quality.json.
 
-  make_figures.py      writes study/blog/fig1_quality_vs_size.svg and fig2_kt_vs_ks.svg
+  make_figures.py      writes study/blog/fig1_quality_vs_size.svg, fig2_trellis_gap_by_level.svg and fig3_kt_vs_ks.svg
 
 Colors: the dataviz reference palette, slots blue, orange, aqua, violet (validated light mode, all checks pass;
 contrast WARN for orange and aqua, so every series is direct-labelled and the post carries the numbers in tables).
@@ -152,7 +152,62 @@ def fig2() -> str:
     return "\n".join(out)
 
 
+def fig3() -> str:
+    """Best trellis file against best non-trellis file, as published, at each bartowski quality level."""
+    nums = json.loads((HERE.parent / "results" / "post1_numbers.json").read_text())["trellis"]
+    levels = ["2.69", "2.76", "3.77", "4.56"]
+    W, H = 900, 540
+    x0, y0, w, h = 110, 60, 600, 360
+    yr = (-0.6, 0.8)
+    POS = {lv: i for i, lv in enumerate(levels)}
+    X = lambda v: x0 + w * (POS[f'{v:.2f}'] + 0.5) / len(levels)
+    NAMES = {'2.69': 'IQ2_XXS', '2.76': 'IQ2_XS', '3.77': 'IQ3_XXS', '4.56': 'IQ3_M'}
+    Y = lambda v: y0 + h - (v - yr[0]) / (yr[1] - yr[0]) * h
+    out = [f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {W} {H}' width='{W}' height='{H}'>",
+           f"<rect width='{W}' height='{H}' fill='{SURF}'/>",
+           f"<text x='{x0}' y='{y0 - 22}' {FONT} font-size='15' font-weight='600' fill='{TEXT}'>Best trellis file against "
+           f"best non-trellis file</text>"]
+    for t in (-0.6, -0.4, -0.2, 0.0, 0.2, 0.4, 0.6, 0.8):
+        out.append(f"<line x1='{x0}' x2='{x0 + w}' y1='{Y(t):.1f}' y2='{Y(t):.1f}' stroke='{AXIS if t == 0 else GRID}' "
+                   f"stroke-width='{1.5 if t == 0 else 1}'/>")
+        out.append(f"<text x='{x0 - 8}' y='{Y(t) + 4:.1f}' {FONT} font-size='12' fill='{TEXT2}' text-anchor='end'>{t:+.1f}</text>")
+    out.append(f"<text x='{x0 + 8}' y='{Y(0.72):.1f}' {FONT} font-size='11' fill='{TEXT2}'>↑ trellis needs fewer bits</text>")
+    out.append(f"<text x='{x0 + 8}' y='{Y(-0.52):.1f}' {FONT} font-size='11' fill='{TEXT2}'>↓ non-trellis needs fewer bits</text>")
+    for lv in levels:
+        x = X(float(lv))
+        out.append(f"<line x1='{x:.1f}' x2='{x:.1f}' y1='{y0 + h}' y2='{y0 + h + 5}' stroke='{AXIS}'/>")
+        out.append(f"<text x='{x:.1f}' y='{y0 + h + 20}' {FONT} font-size='12' fill='{TEXT2}' text-anchor='middle'>{lv} bpw</text>")
+        out.append(f"<text x='{x:.1f}' y='{y0 + h + 35}' {FONT} font-size='11' fill='{TEXT2}' text-anchor='middle'>({NAMES[lv]})</text>")
+    out.append(f"<text x='{x0 + w / 2}' y='{y0 + h + 58}' {FONT} font-size='12' fill='{TEXT2}' text-anchor='middle'>"
+               f"Quality level: the KL of this bartowski file</text>")
+    out.append(f"<text transform='translate({x0 - 58},{y0 + h / 2}) rotate(-90)' {FONT} font-size='12' fill='{TEXT2}' "
+               f"text-anchor='middle'>Gap in bits per weight at equal KL</text>")
+    for key, lab, col, dx in (("wiki", "WikiText", "#444444", -5), ("chat", "Chat text", "#257de0", 5)):
+        pts = []
+        for lv in levels:
+            r = nums[f"{lv}/{key}/published"]
+            if r["gap_bpw"] is None:
+                continue
+            x = X(float(lv)) + dx
+            lo, hi = r["ci90"]
+            out.append(f"<line x1='{x:.1f}' x2='{x:.1f}' y1='{Y(lo):.1f}' y2='{Y(hi):.1f}' stroke='{col}' stroke-width='1.5'/>")
+            pts.append((x, Y(r["gap_bpw"]), bool(r.get("smallest_file"))))
+        d = " ".join(f"{'M' if i == 0 else 'L'}{x:.1f},{y:.1f}" for i, (x, y, _) in enumerate(pts))
+        out.append(f"<path d='{d}' fill='none' stroke='{col}' stroke-width='2'/>")
+        for x, y, cens in pts:
+            fill = SURF if cens else col
+            out.append(f"<circle cx='{x:.1f}' cy='{y:.1f}' r='5' fill='{fill}' stroke='{col}' stroke-width='2'/>")
+        out.append(f"<text x='{pts[-1][0] + 14:.1f}' y='{pts[-1][1] + 4:.1f}' {FONT} font-size='12' font-weight='600' fill='{TEXT}'>{lab}</text>")
+    out.append(f"<text x='{x0}' y='{H - 30}' {FONT} font-size='12' fill='{TEXT2}'>Qwen3.8-27B, files as published. Bars: 90% "
+               f"intervals over text windows. Hollow points: a best file is the smallest of its</text>")
+    out.append(f"<text x='{x0}' y='{H - 14}' {FONT} font-size='12' fill='{TEXT2}'>format and already beats the level, so "
+               f"the true gap there is uncertain.</text>")
+    out.append("</svg>")
+    return "\n".join(out)
+
+
 if __name__ == "__main__":
     (HERE / "fig1_quality_vs_size.svg").write_text(fig1())
-    (HERE / "fig2_kt_vs_ks.svg").write_text(fig2())
-    print("wrote", HERE / "fig1_quality_vs_size.svg", HERE / "fig2_kt_vs_ks.svg")
+    (HERE / "fig3_kt_vs_ks.svg").write_text(fig2())
+    (HERE / "fig2_trellis_gap_by_level.svg").write_text(fig3())
+    print("wrote figures 1-3 in", HERE)
