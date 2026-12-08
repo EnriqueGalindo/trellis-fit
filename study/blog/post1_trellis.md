@@ -79,19 +79,19 @@ against GGUF files, which is what most people running models on their own machin
 **The files.** 40 quantized files. Most are published on Hugging Face. I made the ik_llama.cpp files with its own
 tools from bartowski's published importance data, and the MLX files below 4 bits and the DWQ files with mlx-lm.
 
-| Format | Trellis? | Files | Engine |
-|---|---|---|---|
-| EXL3, turboderp, plain | yes | 3 | MLXL3 on Mac |
-| EXL3, turboderp "SC" (self-calibrated) | yes | 4 | MLXL3 on Mac |
-| EXL3, turboderp "SCP" | yes | 4 | exllamav3 on an NVIDIA GPU |
-| ik_llama.cpp `IQn_KT` | yes | 3 | ik_llama.cpp |
-| NariQ GGUF | yes | 3 | NariQ's llama.cpp fork |
-| bartowski i-quants | no | 4 | llama.cpp |
-| unsloth Dynamic (UD) | no | 5 | llama.cpp |
-| GSQ-RCO | no | 3 | llama.cpp |
-| ik_llama.cpp `IQn_KS` | no | 3 | ik_llama.cpp |
-| MLX | no | 4 | mlx-lm |
-| MLX DWQ | no | 4 | mlx-lm |
+| Format (files) | Trellis | Engine |
+|---|---|---|
+| EXL3, turboderp, plain (3) | yes | MLXL3 on Mac |
+| EXL3, turboderp "SC", self-calibrated (4) | yes | MLXL3 on Mac |
+| EXL3, turboderp "SCP" (4) | yes | exllamav3 on an NVIDIA GPU |
+| ik_llama.cpp `IQn_KT` (3) | yes | ik_llama.cpp |
+| NariQ GGUF (3) | yes | NariQ's llama.cpp fork |
+| bartowski i-quants (4) | no | llama.cpp |
+| unsloth Dynamic, UD (5) | no | llama.cpp |
+| GSQ-RCO (3) | no | llama.cpp |
+| ik_llama.cpp `IQn_KS` (3) | no | ik_llama.cpp |
+| MLX (4) | no | mlx-lm |
+| MLX DWQ (4) | no | mlx-lm |
 
 MLXL3 cannot load turboderp's newest (SCP) files yet, so I measured them in his own exllamav3, on a rented GPU.
 
@@ -127,7 +127,7 @@ written beforehand, to bracket the quality levels.
 
 ## The result
 
-[Figure 1: fig1_quality_vs_size.png. Quality against size for every format, WikiText on the left, chat on the right.
+[Figure 1: fig1_quality_vs_size.png. Quality against size for every format, WikiText above, chat below.
 Solid lines are trellis formats, dashed are not.]
 
 Lower and further left is better.

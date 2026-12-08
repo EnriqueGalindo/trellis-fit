@@ -71,7 +71,7 @@ def axes(p: Panel, title: str, xticks, yticks, out: list[str], ylabel: bool):
                f"text-anchor='middle'>Bits per weight (whole text model, embedding included)</text>")
     if ylabel:
         out.append(f"<text transform='translate({p.x0 - 52},{p.y0 + p.h / 2}) rotate(-90)' {FONT} font-size='12' "
-                   f"fill='{TEXT2}' text-anchor='middle'>KL divergence from the full model (log scale, lower is better)</text>")
+                   f"fill='{TEXT2}' text-anchor='middle'>KL from full model (log scale, lower is better)</text>")
 
 
 def line(p: Panel, pts, color, dashed, width, out):
@@ -110,13 +110,13 @@ def labels(p: Panel, items, out, min_gap=15):
 
 
 def fig1() -> str:
-    W, H = 1200, 560
+    W, H = 720, 870
     out = [f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {W} {H}' width='{W}' height='{H}'>",
            f"<rect width='{W}' height='{H}' fill='{SURF}'/>"]
     xr, yr = (2.0, 5.0), (0.01, 0.5)
     for i, (key, title) in enumerate((("wiki", "WikiText"), ("chat", "Chat text"))):
-        p = Panel(90 + i * 600, 60, 360, 400, xr, yr)
-        axes(p, title, [2, 2.5, 3, 3.5, 4, 4.5, 5], [0.01, 0.02, 0.05, 0.1, 0.2, 0.5], out, ylabel=(i == 0))
+        p = Panel(90, 50 + i * 385, 400, 300, xr, yr)
+        axes(p, title, [2, 2.5, 3, 3.5, 4, 4.5, 5], [0.01, 0.02, 0.05, 0.1, 0.2, 0.5], out, ylabel=True)
         items = []
         for cid, (lab, col, tr) in list(SERIES.items())[::-1]:  # context first, highlighted on top
             c = curve(cid, key)
@@ -125,20 +125,22 @@ def fig1() -> str:
             if vis:
                 items.append((vis[-1][0], vis[-1][1], lab, col))
         labels(p, items, out)
-    out.append(f"<text x='90' y='{H - 18}' {FONT} font-size='12' fill='{TEXT2}'>Qwen3.8-27B. Solid lines are trellis "
-               f"formats, dashed are not. Off the chart: the 2-bit MLX (KL 1.46 / 1.70) and MLX DWQ (0.82 / 0.91) files.</text>")
+    out.append(f"<text x='20' y='{H - 32}' {FONT} font-size='12' fill='{TEXT2}'>Qwen3.8-27B. Solid lines are trellis "
+               f"formats, dashed are not. Off the chart: the 2-bit</text>")
+    out.append(f"<text x='20' y='{H - 14}' {FONT} font-size='12' fill='{TEXT2}'>MLX (KL 1.46 / 1.70) and MLX DWQ "
+               f"(0.82 / 0.91) files.</text>")
     out.append("</svg>")
     return "\n".join(out)
 
 
 def fig2() -> str:
-    W, H = 1200, 520
+    W, H = 720, 850
     out = [f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {W} {H}' width='{W}' height='{H}'>",
            f"<rect width='{W}' height='{H}' fill='{SURF}'/>"]
     xr, yr = (2.3, 4.8), (0.01, 0.4)
     for i, (key, title) in enumerate((("wiki", "WikiText"), ("chat", "Chat text"))):
-        p = Panel(90 + i * 600, 60, 360, 360, xr, yr)
-        axes(p, title, [2.5, 3, 3.5, 4, 4.5], [0.01, 0.02, 0.05, 0.1, 0.2], out, ylabel=(i == 0))
+        p = Panel(90, 50 + i * 375, 400, 290, xr, yr)
+        axes(p, title, [2.5, 3, 3.5, 4, 4.5], [0.01, 0.02, 0.05, 0.1, 0.2], out, ylabel=True)
         items = []
         for cid, lab, col, tr in (("gguf-ks", "IQn_KS (not trellis)", "#6a4ce2", False),
                                   ("gguf-kt", "IQn_KT (trellis)", "#f47230", True)):
@@ -146,8 +148,10 @@ def fig2() -> str:
             line(p, c, col, not tr, 2.25, out)
             items.append((c[-1][0], c[-1][1], lab, col))
         labels(p, items, out, min_gap=16)
-    out.append(f"<text x='90' y='{H - 18}' {FONT} font-size='12' fill='{TEXT2}'>Qwen3.8-27B, ik_llama.cpp. Same "
-               f"author, tools, importance data and engine. The recipes also differ in embedding type and a few tensors' types.</text>")
+    out.append(f"<text x='20' y='{H - 32}' {FONT} font-size='12' fill='{TEXT2}'>Qwen3.8-27B, ik_llama.cpp. Same "
+               f"author, tools, importance data and engine. The recipes</text>")
+    out.append(f"<text x='20' y='{H - 14}' {FONT} font-size='12' fill='{TEXT2}'>also differ in embedding type and a "
+               f"few tensors' types.</text>")
     out.append("</svg>")
     return "\n".join(out)
 
@@ -156,8 +160,8 @@ def fig3() -> str:
     """Best trellis file against best non-trellis file, as published, at each bartowski quality level."""
     nums = json.loads((HERE.parent / "results" / "post1_numbers.json").read_text())["trellis"]
     levels = ["2.69", "2.76", "3.77", "4.56"]
-    W, H = 900, 540
-    x0, y0, w, h = 110, 60, 600, 360
+    W, H = 720, 560
+    x0, y0, w, h = 90, 60, 480, 360
     yr = (-0.6, 0.8)
     POS = {lv: i for i, lv in enumerate(levels)}
     X = lambda v: x0 + w * (POS[f'{v:.2f}'] + 0.5) / len(levels)
@@ -180,7 +184,7 @@ def fig3() -> str:
         out.append(f"<text x='{x:.1f}' y='{y0 + h + 35}' {FONT} font-size='11' fill='{TEXT2}' text-anchor='middle'>({NAMES[lv]})</text>")
     out.append(f"<text x='{x0 + w / 2}' y='{y0 + h + 58}' {FONT} font-size='12' fill='{TEXT2}' text-anchor='middle'>"
                f"Quality level: the KL of this bartowski file</text>")
-    out.append(f"<text transform='translate({x0 - 58},{y0 + h / 2}) rotate(-90)' {FONT} font-size='12' fill='{TEXT2}' "
+    out.append(f"<text transform='translate({x0 - 52},{y0 + h / 2}) rotate(-90)' {FONT} font-size='12' fill='{TEXT2}' "
                f"text-anchor='middle'>Gap in bits per weight at equal KL</text>")
     for key, lab, col, dx in (("wiki", "WikiText", "#444444", -5), ("chat", "Chat text", "#257de0", 5)):
         pts = []
@@ -198,10 +202,10 @@ def fig3() -> str:
             fill = SURF if cens else col
             out.append(f"<circle cx='{x:.1f}' cy='{y:.1f}' r='5' fill='{fill}' stroke='{col}' stroke-width='2'/>")
         out.append(f"<text x='{pts[-1][0] + 14:.1f}' y='{pts[-1][1] + 4:.1f}' {FONT} font-size='12' font-weight='600' fill='{TEXT}'>{lab}</text>")
-    out.append(f"<text x='{x0}' y='{H - 30}' {FONT} font-size='12' fill='{TEXT2}'>Qwen3.8-27B, files as published. Bars: 90% "
-               f"intervals over text windows. Hollow points: a best file is the smallest of its</text>")
-    out.append(f"<text x='{x0}' y='{H - 14}' {FONT} font-size='12' fill='{TEXT2}'>format and already beats the level, so "
-               f"the true gap there is uncertain.</text>")
+    for j, t in enumerate(("Qwen3.8-27B, files as published. Bars: 90% intervals over text windows.",
+                           "Hollow points: a best file is the smallest of its format and already beats",
+                           "the level, so the true gap there is uncertain.")):
+        out.append(f"<text x='20' y='{H - 50 + 18 * j}' {FONT} font-size='12' fill='{TEXT2}'>{t}</text>")
     out.append("</svg>")
     return "\n".join(out)
 

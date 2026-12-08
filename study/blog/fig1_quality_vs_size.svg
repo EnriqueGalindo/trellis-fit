@@ -1,205 +1,207 @@
-<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 560' width='1200' height='560'>
-<rect width='1200' height='560' fill='#ffffff'/>
-<text x='90' y='46' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='15' font-weight='600' fill='#191919'>WikiText</text>
-<line x1='90' x2='450' y1='460.0' y2='460.0' stroke='#ececec' stroke-width='1'/>
-<text x='82' y='464.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='end'>0.01</text>
-<line x1='90' x2='450' y1='389.1' y2='389.1' stroke='#ececec' stroke-width='1'/>
-<text x='82' y='393.1' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='end'>0.02</text>
-<line x1='90' x2='450' y1='295.4' y2='295.4' stroke='#ececec' stroke-width='1'/>
-<text x='82' y='299.4' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='end'>0.05</text>
-<line x1='90' x2='450' y1='224.6' y2='224.6' stroke='#ececec' stroke-width='1'/>
-<text x='82' y='228.6' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='end'>0.1</text>
-<line x1='90' x2='450' y1='153.7' y2='153.7' stroke='#ececec' stroke-width='1'/>
-<text x='82' y='157.7' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='end'>0.2</text>
-<line x1='90' x2='450' y1='60.0' y2='60.0' stroke='#ececec' stroke-width='1'/>
-<text x='82' y='64.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='end'>0.5</text>
-<line x1='90.0' x2='90.0' y1='460' y2='465' stroke='#bdbdbd'/>
-<text x='90.0' y='480' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='middle'>2</text>
-<line x1='150.0' x2='150.0' y1='460' y2='465' stroke='#bdbdbd'/>
-<text x='150.0' y='480' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='middle'>2.5</text>
-<line x1='210.0' x2='210.0' y1='460' y2='465' stroke='#bdbdbd'/>
-<text x='210.0' y='480' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='middle'>3</text>
-<line x1='270.0' x2='270.0' y1='460' y2='465' stroke='#bdbdbd'/>
-<text x='270.0' y='480' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='middle'>3.5</text>
-<line x1='330.0' x2='330.0' y1='460' y2='465' stroke='#bdbdbd'/>
-<text x='330.0' y='480' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='middle'>4</text>
-<line x1='390.0' x2='390.0' y1='460' y2='465' stroke='#bdbdbd'/>
-<text x='390.0' y='480' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='middle'>4.5</text>
-<line x1='450.0' x2='450.0' y1='460' y2='465' stroke='#bdbdbd'/>
-<text x='450.0' y='480' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='middle'>5</text>
-<line x1='90' x2='450' y1='460' y2='460' stroke='#bdbdbd'/>
-<text x='270.0' y='502' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='middle'>Bits per weight (whole text model, embedding included)</text>
-<text transform='translate(38,260.0) rotate(-90)' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='middle'>KL divergence from the full model (log scale, lower is better)</text>
-<path d='M291.0,165.4 L354.0,190.4 L416.9,269.3' fill='none' stroke='#b9b9b9' stroke-width='1.25' stroke-linejoin='round' stroke-dasharray='6 4'/>
-<circle cx='291.0' cy='165.4' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<circle cx='354.0' cy='190.4' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<circle cx='416.9' cy='269.3' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<path d='M291.0,151.5 L349.5,178.7 L416.9,271.2' fill='none' stroke='#b9b9b9' stroke-width='1.25' stroke-linejoin='round' stroke-dasharray='6 4'/>
-<circle cx='291.0' cy='151.5' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<circle cx='349.5' cy='178.7' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<circle cx='416.9' cy='271.2' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<path d='M150.5,106.3 L266.3,237.1 L400.5,350.4' fill='none' stroke='#b9b9b9' stroke-width='1.25' stroke-linejoin='round' stroke-dasharray='6 4'/>
-<circle cx='150.5' cy='106.3' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<circle cx='266.3' cy='237.1' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<circle cx='400.5' cy='350.4' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<path d='M173.4,118.9 L181.1,121.1 L302.2,238.2 L397.4,289.4' fill='none' stroke='#b9b9b9' stroke-width='1.25' stroke-linejoin='round' stroke-dasharray='6 4'/>
-<circle cx='173.4' cy='118.9' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<circle cx='181.1' cy='121.1' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<circle cx='302.2' cy='238.2' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<circle cx='397.4' cy='289.4' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<path d='M211.4,145.6 L268.2,212.3 L325.2,262.7' fill='none' stroke='#b9b9b9' stroke-width='1.25' stroke-linejoin='round'/>
-<circle cx='211.4' cy='145.6' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<circle cx='268.2' cy='212.3' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<circle cx='325.2' cy='262.7' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<path d='M170.8,100.4 L193.6,124.3 L216.4,168.5 L313.5,260.0' fill='none' stroke='#b9b9b9' stroke-width='1.25' stroke-linejoin='round'/>
-<circle cx='170.8' cy='100.4' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<circle cx='193.6' cy='124.3' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<circle cx='216.4' cy='168.5' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<circle cx='313.5' cy='260.0' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<path d='M165.1,143.2 L196.5,175.6 L290.6,260.4' fill='none' stroke='#ee7fac' stroke-width='2.25' stroke-linejoin='round' stroke-dasharray='6 4'/>
-<circle cx='165.1' cy='143.2' r='4.5' fill='#ee7fac' stroke='#ffffff' stroke-width='2'/>
-<circle cx='196.5' cy='175.6' r='4.5' fill='#ee7fac' stroke='#ffffff' stroke-width='2'/>
-<circle cx='290.6' cy='260.4' r='4.5' fill='#ee7fac' stroke='#ffffff' stroke-width='2'/>
-<path d='M119.6,140.3 L165.1,178.1 L209.1,224.9 L246.1,264.6 L328.9,299.5' fill='none' stroke='#6a4ce2' stroke-width='2.25' stroke-linejoin='round' stroke-dasharray='6 4'/>
-<circle cx='119.6' cy='140.3' r='4.5' fill='#6a4ce2' stroke='#ffffff' stroke-width='2'/>
-<circle cx='165.1' cy='178.1' r='4.5' fill='#6a4ce2' stroke='#ffffff' stroke-width='2'/>
-<circle cx='209.1' cy='224.9' r='4.5' fill='#6a4ce2' stroke='#ffffff' stroke-width='2'/>
-<circle cx='246.1' cy='264.6' r='4.5' fill='#6a4ce2' stroke='#ffffff' stroke-width='2'/>
-<circle cx='328.9' cy='299.5' r='4.5' fill='#6a4ce2' stroke='#ffffff' stroke-width='2'/>
-<path d='M102.6,105.9 L165.9,147.0 L228.9,213.2' fill='none' stroke='#00b894' stroke-width='2.25' stroke-linejoin='round'/>
-<circle cx='102.6' cy='105.9' r='4.5' fill='#00b894' stroke='#ffffff' stroke-width='2'/>
-<circle cx='165.9' cy='147.0' r='4.5' fill='#00b894' stroke='#ffffff' stroke-width='2'/>
-<circle cx='228.9' cy='213.2' r='4.5' fill='#00b894' stroke='#ffffff' stroke-width='2'/>
-<path d='M162.5,124.3 L261.8,236.2 L370.6,319.1' fill='none' stroke='#f47230' stroke-width='2.25' stroke-linejoin='round'/>
-<circle cx='162.5' cy='124.3' r='4.5' fill='#f47230' stroke='#ffffff' stroke-width='2'/>
-<circle cx='261.8' cy='236.2' r='4.5' fill='#f47230' stroke='#ffffff' stroke-width='2'/>
-<circle cx='370.6' cy='319.1' r='4.5' fill='#f47230' stroke='#ffffff' stroke-width='2'/>
-<path d='M162.1,83.5 L193.6,133.9 L216.3,159.6 L313.5,272.3' fill='none' stroke='#257de0' stroke-width='2.25' stroke-linejoin='round'/>
-<circle cx='162.1' cy='83.5' r='4.5' fill='#257de0' stroke='#ffffff' stroke-width='2'/>
-<circle cx='193.6' cy='133.9' r='4.5' fill='#257de0' stroke='#ffffff' stroke-width='2'/>
-<circle cx='216.3' cy='159.6' r='4.5' fill='#257de0' stroke='#ffffff' stroke-width='2'/>
-<circle cx='313.5' cy='272.3' r='4.5' fill='#257de0' stroke='#ffffff' stroke-width='2'/>
-<polyline points='234.9,213.2 450.0,213.2 460.0,213.2' fill='none' stroke='#bdbdbd' stroke-width='1'/>
-<text x='464.0' y='217.2' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='600' fill='#191919'>NariQ</text>
-<polyline points='319.5,260.0 450.0,260.0 460.0,260.0' fill='none' stroke='#ececec' stroke-width='1'/>
-<text x='464.0' y='264.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='400' fill='#666666'>EXL3 SC</text>
-<polyline points='296.6,260.4 450.0,260.4 460.0,275.0' fill='none' stroke='#bdbdbd' stroke-width='1'/>
-<text x='464.0' y='279.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='600' fill='#191919'>GSQ-RCO</text>
-<polyline points='331.2,262.7 450.0,262.7 460.0,290.0' fill='none' stroke='#ececec' stroke-width='1'/>
-<text x='464.0' y='294.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='400' fill='#666666'>EXL3 plain</text>
-<polyline points='422.9,269.3 450.0,269.3 460.0,305.0' fill='none' stroke='#ececec' stroke-width='1'/>
-<text x='464.0' y='309.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='400' fill='#666666'>MLX DWQ</text>
-<polyline points='422.9,271.2 450.0,271.2 460.0,320.0' fill='none' stroke='#ececec' stroke-width='1'/>
-<text x='464.0' y='324.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='400' fill='#666666'>MLX</text>
-<polyline points='319.5,272.3 450.0,272.3 460.0,335.0' fill='none' stroke='#bdbdbd' stroke-width='1'/>
-<text x='464.0' y='339.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='600' fill='#191919'>EXL3 (turboderp SCP)</text>
-<polyline points='403.4,289.4 450.0,289.4 460.0,350.0' fill='none' stroke='#ececec' stroke-width='1'/>
-<text x='464.0' y='354.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='400' fill='#666666'>bartowski</text>
-<polyline points='334.9,299.5 450.0,299.5 460.0,365.0' fill='none' stroke='#bdbdbd' stroke-width='1'/>
-<text x='464.0' y='369.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='600' fill='#191919'>unsloth UD</text>
-<polyline points='376.6,319.1 450.0,319.1 460.0,380.0' fill='none' stroke='#bdbdbd' stroke-width='1'/>
-<text x='464.0' y='384.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='600' fill='#191919'>ik_llama.cpp KT</text>
-<polyline points='406.5,350.4 450.0,350.4 460.0,395.0' fill='none' stroke='#ececec' stroke-width='1'/>
-<text x='464.0' y='399.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='400' fill='#666666'>ik KS</text>
-<text x='690' y='46' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='15' font-weight='600' fill='#191919'>Chat text</text>
-<line x1='690' x2='1050' y1='460.0' y2='460.0' stroke='#ececec' stroke-width='1'/>
-<text x='682' y='464.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='end'>0.01</text>
-<line x1='690' x2='1050' y1='389.1' y2='389.1' stroke='#ececec' stroke-width='1'/>
-<text x='682' y='393.1' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='end'>0.02</text>
-<line x1='690' x2='1050' y1='295.4' y2='295.4' stroke='#ececec' stroke-width='1'/>
-<text x='682' y='299.4' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='end'>0.05</text>
-<line x1='690' x2='1050' y1='224.6' y2='224.6' stroke='#ececec' stroke-width='1'/>
-<text x='682' y='228.6' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='end'>0.1</text>
-<line x1='690' x2='1050' y1='153.7' y2='153.7' stroke='#ececec' stroke-width='1'/>
-<text x='682' y='157.7' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='end'>0.2</text>
-<line x1='690' x2='1050' y1='60.0' y2='60.0' stroke='#ececec' stroke-width='1'/>
-<text x='682' y='64.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='end'>0.5</text>
-<line x1='690.0' x2='690.0' y1='460' y2='465' stroke='#bdbdbd'/>
-<text x='690.0' y='480' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='middle'>2</text>
-<line x1='750.0' x2='750.0' y1='460' y2='465' stroke='#bdbdbd'/>
-<text x='750.0' y='480' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='middle'>2.5</text>
-<line x1='810.0' x2='810.0' y1='460' y2='465' stroke='#bdbdbd'/>
-<text x='810.0' y='480' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='middle'>3</text>
-<line x1='870.0' x2='870.0' y1='460' y2='465' stroke='#bdbdbd'/>
-<text x='870.0' y='480' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='middle'>3.5</text>
-<line x1='930.0' x2='930.0' y1='460' y2='465' stroke='#bdbdbd'/>
-<text x='930.0' y='480' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='middle'>4</text>
-<line x1='990.0' x2='990.0' y1='460' y2='465' stroke='#bdbdbd'/>
-<text x='990.0' y='480' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='middle'>4.5</text>
-<line x1='1050.0' x2='1050.0' y1='460' y2='465' stroke='#bdbdbd'/>
-<text x='1050.0' y='480' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='middle'>5</text>
-<line x1='690' x2='1050' y1='460' y2='460' stroke='#bdbdbd'/>
-<text x='870.0' y='502' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='middle'>Bits per weight (whole text model, embedding included)</text>
-<path d='M891.0,176.0 L954.0,207.7 L1016.9,267.7' fill='none' stroke='#b9b9b9' stroke-width='1.25' stroke-linejoin='round' stroke-dasharray='6 4'/>
-<circle cx='891.0' cy='176.0' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<circle cx='954.0' cy='207.7' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<circle cx='1016.9' cy='267.7' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<path d='M891.0,159.3 L949.5,179.2 L1016.9,315.3' fill='none' stroke='#b9b9b9' stroke-width='1.25' stroke-linejoin='round' stroke-dasharray='6 4'/>
-<circle cx='891.0' cy='159.3' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<circle cx='949.5' cy='179.2' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<circle cx='1016.9' cy='315.3' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<path d='M750.5,109.9 L866.3,272.6 L1000.5,419.2' fill='none' stroke='#b9b9b9' stroke-width='1.25' stroke-linejoin='round' stroke-dasharray='6 4'/>
-<circle cx='750.5' cy='109.9' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<circle cx='866.3' cy='272.6' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<circle cx='1000.5' cy='419.2' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<path d='M773.4,119.5 L781.1,120.0 L902.2,274.9 L997.4,316.6' fill='none' stroke='#b9b9b9' stroke-width='1.25' stroke-linejoin='round' stroke-dasharray='6 4'/>
-<circle cx='773.4' cy='119.5' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<circle cx='781.1' cy='120.0' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<circle cx='902.2' cy='274.9' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<circle cx='997.4' cy='316.6' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<path d='M811.4,150.4 L868.2,204.8 L925.2,304.4' fill='none' stroke='#b9b9b9' stroke-width='1.25' stroke-linejoin='round'/>
-<circle cx='811.4' cy='150.4' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<circle cx='868.2' cy='204.8' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<circle cx='925.2' cy='304.4' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<path d='M770.8,102.9 L793.6,177.7 L816.4,205.7 L913.5,323.8' fill='none' stroke='#b9b9b9' stroke-width='1.25' stroke-linejoin='round'/>
-<circle cx='770.8' cy='102.9' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<circle cx='793.6' cy='177.7' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<circle cx='816.4' cy='205.7' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<circle cx='913.5' cy='323.8' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
-<path d='M765.1,172.7 L796.5,210.7 L890.6,324.1' fill='none' stroke='#ee7fac' stroke-width='2.25' stroke-linejoin='round' stroke-dasharray='6 4'/>
-<circle cx='765.1' cy='172.7' r='4.5' fill='#ee7fac' stroke='#ffffff' stroke-width='2'/>
-<circle cx='796.5' cy='210.7' r='4.5' fill='#ee7fac' stroke='#ffffff' stroke-width='2'/>
-<circle cx='890.6' cy='324.1' r='4.5' fill='#ee7fac' stroke='#ffffff' stroke-width='2'/>
-<path d='M719.6,155.4 L765.1,201.7 L809.1,251.0 L846.1,265.1 L928.9,355.4' fill='none' stroke='#6a4ce2' stroke-width='2.25' stroke-linejoin='round' stroke-dasharray='6 4'/>
-<circle cx='719.6' cy='155.4' r='4.5' fill='#6a4ce2' stroke='#ffffff' stroke-width='2'/>
-<circle cx='765.1' cy='201.7' r='4.5' fill='#6a4ce2' stroke='#ffffff' stroke-width='2'/>
-<circle cx='809.1' cy='251.0' r='4.5' fill='#6a4ce2' stroke='#ffffff' stroke-width='2'/>
-<circle cx='846.1' cy='265.1' r='4.5' fill='#6a4ce2' stroke='#ffffff' stroke-width='2'/>
-<circle cx='928.9' cy='355.4' r='4.5' fill='#6a4ce2' stroke='#ffffff' stroke-width='2'/>
-<path d='M702.6,177.8 L765.9,251.5 L828.9,323.3' fill='none' stroke='#00b894' stroke-width='2.25' stroke-linejoin='round'/>
-<circle cx='702.6' cy='177.8' r='4.5' fill='#00b894' stroke='#ffffff' stroke-width='2'/>
-<circle cx='765.9' cy='251.5' r='4.5' fill='#00b894' stroke='#ffffff' stroke-width='2'/>
-<circle cx='828.9' cy='323.3' r='4.5' fill='#00b894' stroke='#ffffff' stroke-width='2'/>
-<path d='M762.5,154.9 L861.8,288.6 L970.6,393.0' fill='none' stroke='#f47230' stroke-width='2.25' stroke-linejoin='round'/>
-<circle cx='762.5' cy='154.9' r='4.5' fill='#f47230' stroke='#ffffff' stroke-width='2'/>
-<circle cx='861.8' cy='288.6' r='4.5' fill='#f47230' stroke='#ffffff' stroke-width='2'/>
-<circle cx='970.6' cy='393.0' r='4.5' fill='#f47230' stroke='#ffffff' stroke-width='2'/>
-<path d='M762.1,147.5 L793.6,195.1 L816.3,244.6 L913.5,348.2' fill='none' stroke='#257de0' stroke-width='2.25' stroke-linejoin='round'/>
-<circle cx='762.1' cy='147.5' r='4.5' fill='#257de0' stroke='#ffffff' stroke-width='2'/>
-<circle cx='793.6' cy='195.1' r='4.5' fill='#257de0' stroke='#ffffff' stroke-width='2'/>
-<circle cx='816.3' cy='244.6' r='4.5' fill='#257de0' stroke='#ffffff' stroke-width='2'/>
-<circle cx='913.5' cy='348.2' r='4.5' fill='#257de0' stroke='#ffffff' stroke-width='2'/>
-<polyline points='1022.9,267.7 1050.0,267.7 1060.0,267.7' fill='none' stroke='#ececec' stroke-width='1'/>
-<text x='1064.0' y='271.7' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='400' fill='#666666'>MLX DWQ</text>
-<polyline points='931.2,304.4 1050.0,304.4 1060.0,304.4' fill='none' stroke='#ececec' stroke-width='1'/>
-<text x='1064.0' y='308.4' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='400' fill='#666666'>EXL3 plain</text>
-<polyline points='1022.9,315.3 1050.0,315.3 1060.0,319.4' fill='none' stroke='#ececec' stroke-width='1'/>
-<text x='1064.0' y='323.4' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='400' fill='#666666'>MLX</text>
-<polyline points='1003.4,316.6 1050.0,316.6 1060.0,334.4' fill='none' stroke='#ececec' stroke-width='1'/>
-<text x='1064.0' y='338.4' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='400' fill='#666666'>bartowski</text>
-<polyline points='834.9,323.3 1050.0,323.3 1060.0,349.4' fill='none' stroke='#bdbdbd' stroke-width='1'/>
-<text x='1064.0' y='353.4' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='600' fill='#191919'>NariQ</text>
-<polyline points='919.5,323.8 1050.0,323.8 1060.0,364.4' fill='none' stroke='#ececec' stroke-width='1'/>
-<text x='1064.0' y='368.4' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='400' fill='#666666'>EXL3 SC</text>
-<polyline points='896.6,324.1 1050.0,324.1 1060.0,379.4' fill='none' stroke='#bdbdbd' stroke-width='1'/>
-<text x='1064.0' y='383.4' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='600' fill='#191919'>GSQ-RCO</text>
-<polyline points='919.5,348.2 1050.0,348.2 1060.0,394.4' fill='none' stroke='#bdbdbd' stroke-width='1'/>
-<text x='1064.0' y='398.4' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='600' fill='#191919'>EXL3 (turboderp SCP)</text>
-<polyline points='934.9,355.4 1050.0,355.4 1060.0,409.4' fill='none' stroke='#bdbdbd' stroke-width='1'/>
-<text x='1064.0' y='413.4' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='600' fill='#191919'>unsloth UD</text>
-<polyline points='976.6,393.0 1050.0,393.0 1060.0,424.4' fill='none' stroke='#bdbdbd' stroke-width='1'/>
-<text x='1064.0' y='428.4' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='600' fill='#191919'>ik_llama.cpp KT</text>
-<polyline points='1006.5,419.2 1050.0,419.2 1060.0,439.4' fill='none' stroke='#ececec' stroke-width='1'/>
-<text x='1064.0' y='443.4' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='400' fill='#666666'>ik KS</text>
-<text x='90' y='542' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666'>Qwen3.8-27B. Solid lines are trellis formats, dashed are not. Off the chart: the 2-bit MLX (KL 1.46 / 1.70) and MLX DWQ (0.82 / 0.91) files.</text>
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 870' width='720' height='870'>
+<rect width='720' height='870' fill='#ffffff'/>
+<text x='90' y='36' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='15' font-weight='600' fill='#191919'>WikiText</text>
+<line x1='90' x2='490' y1='350.0' y2='350.0' stroke='#ececec' stroke-width='1'/>
+<text x='82' y='354.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='end'>0.01</text>
+<line x1='90' x2='490' y1='296.8' y2='296.8' stroke='#ececec' stroke-width='1'/>
+<text x='82' y='300.8' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='end'>0.02</text>
+<line x1='90' x2='490' y1='226.6' y2='226.6' stroke='#ececec' stroke-width='1'/>
+<text x='82' y='230.6' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='end'>0.05</text>
+<line x1='90' x2='490' y1='173.4' y2='173.4' stroke='#ececec' stroke-width='1'/>
+<text x='82' y='177.4' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='end'>0.1</text>
+<line x1='90' x2='490' y1='120.3' y2='120.3' stroke='#ececec' stroke-width='1'/>
+<text x='82' y='124.3' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='end'>0.2</text>
+<line x1='90' x2='490' y1='50.0' y2='50.0' stroke='#ececec' stroke-width='1'/>
+<text x='82' y='54.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='end'>0.5</text>
+<line x1='90.0' x2='90.0' y1='350' y2='355' stroke='#bdbdbd'/>
+<text x='90.0' y='370' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='middle'>2</text>
+<line x1='156.7' x2='156.7' y1='350' y2='355' stroke='#bdbdbd'/>
+<text x='156.7' y='370' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='middle'>2.5</text>
+<line x1='223.3' x2='223.3' y1='350' y2='355' stroke='#bdbdbd'/>
+<text x='223.3' y='370' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='middle'>3</text>
+<line x1='290.0' x2='290.0' y1='350' y2='355' stroke='#bdbdbd'/>
+<text x='290.0' y='370' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='middle'>3.5</text>
+<line x1='356.7' x2='356.7' y1='350' y2='355' stroke='#bdbdbd'/>
+<text x='356.7' y='370' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='middle'>4</text>
+<line x1='423.3' x2='423.3' y1='350' y2='355' stroke='#bdbdbd'/>
+<text x='423.3' y='370' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='middle'>4.5</text>
+<line x1='490.0' x2='490.0' y1='350' y2='355' stroke='#bdbdbd'/>
+<text x='490.0' y='370' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='middle'>5</text>
+<line x1='90' x2='490' y1='350' y2='350' stroke='#bdbdbd'/>
+<text x='290.0' y='392' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='middle'>Bits per weight (whole text model, embedding included)</text>
+<text transform='translate(38,200.0) rotate(-90)' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='middle'>KL from full model (log scale, lower is better)</text>
+<path d='M313.3,129.1 L383.3,147.8 L453.2,207.0' fill='none' stroke='#b9b9b9' stroke-width='1.25' stroke-linejoin='round' stroke-dasharray='6 4'/>
+<circle cx='313.3' cy='129.1' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<circle cx='383.3' cy='147.8' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<circle cx='453.2' cy='207.0' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<path d='M313.3,118.6 L378.3,139.0 L453.2,208.4' fill='none' stroke='#b9b9b9' stroke-width='1.25' stroke-linejoin='round' stroke-dasharray='6 4'/>
+<circle cx='313.3' cy='118.6' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<circle cx='378.3' cy='139.0' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<circle cx='453.2' cy='208.4' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<path d='M157.2,84.7 L285.9,182.8 L435.0,267.8' fill='none' stroke='#b9b9b9' stroke-width='1.25' stroke-linejoin='round' stroke-dasharray='6 4'/>
+<circle cx='157.2' cy='84.7' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<circle cx='285.9' cy='182.8' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<circle cx='435.0' cy='267.8' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<path d='M182.6,94.1 L191.3,95.9 L325.8,183.6 L431.5,222.1' fill='none' stroke='#b9b9b9' stroke-width='1.25' stroke-linejoin='round' stroke-dasharray='6 4'/>
+<circle cx='182.6' cy='94.1' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<circle cx='191.3' cy='95.9' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<circle cx='325.8' cy='183.6' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<circle cx='431.5' cy='222.1' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<path d='M224.8,114.2 L288.0,164.2 L351.4,202.0' fill='none' stroke='#b9b9b9' stroke-width='1.25' stroke-linejoin='round'/>
+<circle cx='224.8' cy='114.2' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<circle cx='288.0' cy='164.2' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<circle cx='351.4' cy='202.0' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<path d='M179.8,80.3 L205.1,98.3 L230.4,131.4 L338.3,200.0' fill='none' stroke='#b9b9b9' stroke-width='1.25' stroke-linejoin='round'/>
+<circle cx='179.8' cy='80.3' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<circle cx='205.1' cy='98.3' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<circle cx='230.4' cy='131.4' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<circle cx='338.3' cy='200.0' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<path d='M173.5,112.4 L208.3,136.7 L312.9,200.3' fill='none' stroke='#ee7fac' stroke-width='2.25' stroke-linejoin='round' stroke-dasharray='6 4'/>
+<circle cx='173.5' cy='112.4' r='4.5' fill='#ee7fac' stroke='#ffffff' stroke-width='2'/>
+<circle cx='208.3' cy='136.7' r='4.5' fill='#ee7fac' stroke='#ffffff' stroke-width='2'/>
+<circle cx='312.9' cy='200.3' r='4.5' fill='#ee7fac' stroke='#ffffff' stroke-width='2'/>
+<path d='M122.8,110.2 L173.5,138.6 L222.4,173.6 L263.5,203.4 L355.5,229.6' fill='none' stroke='#6a4ce2' stroke-width='2.25' stroke-linejoin='round' stroke-dasharray='6 4'/>
+<circle cx='122.8' cy='110.2' r='4.5' fill='#6a4ce2' stroke='#ffffff' stroke-width='2'/>
+<circle cx='173.5' cy='138.6' r='4.5' fill='#6a4ce2' stroke='#ffffff' stroke-width='2'/>
+<circle cx='222.4' cy='173.6' r='4.5' fill='#6a4ce2' stroke='#ffffff' stroke-width='2'/>
+<circle cx='263.5' cy='203.4' r='4.5' fill='#6a4ce2' stroke='#ffffff' stroke-width='2'/>
+<circle cx='355.5' cy='229.6' r='4.5' fill='#6a4ce2' stroke='#ffffff' stroke-width='2'/>
+<path d='M104.0,84.4 L174.3,115.3 L244.3,164.9' fill='none' stroke='#00b894' stroke-width='2.25' stroke-linejoin='round'/>
+<circle cx='104.0' cy='84.4' r='4.5' fill='#00b894' stroke='#ffffff' stroke-width='2'/>
+<circle cx='174.3' cy='115.3' r='4.5' fill='#00b894' stroke='#ffffff' stroke-width='2'/>
+<circle cx='244.3' cy='164.9' r='4.5' fill='#00b894' stroke='#ffffff' stroke-width='2'/>
+<path d='M170.6,98.2 L280.9,182.1 L401.8,244.3' fill='none' stroke='#f47230' stroke-width='2.25' stroke-linejoin='round'/>
+<circle cx='170.6' cy='98.2' r='4.5' fill='#f47230' stroke='#ffffff' stroke-width='2'/>
+<circle cx='280.9' cy='182.1' r='4.5' fill='#f47230' stroke='#ffffff' stroke-width='2'/>
+<circle cx='401.8' cy='244.3' r='4.5' fill='#f47230' stroke='#ffffff' stroke-width='2'/>
+<path d='M170.1,67.6 L205.1,105.4 L230.4,124.7 L338.3,209.2' fill='none' stroke='#257de0' stroke-width='2.25' stroke-linejoin='round'/>
+<circle cx='170.1' cy='67.6' r='4.5' fill='#257de0' stroke='#ffffff' stroke-width='2'/>
+<circle cx='205.1' cy='105.4' r='4.5' fill='#257de0' stroke='#ffffff' stroke-width='2'/>
+<circle cx='230.4' cy='124.7' r='4.5' fill='#257de0' stroke='#ffffff' stroke-width='2'/>
+<circle cx='338.3' cy='209.2' r='4.5' fill='#257de0' stroke='#ffffff' stroke-width='2'/>
+<polyline points='250.3,164.9 490.0,164.9 500.0,164.9' fill='none' stroke='#bdbdbd' stroke-width='1'/>
+<text x='504.0' y='168.9' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='600' fill='#191919'>NariQ</text>
+<polyline points='344.3,200.0 490.0,200.0 500.0,200.0' fill='none' stroke='#ececec' stroke-width='1'/>
+<text x='504.0' y='204.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='400' fill='#666666'>EXL3 SC</text>
+<polyline points='318.9,200.3 490.0,200.3 500.0,215.0' fill='none' stroke='#bdbdbd' stroke-width='1'/>
+<text x='504.0' y='219.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='600' fill='#191919'>GSQ-RCO</text>
+<polyline points='357.4,202.0 490.0,202.0 500.0,230.0' fill='none' stroke='#ececec' stroke-width='1'/>
+<text x='504.0' y='234.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='400' fill='#666666'>EXL3 plain</text>
+<polyline points='459.2,207.0 490.0,207.0 500.0,245.0' fill='none' stroke='#ececec' stroke-width='1'/>
+<text x='504.0' y='249.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='400' fill='#666666'>MLX DWQ</text>
+<polyline points='459.2,208.4 490.0,208.4 500.0,260.0' fill='none' stroke='#ececec' stroke-width='1'/>
+<text x='504.0' y='264.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='400' fill='#666666'>MLX</text>
+<polyline points='344.3,209.2 490.0,209.2 500.0,275.0' fill='none' stroke='#bdbdbd' stroke-width='1'/>
+<text x='504.0' y='279.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='600' fill='#191919'>EXL3 (turboderp SCP)</text>
+<polyline points='437.5,222.1 490.0,222.1 500.0,290.0' fill='none' stroke='#ececec' stroke-width='1'/>
+<text x='504.0' y='294.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='400' fill='#666666'>bartowski</text>
+<polyline points='361.5,229.6 490.0,229.6 500.0,305.0' fill='none' stroke='#bdbdbd' stroke-width='1'/>
+<text x='504.0' y='309.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='600' fill='#191919'>unsloth UD</text>
+<polyline points='407.8,244.3 490.0,244.3 500.0,320.0' fill='none' stroke='#bdbdbd' stroke-width='1'/>
+<text x='504.0' y='324.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='600' fill='#191919'>ik_llama.cpp KT</text>
+<polyline points='441.0,267.8 490.0,267.8 500.0,335.0' fill='none' stroke='#ececec' stroke-width='1'/>
+<text x='504.0' y='339.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='400' fill='#666666'>ik KS</text>
+<text x='90' y='421' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='15' font-weight='600' fill='#191919'>Chat text</text>
+<line x1='90' x2='490' y1='735.0' y2='735.0' stroke='#ececec' stroke-width='1'/>
+<text x='82' y='739.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='end'>0.01</text>
+<line x1='90' x2='490' y1='681.8' y2='681.8' stroke='#ececec' stroke-width='1'/>
+<text x='82' y='685.8' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='end'>0.02</text>
+<line x1='90' x2='490' y1='611.6' y2='611.6' stroke='#ececec' stroke-width='1'/>
+<text x='82' y='615.6' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='end'>0.05</text>
+<line x1='90' x2='490' y1='558.4' y2='558.4' stroke='#ececec' stroke-width='1'/>
+<text x='82' y='562.4' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='end'>0.1</text>
+<line x1='90' x2='490' y1='505.3' y2='505.3' stroke='#ececec' stroke-width='1'/>
+<text x='82' y='509.3' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='end'>0.2</text>
+<line x1='90' x2='490' y1='435.0' y2='435.0' stroke='#ececec' stroke-width='1'/>
+<text x='82' y='439.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='end'>0.5</text>
+<line x1='90.0' x2='90.0' y1='735' y2='740' stroke='#bdbdbd'/>
+<text x='90.0' y='755' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='middle'>2</text>
+<line x1='156.7' x2='156.7' y1='735' y2='740' stroke='#bdbdbd'/>
+<text x='156.7' y='755' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='middle'>2.5</text>
+<line x1='223.3' x2='223.3' y1='735' y2='740' stroke='#bdbdbd'/>
+<text x='223.3' y='755' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='middle'>3</text>
+<line x1='290.0' x2='290.0' y1='735' y2='740' stroke='#bdbdbd'/>
+<text x='290.0' y='755' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='middle'>3.5</text>
+<line x1='356.7' x2='356.7' y1='735' y2='740' stroke='#bdbdbd'/>
+<text x='356.7' y='755' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='middle'>4</text>
+<line x1='423.3' x2='423.3' y1='735' y2='740' stroke='#bdbdbd'/>
+<text x='423.3' y='755' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='middle'>4.5</text>
+<line x1='490.0' x2='490.0' y1='735' y2='740' stroke='#bdbdbd'/>
+<text x='490.0' y='755' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='middle'>5</text>
+<line x1='90' x2='490' y1='735' y2='735' stroke='#bdbdbd'/>
+<text x='290.0' y='777' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='middle'>Bits per weight (whole text model, embedding included)</text>
+<text transform='translate(38,585.0) rotate(-90)' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666' text-anchor='middle'>KL from full model (log scale, lower is better)</text>
+<path d='M313.3,522.0 L383.3,545.7 L453.2,590.7' fill='none' stroke='#b9b9b9' stroke-width='1.25' stroke-linejoin='round' stroke-dasharray='6 4'/>
+<circle cx='313.3' cy='522.0' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<circle cx='383.3' cy='545.7' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<circle cx='453.2' cy='590.7' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<path d='M313.3,509.5 L378.3,524.4 L453.2,626.5' fill='none' stroke='#b9b9b9' stroke-width='1.25' stroke-linejoin='round' stroke-dasharray='6 4'/>
+<circle cx='313.3' cy='509.5' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<circle cx='378.3' cy='524.4' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<circle cx='453.2' cy='626.5' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<path d='M157.2,472.4 L285.9,594.4 L435.0,704.4' fill='none' stroke='#b9b9b9' stroke-width='1.25' stroke-linejoin='round' stroke-dasharray='6 4'/>
+<circle cx='157.2' cy='472.4' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<circle cx='285.9' cy='594.4' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<circle cx='435.0' cy='704.4' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<path d='M182.6,479.6 L191.3,480.0 L325.8,596.2 L431.5,627.4' fill='none' stroke='#b9b9b9' stroke-width='1.25' stroke-linejoin='round' stroke-dasharray='6 4'/>
+<circle cx='182.6' cy='479.6' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<circle cx='191.3' cy='480.0' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<circle cx='325.8' cy='596.2' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<circle cx='431.5' cy='627.4' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<path d='M224.8,502.8 L288.0,543.6 L351.4,618.3' fill='none' stroke='#b9b9b9' stroke-width='1.25' stroke-linejoin='round'/>
+<circle cx='224.8' cy='502.8' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<circle cx='288.0' cy='543.6' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<circle cx='351.4' cy='618.3' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<path d='M179.8,467.2 L205.1,523.3 L230.4,544.3 L338.3,632.9' fill='none' stroke='#b9b9b9' stroke-width='1.25' stroke-linejoin='round'/>
+<circle cx='179.8' cy='467.2' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<circle cx='205.1' cy='523.3' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<circle cx='230.4' cy='544.3' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<circle cx='338.3' cy='632.9' r='3' fill='#b9b9b9' stroke='#ffffff' stroke-width='2'/>
+<path d='M173.5,519.5 L208.3,548.0 L312.9,633.1' fill='none' stroke='#ee7fac' stroke-width='2.25' stroke-linejoin='round' stroke-dasharray='6 4'/>
+<circle cx='173.5' cy='519.5' r='4.5' fill='#ee7fac' stroke='#ffffff' stroke-width='2'/>
+<circle cx='208.3' cy='548.0' r='4.5' fill='#ee7fac' stroke='#ffffff' stroke-width='2'/>
+<circle cx='312.9' cy='633.1' r='4.5' fill='#ee7fac' stroke='#ffffff' stroke-width='2'/>
+<path d='M122.8,506.6 L173.5,541.3 L222.4,578.2 L263.5,588.8 L355.5,656.6' fill='none' stroke='#6a4ce2' stroke-width='2.25' stroke-linejoin='round' stroke-dasharray='6 4'/>
+<circle cx='122.8' cy='506.6' r='4.5' fill='#6a4ce2' stroke='#ffffff' stroke-width='2'/>
+<circle cx='173.5' cy='541.3' r='4.5' fill='#6a4ce2' stroke='#ffffff' stroke-width='2'/>
+<circle cx='222.4' cy='578.2' r='4.5' fill='#6a4ce2' stroke='#ffffff' stroke-width='2'/>
+<circle cx='263.5' cy='588.8' r='4.5' fill='#6a4ce2' stroke='#ffffff' stroke-width='2'/>
+<circle cx='355.5' cy='656.6' r='4.5' fill='#6a4ce2' stroke='#ffffff' stroke-width='2'/>
+<path d='M104.0,523.4 L174.3,578.7 L244.3,632.5' fill='none' stroke='#00b894' stroke-width='2.25' stroke-linejoin='round'/>
+<circle cx='104.0' cy='523.4' r='4.5' fill='#00b894' stroke='#ffffff' stroke-width='2'/>
+<circle cx='174.3' cy='578.7' r='4.5' fill='#00b894' stroke='#ffffff' stroke-width='2'/>
+<circle cx='244.3' cy='632.5' r='4.5' fill='#00b894' stroke='#ffffff' stroke-width='2'/>
+<path d='M170.6,506.2 L280.9,606.5 L401.8,684.8' fill='none' stroke='#f47230' stroke-width='2.25' stroke-linejoin='round'/>
+<circle cx='170.6' cy='506.2' r='4.5' fill='#f47230' stroke='#ffffff' stroke-width='2'/>
+<circle cx='280.9' cy='606.5' r='4.5' fill='#f47230' stroke='#ffffff' stroke-width='2'/>
+<circle cx='401.8' cy='684.8' r='4.5' fill='#f47230' stroke='#ffffff' stroke-width='2'/>
+<path d='M170.1,500.6 L205.1,536.3 L230.4,573.5 L338.3,651.2' fill='none' stroke='#257de0' stroke-width='2.25' stroke-linejoin='round'/>
+<circle cx='170.1' cy='500.6' r='4.5' fill='#257de0' stroke='#ffffff' stroke-width='2'/>
+<circle cx='205.1' cy='536.3' r='4.5' fill='#257de0' stroke='#ffffff' stroke-width='2'/>
+<circle cx='230.4' cy='573.5' r='4.5' fill='#257de0' stroke='#ffffff' stroke-width='2'/>
+<circle cx='338.3' cy='651.2' r='4.5' fill='#257de0' stroke='#ffffff' stroke-width='2'/>
+<polyline points='459.2,590.7 490.0,590.7 500.0,572.4' fill='none' stroke='#ececec' stroke-width='1'/>
+<text x='504.0' y='576.4' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='400' fill='#666666'>MLX DWQ</text>
+<polyline points='357.4,618.3 490.0,618.3 500.0,600.0' fill='none' stroke='#ececec' stroke-width='1'/>
+<text x='504.0' y='604.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='400' fill='#666666'>EXL3 plain</text>
+<polyline points='459.2,626.5 490.0,626.5 500.0,615.0' fill='none' stroke='#ececec' stroke-width='1'/>
+<text x='504.0' y='619.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='400' fill='#666666'>MLX</text>
+<polyline points='437.5,627.4 490.0,627.4 500.0,630.0' fill='none' stroke='#ececec' stroke-width='1'/>
+<text x='504.0' y='634.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='400' fill='#666666'>bartowski</text>
+<polyline points='250.3,632.5 490.0,632.5 500.0,645.0' fill='none' stroke='#bdbdbd' stroke-width='1'/>
+<text x='504.0' y='649.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='600' fill='#191919'>NariQ</text>
+<polyline points='344.3,632.9 490.0,632.9 500.0,660.0' fill='none' stroke='#ececec' stroke-width='1'/>
+<text x='504.0' y='664.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='400' fill='#666666'>EXL3 SC</text>
+<polyline points='318.9,633.1 490.0,633.1 500.0,675.0' fill='none' stroke='#bdbdbd' stroke-width='1'/>
+<text x='504.0' y='679.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='600' fill='#191919'>GSQ-RCO</text>
+<polyline points='344.3,651.2 490.0,651.2 500.0,690.0' fill='none' stroke='#bdbdbd' stroke-width='1'/>
+<text x='504.0' y='694.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='600' fill='#191919'>EXL3 (turboderp SCP)</text>
+<polyline points='361.5,656.6 490.0,656.6 500.0,705.0' fill='none' stroke='#bdbdbd' stroke-width='1'/>
+<text x='504.0' y='709.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='600' fill='#191919'>unsloth UD</text>
+<polyline points='407.8,684.8 490.0,684.8 500.0,720.0' fill='none' stroke='#bdbdbd' stroke-width='1'/>
+<text x='504.0' y='724.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='600' fill='#191919'>ik_llama.cpp KT</text>
+<polyline points='441.0,704.4 490.0,704.4 500.0,735.0' fill='none' stroke='#ececec' stroke-width='1'/>
+<text x='504.0' y='739.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='400' fill='#666666'>ik KS</text>
+<text x='20' y='838' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666'>Qwen3.8-27B. Solid lines are trellis formats, dashed are not. Off the chart: the 2-bit</text>
+<text x='20' y='856' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' fill='#666666'>MLX (KL 1.46 / 1.70) and MLX DWQ (0.82 / 0.91) files.</text>
 </svg>
