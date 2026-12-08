@@ -223,12 +223,15 @@ inside one current toolkit.
 
 ## A note on EXL3
 
-EXL3 is the best-known trellis format, so its line in Figure 1 deserves a sentence: it trails the best files by about
-half a bit per weight at both 2.7 and 3.8 bits. That is mostly not the trellis. EXL3 files store the embedding
-table, the lookup that turns each token into its first vector, at 16 bits by default: 2.37 GiB on this model, where
-the GGUF files here use 0.2 to 0.7 GiB. Storing one EXL3 file's table in 8 bits saved 1.18 GiB at almost no cost in
-KL, and with that saving EXL3 trails the best files by only about 0.1 bits per weight. exllamav3 can already quantize
-the table (`--embed_bits`); the published files just don't.
+EXL3 is the best-known trellis format, so its line in Figure 1 needs a word. To reach the same quality as the best
+GGUF files, an EXL3 file needs about half a bit per weight more, at both 2.7 and 3.8 bits per weight.
+
+Most of that extra half bit has nothing to do with the trellis. Every model has an embedding table, the lookup that
+turns each token into its first vector. Published EXL3 files keep it at full 16-bit precision, which is 2.37 GiB on
+this model. The GGUF files shrink it to between 0.2 and 0.7 GiB. One EXL3 file in the test was also built with an
+8-bit table: it was 1.18 GiB smaller, and its KL did not change. If every EXL3 file were 1.18 GiB smaller, EXL3 would
+need only about 0.1 bits per weight more than the best GGUF files. exllamav3 has an option for this (`--embed_bits`);
+the published files don't use it.
 
 ## What this does and doesn't show
 
