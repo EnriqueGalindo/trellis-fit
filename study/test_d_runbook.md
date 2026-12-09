@@ -145,6 +145,8 @@ Record the build with `$L run` (so its time is counted) and the patch with a not
 
 ## D4. Port an architecture to MLXL3, time-boxed at 16 hours
 
+> **Not run** (deviations log, 2026-12-09): after test A, condition 1 fails, so D4 can no longer change the outcome. Kept here for the record.
+
 The case, by a fixed rule: the most-liked architecture in test C's list that MLXL3 lacks, has a model of at least
 100B parameters, and has a published EXL3 quant that fits the Air. Only `hy_v3` qualifies (Hy3, 299B; Hy-Memory-30B-A3B,
 EXL3 4.08 bpw). It is a comparatively easy architecture (exllamav3 needs 226 lines for it against 576 for Qwen 3.5),

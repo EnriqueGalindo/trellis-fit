@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """Test B of study/PROTOCOL.md: speed and memory through each engine's server.
 
-  speed_b.py run [--machine air|m5max|m3ultra|studio] [--only ID,...] [--cooldown 90] [--reps 3]
+  speed_b.py run [--machine air|m5max|m3ultra|studio] [--only ID,...] [--deciding] [--skip-done] [--cooldown 90] [--reps 3]
+  speed_b.py deciding
   speed_b.py table
+
+The rows the main-stack rule ranks on (`speed_b.py deciding`) run first: --deciding runs only those, --skip-done
+leaves out rows this machine already has in the results file, so the rest can run over later nights.
 
 Rows come from study/a_manifest.json (the ids in B_ROWS), plus the outer-loop pair (LFM2.5-1.2B in MLXL3 and in
 mlx-lm, both about 4 bits; made with each stack's own converter, see test D). Each row:
@@ -25,6 +29,7 @@ Results go to study/results/b_speed.jsonl (one line per row, per machine); `tabl
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import os
 import re
@@ -49,6 +54,25 @@ B_ROWS = ["exl3-2.00", "gguf-IQ2_XXS", "mlx-2bit", "ik-IQ2_KT",
           "exl3-3.00", "gguf-IQ3_XXS", "gsq-IQ3_S", "mlx-3bit", "mlx-dwq-3", "ik-IQ3_KS", "nariq-3.0",
           "exl3-4.00", "gguf-Q4_K_M", "mlx-4bit", "ik-IQ4_KT",
           "exl3-6.00", "gguf-Q8_0", "mlx-8bit"]
+# Main-stack step 3 (PROTOCOL.md, decision rule): each stack kept after step 1 (access) is ranked at its test B
+# row whose WikiText KL is nearest the q3 anchor's. Test C kept llama.cpp (30 of 30) and mlx-lm (28); MLXL3 (9) is
+# out. Each stack is identified by its runtime in the manifest, so ik_llama.cpp and the NariQ fork are not llama.cpp.
+ANCHOR = "gguf-IQ3_XXS"
+KEPT = {"llama.cpp": "llama", "mlx-lm": "mlx"}
+
+
+def deciding_rows() -> dict[str, str]:
+    """Stack -> the B row nearest the anchor's WikiText KL, from test A's per-row results (controls left out)."""
+    with open(HERE / "results" / "test_a_quality_points.csv", newline="") as f:
+        pts = {r["id"]: r for r in csv.DictReader(f)}
+    target = float(pts[ANCHOR]["wiki"])
+    out = {}
+    for stack, runtime in KEPT.items():
+        cands = [i for i in B_ROWS if i in pts and pts[i]["runtime"] == runtime and pts[i]["control"] != "True"]
+        out[stack] = min(cands, key=lambda i: abs(float(pts[i]["wiki"]) - target))
+    return out
+
+
 # llama.cpp-family servers: weights resident (mmap off) so memory compares with MLX engines (review R1 M5), and the
 # settings that change speed pinned, not left to each build's defaults (round-two review, R2 item 8): flash attention
 # on, f16 KV cache, batch 2048 / micro-batch 512. Flag spellings differ between mainline and ik_llama.cpp.
@@ -82,7 +106,8 @@ OVERHEAD = [
 ]
 
 
-def rows(machine: str | None, only: str | None, rows_file: Path | None = None) -> list[dict]:
+def rows(machine: str | None, only: str | None, rows_file: Path | None = None, deciding: bool = False,
+         skip_done: bool = False) -> list[dict]:
     if rows_file:  # test F and other studies pass their own rows: id, runtime, abs_path
         rs = json.loads(rows_file.read_text())
         if only:
@@ -90,7 +115,9 @@ def rows(machine: str | None, only: str | None, rows_file: Path | None = None) -
         return rs
     man = json.loads((HERE / "a_manifest.json").read_text())
     by_id = {r["id"]: r for r in man["rows"]}
-    rs = [by_id[i] for i in B_ROWS] + OVERHEAD
+    first = list(deciding_rows().values())
+    ids = first if deciding else first + [i for i in B_ROWS if i not in first]
+    rs = [by_id[i] for i in ids] + ([] if deciding else OVERHEAD)
     models = (ROOT / man["models_dir"]).resolve()
     for r in rs:
         r["abs_path"] = str(models / r["path"])
@@ -99,6 +126,13 @@ def rows(machine: str | None, only: str | None, rows_file: Path | None = None) -
     if only:
         keep = set(only.split(","))
         rs = [r for r in rs if r["id"] in keep]
+    if skip_done and OUT.exists():
+        done = set()
+        for line in OUT.read_text().splitlines():
+            r = json.loads(line)
+            if r["machine"] == (machine or platform.node()):
+                done.add(r["id"])
+        rs = [r for r in rs if r["id"] not in done]
     return rs
 
 
@@ -174,7 +208,7 @@ def run(a) -> int:
     import task_gate as G
     G.CTX = 40960
     os.environ.setdefault("MLXL3_ALLOCATOR_CACHE_MIB", "512")
-    for row in rows(a.machine, a.only, a.rows_file):
+    for row in rows(a.machine, a.only, a.rows_file, a.deciding, a.skip_done):
         if not Path(row["abs_path"]).exists():
             print(f"-- {row['id']}: not downloaded")
             continue
@@ -270,9 +304,11 @@ def table() -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("step", choices=("run", "table"))
+    ap.add_argument("step", choices=("run", "deciding", "table"))
     ap.add_argument("--machine", choices=("air", "m5max", "m3ultra", "studio"))
     ap.add_argument("--only")
+    ap.add_argument("--deciding", action="store_true", help="run only the rows the main-stack rule ranks on")
+    ap.add_argument("--skip-done", action="store_true", help="leave out rows this machine already has in --out")
     ap.add_argument("--rows-file", type=Path, help="JSON list of rows (id, runtime, abs_path) instead of B_ROWS")
     ap.add_argument("--out", type=Path, help="results file (default study/results/b_speed.jsonl)")
     ap.add_argument("--cooldown", type=int, default=90)
@@ -280,6 +316,12 @@ def main() -> int:
     a = ap.parse_args()
     global OUT
     OUT = a.out or OUT
+    if a.step == "deciding":
+        target = next(r for r in csv.DictReader(open(HERE / "results" / "test_a_quality_points.csv")) if r["id"] == ANCHOR)
+        print(f"anchor {ANCHOR}: WikiText KL {float(target['wiki']):.4f}")
+        for stack, rid in deciding_rows().items():
+            print(f"  {stack}: {rid}")
+        return 0
     return run(a) if a.step == "run" else table()
 
 
