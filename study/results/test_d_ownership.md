@@ -1,0 +1,53 @@
+# Test D: ownership tasks on the Air
+
+From `study/results/d_ownership.jsonl` (`python3 study/ownership.py summary`). Run on the 32 GB MacBook Air on
+2026-12-08 and 2026-12-10, with models on the NFS share (`../models`). D4 is not run (deviations log, 2026-12-09).
+D1b is not run: its 67 GB bf16 source does not fit the 51 GiB left on the share or the 27 GB free on the Air.
+
+| Stack | Task | Result | Command time (min) | Hand work (min) | Lines written | Peak memory (GiB) |
+|---|---|---|---|---|---|---|
+| mlx | D1 | failed | 4.8 | 2 | 0 | 6.73 |
+| mlx | D2 | done | 31.3 | 3 | 92 | 20.85 |
+| mlx | D3 | done | 1.0 | 0 | 0 | 5.34 |
+| llama.cpp | D1 | done | 46.8 | 2 | 0 | 15.22 |
+| llama.cpp | D2 | done | 12.0 | 1 | 70 | 16.35 |
+| llama.cpp | D3 | done | 24.4 | 0 | 0 | 8.22 |
+| ik_llama.cpp | D1 | failed | 0.0 | 0 | 0 | 0.14 |
+| ik_llama.cpp | D3 | not-possible | 0.0 | 0 | 0 | 0.17 |
+| mlxl3 | D1 | not-possible | 0.0 | 0 | 0 |  |
+| mlxl3 | D2 | done | 7.4 | 0 | 66 | 17.79 |
+| mlxl3 | D3 | done | 1.3 | 0 | 450 | 8.04 |
+
+Engine versions: llama.cpp `779b413a6` (2026-11-30); ik_llama.cpp `9513b3d4` (2026-11-12); MLX 0.32.4 and mlx-lm
+0.32.2; MLXL3 2.0.39 at `f8cb3ff4` (fork branch `fix/qwen35-config-layout`), backend mlx. Hand-work minutes and
+lines for the two D2 scripts (`study/d2_mlx_q8emb.py`, `study/d2_gguf_q8emb.py`) are Claude's wall clock and
+Claude's code.
+
+**mlx.** D1 is the only failure among the deciding rows, and its cause is not known. `mlx_lm.convert` quantized
+Qwen3.8-27B (4.501 bpw) and then failed twice with a Metal GPU timeout while saving the first shard, at the same
+point (143 s, 6.73 GiB), once with Firefox busy and once with the Air otherwise idle. A guess, not tested: the
+quantization runs lazily at save time and reads the bf16 source over NFS inside one GPU command buffer. A local
+copy of the source did not fit on the Air. D2 has no command: the script had to write the embedding at the
+safetensors level, because `mlx_lm.load` drops the vision tower, so saving through mlx-lm would not keep the other
+tensors as published. Its first check, `mx.array_equal` on the GPU, reported a difference in a shard that was
+byte-identical to the published one; a CPU byte comparison replaced it. D3 needed nothing.
+
+**llama.cpp.** Everything ran with llama.cpp's own tools, but two things were not obvious. The converter's Python
+dependencies (torch, gguf) were on no Python on the Air, so D1 started with a venv and llama.cpp's own requirements
+file. In D2, `llama-quantize --token-embedding-type q8_0 ... COPY` exits 0 but ignores the flag: only a full dump of
+the output shows that `token_embd` is still IQ2_XXS. A 70-line gguf-py script, based on gguf-py's own
+`gguf_new_metadata.py`, worked first time. D1 is the slowest row (47 min), almost all of it writing 54 GB of bf16
+GGUF over NFS at about 30 MB/s. D3 needed nothing: the converter reads the moved `partial_rotary_factor` and treats
+the missing `tie_word_embeddings` as untied.
+
+**ik_llama.cpp.** Its own converter at `9513b3d4` has no class for `Qwen3_5ForConditionalGeneration`, so both D1
+and D3 stop in under a second, and D3 is not meaningful (the unmodified checkpoint fails the same way). The runbook's
+second D1 step, IQ4_KT from bartowski's published bf16 GGUF, was not run: that file was deleted with `../models/gguf/`
+to make room for D1, and fetching it again did not fit.
+
+**mlxl3.** The rows that are done are done because of fork changes made before this test, and the line counts are
+those changes: 66 lines for the 8-bit embedding loader (D2, `ae635de2`) and 450 lines of engine source for the
+config layout (D3, `f8cb3ff4`; 657 with tests and a fixture). Upstream `4b095ea8` refuses the D3 layout. The minutes
+for both changes were not recorded. D2 also used the existing 81-line `eval/embed_q8.py`, not counted. D1 is not
+possible: Quantization Studio has no EXL3 conversion adapter for `qwen3_5`; this was read from the app's backend
+probe, not from its window, and no PonyExl3 converter was found on the Air.
