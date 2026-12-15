@@ -6,7 +6,7 @@ D1b is not run: its 67 GB bf16 source does not fit the 51 GiB left on the share 
 
 | Stack | Task | Result | Command time (min) | Hand work (min) | Lines written | Peak memory (GiB) |
 |---|---|---|---|---|---|---|
-| mlx | D1 | failed | 4.8 | 2 | 0 | 6.73 |
+| mlx | D1 | failed | 6.6 | 2 | 0 | 6.74 |
 | mlx | D2 | done | 31.3 | 3 | 92 | 20.85 |
 | mlx | D3 | done | 1.0 | 0 | 0 | 5.34 |
 | llama.cpp | D1 | done | 46.8 | 2 | 0 | 15.22 |
@@ -31,6 +31,13 @@ copy of the source did not fit on the Air. D2 has no command: the script had to 
 safetensors level, because `mlx_lm.load` drops the vision tower, so saving through mlx-lm would not keep the other
 tensors as published. Its first check, `mx.array_equal` on the GPU, reported a difference in a shard that was
 byte-identical to the published one; a CPU byte comparison replaced it. D3 needed nothing.
+
+The D1 retry (deviations log, 2026-12-15) failed the same way. It ran once on the Air on 2026-12-15, with the
+same command and versions, and with the source and output on local disk. The only local disk with room was a USB
+flash drive (SanDisk, exFAT, about 32 MB/s measured write), not an SSD. Quantizing finished, then
+`mx.save_safetensors` hit the Metal GPU timeout on the first shard after 107 s, at 6.74 GiB, with no output. This
+rules out NFS itself as the cause. It does not rule out slow storage, because the drive is not an SSD. Under the
+rule fixed beforehand, mlx-lm's D1 stays failed. The row's 6.6 min adds all three runs.
 
 **llama.cpp.** Everything ran with llama.cpp's own tools, but two things were not obvious. The converter's Python
 dependencies (torch, gguf) were on no Python on the Air, so D1 started with a venv and llama.cpp's own requirements
