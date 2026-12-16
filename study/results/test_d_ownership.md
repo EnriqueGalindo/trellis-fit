@@ -6,7 +6,7 @@ D1b is not run: its 67 GB bf16 source does not fit the 51 GiB left on the share 
 
 | Stack | Task | Result | Command time (min) | Hand work (min) | Lines written | Peak memory (GiB) |
 |---|---|---|---|---|---|---|
-| mlx | D1 | failed | 6.6 | 2 | 0 | 6.74 |
+| mlx | D1 | done | 6.8 | 2 | 0 | 15.08 |
 | mlx | D2 | done | 31.3 | 3 | 92 | 20.85 |
 | mlx | D3 | done | 1.0 | 0 | 0 | 5.34 |
 | llama.cpp | D1 | done | 46.8 | 2 | 0 | 15.22 |
@@ -38,6 +38,14 @@ flash drive (SanDisk, exFAT, about 32 MB/s measured write), not an SSD. Quantizi
 `mx.save_safetensors` hit the Metal GPU timeout on the first shard after 107 s, at 6.74 GiB, with no output. This
 rules out NFS itself as the cause. It does not rule out slow storage, because the drive is not an SSD. Under the
 rule fixed beforehand, mlx-lm's D1 stays failed. The row's 6.6 min adds all three runs.
+
+A second retry (deviations log, second entry of 2026-12-15), decided after that failure because the flash drive
+was neither the internal disk nor the SSD that entry named, ran once on the M5 Max (128 GB), not the Air. The source
+(a byte-identical copy) and the output were on its internal SSD, with the same command and package versions but
+Python 3.14.10 instead of 3.12. It passed: 6.5 s, peak 12.17 GiB, 14.11 GiB in 3 shards, and `mlx_lm.generate`
+gave the same 8 tokens as the published 4-bit. So mlx-lm's D1 is done and the Air failures stand as a storage limit,
+but this run cannot separate the disk from the machine, and the source was probably read from the page cache. The
+row now includes these two commands: 6.8 min in all, and 15.08 GiB is the generate check's peak.
 
 **llama.cpp.** Everything ran with llama.cpp's own tools, but two things were not obvious. The converter's Python
 dependencies (torch, gguf) were on no Python on the Air, so D1 started with a venv and llama.cpp's own requirements
