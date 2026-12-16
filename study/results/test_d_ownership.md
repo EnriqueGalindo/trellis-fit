@@ -43,9 +43,17 @@ A second retry (deviations log, second entry of 2026-12-15), decided after that 
 was neither the internal disk nor the SSD that entry named, ran once on the M5 Max (128 GB), not the Air. The source
 (a byte-identical copy) and the output were on its internal SSD, with the same command and package versions but
 Python 3.14.10 instead of 3.12. It passed: 6.5 s, peak 12.17 GiB, 14.11 GiB in 3 shards, and `mlx_lm.generate`
-gave the same 8 tokens as the published 4-bit. So mlx-lm's D1 is done and the Air failures stand as a storage limit,
-but this run cannot separate the disk from the machine, and the source was probably read from the page cache. The
-row now includes these two commands: 6.8 min in all, and 15.08 GiB is the generate check's peak.
+gave the same 8 tokens as the published 4-bit. So mlx-lm's D1 is done. The row now includes these two commands:
+6.8 min in all, and 15.08 GiB is the generate check's peak.
+
+What the four runs show, and what they do not. The entries in the deviations log call the Air failures a storage
+limit; the runs do not establish that. In all three failures the 54 GB bf16 source was larger than the Air's 32 GB
+of memory, so the save had to read it from storage (NFS, then the flash drive) during GPU work. On the M5 Max the
+source was probably already in memory (the page cache, after the copy and the check), and the convert took 6.5 s.
+So the runs fit "mlx-lm's convert fails when the source does not fit in memory" at least as well as "fails on slow
+storage", and they do not show that fast local storage alone avoids the timeout. D1b, which asks exactly this
+(a source larger than memory), was not run. On the 256 GB Studio, a model whose bf16 weights exceed 256 GB is the
+Air's case at a larger scale.
 
 **llama.cpp.** Everything ran with llama.cpp's own tools, but two things were not obvious. The converter's Python
 dependencies (torch, gguf) were on no Python on the Air, so D1 started with a venv and llama.cpp's own requirements
