@@ -55,6 +55,11 @@ storage", and they do not show that fast local storage alone avoids the timeout.
 (a source larger than memory), was not run. On the 256 GB Studio, a model whose bf16 weights exceed 256 GB is the
 Air's case at a larger scale.
 
+A replication on the 256 GB M3 Ultra Mac Studio (`meatloafs-Mac-Studio.local`, macOS 26.6.2, Python 3.14.11,
+same MLX 0.32.4 and mlx-lm 0.32.2, internal NVMe SSD) on 2026-12-30 passed the same way: **13.38 s** wall clock,
+peak footprint **12.20 GiB**, 0 swaps, 14 GiB written across 3 shards (4.501 bpw), and `mlx_lm.generate` answered
+coherently at 42.32 tok/s (15.50 GB peak). As on the M5 Max, the 52 GiB source fits comfortably in unified memory.
+
 **llama.cpp.** Everything ran with llama.cpp's own tools, but two things were not obvious. The converter's Python
 dependencies (torch, gguf) were on no Python on the Air, so D1 started with a venv and llama.cpp's own requirements
 file. In D2, `llama-quantize --token-embedding-type q8_0 ... COPY` exits 0 but ignores the flag: only a full dump of

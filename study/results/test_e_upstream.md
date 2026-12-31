@@ -34,3 +34,18 @@ or coverage note under `docs/`, which is why docs touch 85%.
   area your contributions would need to reach for test E1's headroom to be worth anything.
 - **The quantizer gets little attention:** 10 commits in three months, consistent with conversion on the Mac
   covering only LFM2, LFM2-MoE and Ling (test C).
+
+## Part two: PR and issue timings (`upstream_record.py timings`, 2026-12-30)
+
+Run on a machine logged in to `gh` as `EnriqueGalindo`.
+
+| Item | State | Merged | First response (d) | Done / merged (d) | Title |
+| --- | --- | --- | ---: | ---: | --- |
+| PR #198 | closed | yes | — | 0.20 | Keep `reasoning_content` and accept empty `tool_calls` in chat completions |
+| PR #222 | closed | yes | — | 1.24 | Accept `chat_template_kwargs.preserve_thinking` on `/v1/chat/completions` |
+| PR #223 | closed | yes | — | 0.20 | Accept `reasoning_effort` on `/v1/chat/completions` |
+| Issue #195 | closed | n/a | — | 0.36 | `[Bug]: /v1/chat/completions drops reasoning_content and rejects...` |
+| Issue #196 | open | n/a | 0.15 | — | `[Feature]: configurable preserve_thinking, and top_p / min_p` |
+
+- **Median days to merge (open and unmerged PRs included):** **0.2 d** (**3 of 3 merged**).
+- Easily meets Condition 4's ≤14-day threshold, though Test A failed Condition 1 so the overall trellis outcome remains `(iv)`.
