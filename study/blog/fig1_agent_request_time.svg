@@ -1,0 +1,71 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='820' height='506' viewBox='0 0 820 506'>
+<rect width='820' height='506' fill='#ffffff'/>
+<text x='140' y='26' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='15' font-weight='600' fill='#191919'>Modeled agent request time (32k prompt + 1k reply, M3 Ultra, lower is better)</text>
+<text x='140' y='44' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11' fill='#666666'>17 of 18 B_ROWS across five pinned engines on Qwen3.8-27B (40,960 context, greedy)</text>
+<line x1='140.0' x2='140.0' y1='56' y2='458' stroke='#ececec' stroke-width='1'/>
+<text x='140.0' y='476' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>0s</text>
+<line x1='230.0' x2='230.0' y1='56' y2='458' stroke='#ececec' stroke-width='1'/>
+<text x='230.0' y='476' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>150s</text>
+<line x1='320.0' x2='320.0' y1='56' y2='458' stroke='#ececec' stroke-width='1'/>
+<text x='320.0' y='476' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>300s</text>
+<line x1='410.0' x2='410.0' y1='56' y2='458' stroke='#ececec' stroke-width='1'/>
+<text x='410.0' y='476' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>450s</text>
+<line x1='500.0' x2='500.0' y1='56' y2='458' stroke='#ececec' stroke-width='1'/>
+<text x='500.0' y='476' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>600s</text>
+<line x1='590.0' x2='590.0' y1='56' y2='458' stroke='#ececec' stroke-width='1'/>
+<text x='590.0' y='476' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>750s</text>
+<line x1='680.0' x2='680.0' y1='56' y2='458' stroke='#ececec' stroke-width='1'/>
+<text x='680.0' y='476' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>900s</text>
+<text x='132' y='69' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11.5' font-weight='400' fill='#191919' text-anchor='end'>mlx-2bit</text>
+<rect x='140' y='56' width='63.2' height='18' rx='2' fill='#257de0'/>
+<text x='209.2' y='69' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11' font-weight='400' fill='#666666'>105.3s (mlx-lm)</text>
+<text x='132' y='93' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11.5' font-weight='400' fill='#191919' text-anchor='end'>mlx-3bit</text>
+<rect x='140' y='80' width='65.9' height='18' rx='2' fill='#257de0'/>
+<text x='211.9' y='93' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11' font-weight='400' fill='#666666'>109.9s (mlx-lm)</text>
+<text x='132' y='117' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11.5' font-weight='600' fill='#191919' text-anchor='end'>mlx-4bit *</text>
+<rect x='140' y='104' width='67.7' height='18' rx='2' fill='#257de0'/>
+<text x='213.7' y='117' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11' font-weight='600' fill='#666666'>112.8s (mlx-lm)</text>
+<text x='132' y='141' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11.5' font-weight='400' fill='#191919' text-anchor='end'>gguf-IQ2_XXS</text>
+<rect x='140' y='128' width='71.3' height='18' rx='2' fill='#6a4ce2'/>
+<text x='217.3' y='141' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11' font-weight='400' fill='#666666'>118.8s (llama.cpp)</text>
+<text x='132' y='165' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11.5' font-weight='600' fill='#191919' text-anchor='end'>gguf-IQ3_XXS *</text>
+<rect x='140' y='152' width='71.6' height='18' rx='2' fill='#6a4ce2'/>
+<text x='217.6' y='165' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11' font-weight='600' fill='#666666'>119.4s (llama.cpp)</text>
+<text x='132' y='189' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11.5' font-weight='400' fill='#191919' text-anchor='end'>gsq-IQ3_S</text>
+<rect x='140' y='176' width='72.0' height='18' rx='2' fill='#6a4ce2'/>
+<text x='218.0' y='189' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11' font-weight='400' fill='#666666'>120.0s (llama.cpp)</text>
+<text x='132' y='213' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11.5' font-weight='400' fill='#191919' text-anchor='end'>gguf-Q4_K_M</text>
+<rect x='140' y='200' width='74.0' height='18' rx='2' fill='#6a4ce2'/>
+<text x='220.0' y='213' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11' font-weight='400' fill='#666666'>123.3s (llama.cpp)</text>
+<text x='132' y='237' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11.5' font-weight='400' fill='#191919' text-anchor='end'>mlx-8bit</text>
+<rect x='140' y='224' width='79.0' height='18' rx='2' fill='#257de0'/>
+<text x='225.0' y='237' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11' font-weight='400' fill='#666666'>131.6s (mlx-lm)</text>
+<text x='132' y='261' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11.5' font-weight='400' fill='#191919' text-anchor='end'>gguf-Q8_0</text>
+<rect x='140' y='248' width='79.9' height='18' rx='2' fill='#6a4ce2'/>
+<text x='225.9' y='261' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11' font-weight='400' fill='#666666'>133.2s (llama.cpp)</text>
+<text x='132' y='285' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11.5' font-weight='400' fill='#191919' text-anchor='end'>nariq-3.0</text>
+<rect x='140' y='272' width='272.6' height='18' rx='2' fill='#00b894'/>
+<text x='418.6' y='285' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11' font-weight='400' fill='#666666'>454.4s (nari-llama.cpp)</text>
+<text x='132' y='309' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11.5' font-weight='400' fill='#191919' text-anchor='end'>ik-IQ3_KS</text>
+<rect x='140' y='296' width='364.7' height='18' rx='2' fill='#f47230'/>
+<text x='510.7' y='309' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11' font-weight='400' fill='#666666'>607.9s (ik_llama.cpp)</text>
+<text x='132' y='333' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11.5' font-weight='400' fill='#191919' text-anchor='end'>exl3-4.00</text>
+<rect x='140' y='320' width='405.9' height='18' rx='2' fill='#ee7fac'/>
+<text x='551.9' y='333' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11' font-weight='400' fill='#666666'>676.5s (MLXL3)</text>
+<text x='132' y='357' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11.5' font-weight='400' fill='#191919' text-anchor='end'>ik-IQ2_KT</text>
+<rect x='140' y='344' width='406.0' height='18' rx='2' fill='#f47230'/>
+<text x='552.0' y='357' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11' font-weight='400' fill='#666666'>676.6s (ik_llama.cpp)</text>
+<text x='132' y='381' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11.5' font-weight='400' fill='#191919' text-anchor='end'>exl3-2.00</text>
+<rect x='140' y='368' width='414.8' height='18' rx='2' fill='#ee7fac'/>
+<text x='560.8' y='381' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11' font-weight='400' fill='#666666'>691.3s (MLXL3)</text>
+<text x='132' y='405' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11.5' font-weight='400' fill='#191919' text-anchor='end'>exl3-3.00</text>
+<rect x='140' y='392' width='427.2' height='18' rx='2' fill='#ee7fac'/>
+<text x='573.2' y='405' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11' font-weight='400' fill='#666666'>712.0s (MLXL3)</text>
+<text x='132' y='429' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11.5' font-weight='400' fill='#191919' text-anchor='end'>exl3-6.00</text>
+<rect x='140' y='416' width='435.9' height='18' rx='2' fill='#ee7fac'/>
+<text x='581.9' y='429' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11' font-weight='400' fill='#666666'>726.5s (MLXL3)</text>
+<text x='132' y='453' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11.5' font-weight='400' fill='#191919' text-anchor='end'>ik-IQ4_KT</text>
+<rect x='140' y='440' width='510.3' height='18' rx='2' fill='#f47230'/>
+<text x='656.3' y='453' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11' font-weight='400' fill='#666666'>850.5s (ik_llama.cpp)</text>
+<text x='140' y='496' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='10.5' fill='#666666'>* Deciding pair for main-stack Step 3 (matched near q3 anchor KL = 0.0875)</text>
+</svg>

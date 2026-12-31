@@ -1,0 +1,62 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='760' height='290' viewBox='0 0 760 290'>
+<rect width='760' height='290' fill='#ffffff'/>
+<text x='64' y='26' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='15' font-weight='600' fill='#191919'>MLXL3 portable path flatlines across 2.0 to 6.0 bpw (M3 Ultra, 32k prompt)</text>
+<text x='64' y='44' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11' fill='#666666'>Doubling file size barely changes prefill or decode: launch/kernel-bound, not bandwidth-bound</text>
+<text x='64' y='64' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='600' fill='#191919'>32k Prefill (tok/s)</text>
+<line x1='64' x2='364' y1='242.0' y2='242.0' stroke='#ececec'/>
+<text x='58' y='246.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='10.5' fill='#666666' text-anchor='end'>0</text>
+<line x1='64' x2='364' y1='201.5' y2='201.5' stroke='#ececec'/>
+<text x='58' y='205.5' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='10.5' fill='#666666' text-anchor='end'>100</text>
+<line x1='64' x2='364' y1='161.0' y2='161.0' stroke='#ececec'/>
+<text x='58' y='165.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='10.5' fill='#666666' text-anchor='end'>200</text>
+<line x1='64' x2='364' y1='120.6' y2='120.6' stroke='#ececec'/>
+<text x='58' y='124.6' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='10.5' fill='#666666' text-anchor='end'>300</text>
+<line x1='64' x2='364' y1='80.1' y2='80.1' stroke='#ececec'/>
+<text x='58' y='84.1' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='10.5' fill='#666666' text-anchor='end'>400</text>
+<text x='91.3' y='258' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='10.5' fill='#666666' text-anchor='middle'>8 GiB</text>
+<text x='173.1' y='258' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='10.5' fill='#666666' text-anchor='middle'>14 GiB</text>
+<text x='254.9' y='258' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='10.5' fill='#666666' text-anchor='middle'>20 GiB</text>
+<text x='336.7' y='258' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='10.5' fill='#666666' text-anchor='middle'>26 GiB</text>
+<line x1='64' x2='364' y1='242' y2='242' stroke='#bdbdbd'/>
+<path d='M104.6,222.0 L143.2,222.6 L182.0,221.5 L259.1,222.9' fill='none' stroke='#ee7fac' stroke-width='2.4'/>
+<circle cx='104.6' cy='222.0' r='4' fill='#ee7fac' stroke='#ffffff' stroke-width='1.5'/>
+<circle cx='143.2' cy='222.6' r='4' fill='#ee7fac' stroke='#ffffff' stroke-width='1.5'/>
+<circle cx='182.0' cy='221.5' r='4' fill='#ee7fac' stroke='#ffffff' stroke-width='1.5'/>
+<circle cx='259.1' cy='222.9' r='4' fill='#ee7fac' stroke='#ffffff' stroke-width='1.5'/>
+<text x='265.1' y='226.9' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='10' fill='#666666'>47</text>
+<path d='M91.8,94.4 L135.5,95.0 L200.5,97.2 L346.1,92.4' fill='none' stroke='#6a4ce2' stroke-width='2.4' stroke-dasharray='5 3'/>
+<circle cx='91.8' cy='94.4' r='4' fill='#6a4ce2' stroke='#ffffff' stroke-width='1.5'/>
+<circle cx='135.5' cy='95.0' r='4' fill='#6a4ce2' stroke='#ffffff' stroke-width='1.5'/>
+<circle cx='200.5' cy='97.2' r='4' fill='#6a4ce2' stroke='#ffffff' stroke-width='1.5'/>
+<circle cx='346.1' cy='92.4' r='4' fill='#6a4ce2' stroke='#ffffff' stroke-width='1.5'/>
+<text x='352.1' y='96.4' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='10' fill='#666666'>370</text>
+<text x='416' y='64' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='12' font-weight='600' fill='#191919'>32k Decode (tok/s)</text>
+<line x1='416' x2='716' y1='242.0' y2='242.0' stroke='#ececec'/>
+<text x='410' y='246.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='10.5' fill='#666666' text-anchor='end'>0</text>
+<line x1='416' x2='716' y1='199.5' y2='199.5' stroke='#ececec'/>
+<text x='410' y='203.5' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='10.5' fill='#666666' text-anchor='end'>10</text>
+<line x1='416' x2='716' y1='157.0' y2='157.0' stroke='#ececec'/>
+<text x='410' y='161.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='10.5' fill='#666666' text-anchor='end'>20</text>
+<line x1='416' x2='716' y1='114.5' y2='114.5' stroke='#ececec'/>
+<text x='410' y='118.5' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='10.5' fill='#666666' text-anchor='end'>30</text>
+<line x1='416' x2='716' y1='72.0' y2='72.0' stroke='#ececec'/>
+<text x='410' y='76.0' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='10.5' fill='#666666' text-anchor='end'>40</text>
+<text x='443.3' y='258' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='10.5' fill='#666666' text-anchor='middle'>8 GiB</text>
+<text x='525.1' y='258' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='10.5' fill='#666666' text-anchor='middle'>14 GiB</text>
+<text x='606.9' y='258' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='10.5' fill='#666666' text-anchor='middle'>20 GiB</text>
+<text x='688.7' y='258' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='10.5' fill='#666666' text-anchor='middle'>26 GiB</text>
+<line x1='416' x2='716' y1='242' y2='242' stroke='#bdbdbd'/>
+<path d='M456.6,144.3 L495.2,148.3 L534.0,145.7 L611.1,151.7' fill='none' stroke='#ee7fac' stroke-width='2.4'/>
+<circle cx='456.6' cy='144.3' r='4' fill='#ee7fac' stroke='#ffffff' stroke-width='1.5'/>
+<circle cx='495.2' cy='148.3' r='4' fill='#ee7fac' stroke='#ffffff' stroke-width='1.5'/>
+<circle cx='534.0' cy='145.7' r='4' fill='#ee7fac' stroke='#ffffff' stroke-width='1.5'/>
+<circle cx='611.1' cy='151.7' r='4' fill='#ee7fac' stroke='#ffffff' stroke-width='1.5'/>
+<text x='617.1' y='155.7' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='10' fill='#666666'>21</text>
+<path d='M443.8,105.2 L487.5,106.4 L552.5,116.4 L698.1,150.8' fill='none' stroke='#6a4ce2' stroke-width='2.4' stroke-dasharray='5 3'/>
+<circle cx='443.8' cy='105.2' r='4' fill='#6a4ce2' stroke='#ffffff' stroke-width='1.5'/>
+<circle cx='487.5' cy='106.4' r='4' fill='#6a4ce2' stroke='#ffffff' stroke-width='1.5'/>
+<circle cx='552.5' cy='116.4' r='4' fill='#6a4ce2' stroke='#ffffff' stroke-width='1.5'/>
+<circle cx='698.1' cy='150.8' r='4' fill='#6a4ce2' stroke='#ffffff' stroke-width='1.5'/>
+<text x='704.1' y='154.8' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='10' fill='#666666'>21</text>
+<rect x='64' y='272' width='14' height='3' fill='#ee7fac'/><text x='83' y='277' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11' fill='#666666'>MLXL3 (EXL3 2–6 bpw)</text><rect x='235' y='272' width='14' height='3' fill='#6a4ce2'/><text x='254' y='277' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11' fill='#666666'>llama.cpp (GGUF reference)</text>
+</svg>
