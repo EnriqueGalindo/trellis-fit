@@ -1,7 +1,7 @@
 <svg xmlns='http://www.w3.org/2000/svg' width='820' height='506' viewBox='0 0 820 506'>
 <rect width='820' height='506' fill='#ffffff'/>
 <text x='140' y='26' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='15' font-weight='600' fill='#191919'>Modeled agent request time (32k prompt + 1k reply, M3 Ultra, lower is better)</text>
-<text x='140' y='44' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11' fill='#666666'>17 of 18 B_ROWS across five pinned engines on Qwen3.8-27B (40,960 context, greedy)</text>
+<text x='140' y='44' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11' fill='#666666'>17 model files across five pinned engines on Qwen3.8-27B (40,960 context, greedy)</text>
 <line x1='140.0' x2='140.0' y1='56' y2='458' stroke='#ececec' stroke-width='1'/>
 <text x='140.0' y='476' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11' fill='#666666' text-anchor='middle'>0s</text>
 <line x1='230.0' x2='230.0' y1='56' y2='458' stroke='#ececec' stroke-width='1'/>
@@ -67,5 +67,5 @@
 <text x='132' y='453' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11.5' font-weight='400' fill='#191919' text-anchor='end'>ik-IQ4_KT</text>
 <rect x='140' y='440' width='510.3' height='18' rx='2' fill='#f47230'/>
 <text x='656.3' y='453' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='11' font-weight='400' fill='#666666'>850.5s (ik_llama.cpp)</text>
-<text x='140' y='496' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='10.5' fill='#666666'>* Deciding pair for main-stack Step 3 (matched near q3 anchor KL = 0.0875)</text>
+<text x='140' y='496' font-family='-apple-system, Segoe UI, Helvetica, Arial, sans-serif' font-size='10.5' fill='#666666'>* Quality-matched pair (near IQ3_XXS KL = 0.0875)</text>
 </svg>

@@ -48,7 +48,7 @@ def fig1_agent_request() -> str:
         f"<text x='{pad_l}' y='26' {FONT} font-size='15' font-weight='600' fill='{TEXT}'>"
         f"Modeled agent request time (32k prompt + 1k reply, M3 Ultra, lower is better)</text>",
         f"<text x='{pad_l}' y='44' {FONT} font-size='11' fill='{TEXT2}'>"
-        f"17 of 18 B_ROWS across five pinned engines on Qwen3.8-27B (40,960 context, greedy)</text>",
+        f"17 model files across five pinned engines on Qwen3.8-27B (40,960 context, greedy)</text>",
     ]
     for tick in (0, 150, 300, 450, 600, 750, 900):
         x = pad_l + (tick / max_v) * plot_w
@@ -67,7 +67,7 @@ def fig1_agent_request() -> str:
         out.append(f"<text x='{pad_l + bw + 6:.1f}' y='{y + 13}' {FONT} font-size='11' font-weight='{weight}' fill='{TEXT2}'>{val:.1f}s ({NAMES[r['runtime']]})</text>")
 
     # legend footer
-    out.append(f"<text x='{pad_l}' y='{h - 10}' {FONT} font-size='10.5' fill='{TEXT2}'>* Deciding pair for main-stack Step 3 (matched near q3 anchor KL = 0.0875)</text>")
+    out.append(f"<text x='{pad_l}' y='{h - 10}' {FONT} font-size='10.5' fill='{TEXT2}'>* Quality-matched pair (near IQ3_XXS KL = 0.0875)</text>")
     out.append("</svg>")
     return "\n".join(out)
 
@@ -211,8 +211,8 @@ def hero_card() -> str:
         f"<svg xmlns='http://www.w3.org/2000/svg' width='{w}' height='{h}' viewBox='0 0 {w} {h}'>",
         f"<rect width='{w}' height='{h}' fill='#fafaf8'/>",
         f"<rect x='0' y='0' width='{w}' height='10' fill='{COLORS['mlx']}'/>",
-        f"<text x='72' y='112' {FONT} font-size='52' font-weight='700' fill='{TEXT}'>Mainstream vs. Trellis Engines</text>",
-        f"<text x='72' y='158' {FONT} font-size='26' fill='{TEXT2}'>32k prompt + 1k reply on M3 Ultra (Qwen3.8-27B, lower is better)</text>",
+        f"<text x='72' y='112' {FONT} font-size='48' font-weight='700' fill='{TEXT}'>Trellis LLM engines tank on speed</text>",
+        f"<text x='72' y='158' {FONT} font-size='26' fill='{TEXT2}'>32k prompt + 1k reply on M3 Ultra (Qwen3.8-27B, up to 7.5x slower)</text>",
     ]
     max_v, x0, pw, bar_h, gap = 750.0, 340, 740, 44, 24
     y_start = 225
@@ -222,7 +222,7 @@ def hero_card() -> str:
         out.append(f"<text x='{x0 - 20}' y='{y + 30}' {FONT} font-size='22' font-weight='600' fill='{TEXT}' text-anchor='end'>{label}</text>")
         out.append(f"<rect x='{x0}' y='{y}' width='{bw:.1f}' height='{bar_h}' rx='4' fill='{col}'/>")
         out.append(f"<text x='{x0 + bw + 16:.1f}' y='{y + 30}' {FONT} font-size='22' font-weight='600' fill='{TEXT2}'>{val:.1f}s</text>")
-    out.append(f"<text x='72' y='{h - 40}' {FONT} font-size='18' fill='{TEXT2}'>meaty.blog  ·  frozen protocol study (trellis-fit)</text>")
+    out.append(f"<text x='72' y='{h - 40}' {FONT} font-size='18' fill='{TEXT2}'>meaty.blog  ·  256 GB M3 Ultra Mac Studio benchmark</text>")
     out.append("</svg>")
     return "\n".join(out)
 
