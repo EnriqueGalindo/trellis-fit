@@ -53,13 +53,28 @@ is `0.0585x` (`18.20 s` vs `1.74 s` on `llama.cpp`). `ik-IQ3_KS` logged `offload
    - `mlx-lm` (`mlx-4bit`) suffered a **100% miss** on both T7 (`77.44 s`, `0` cached) and T8 (`74.78 s`, `0`
      cached), a **35x to 43x latency gap** behind `llama.cpp` whenever an agent branches or restarts from a shared
      prefix after another prompt runs.
-4. **Why `MLXL3` (`exl3-3.00`) missed 100% of turns (root cause verified in server log):**
+4. **Why `MLXL3` (`exl3-3.00`) missed 100% of turns (3 compounding bugs verified in `f8cb3ff4` source):**
    Per Rule #4, `exl3-3.00` was recorded as-is under default flags (`0%` reuse across T2-T8, `7,310.1 s` at `10t*`).
-   Its server log (`gate_server_BW-baseline-exl3-3.00-0.log`) explains why:
-   > `mlxl3 bridge: Prompt cache: snapshot at 29696 tokens NOT saved, over the MLXL3_PROMPT_CACHE_MIB budget: the next turn reads its whole prompt again (2100951041 bytes: state 2100307968, logits 524288, draft 0, MTP 0, tokens 118784; budget 268435456)`
-   `MLXL3` `f8cb3ff4` defaults to a **`256 MiB`** prompt-cache budget (vs `8,192 MiB` in `llama.cpp`-family engines
-   and unbounded in `mlx-lm`), while a single 29,696-token `Qwen3.8-27B` snapshot requires **`1.96 GiB`**. Its real
-   process-tree peak RAM across 2 PIDs was **`15.88 / 16.06 GiB`** (vs `0.00 / 0.01 GiB` wrapper-only in Test B).
+   Follow-up diagnostics (default `256 MiB`, `MLXL3_PROMPT_CACHE_MIB=8192`, and `MLXL3_PROMPT_CACHE_MIB=4096`)
+   uncovered **three separate bugs** that make prefix caching unreachable over `/v1/chat/completions` in
+   `EnriqueGalindo/mlxl3` `f8cb3ff4`:
+   1. **Default budget too small (`memory_policy.rs:3`):** `DEFAULT_PROMPT_CACHE_BYTES` is **`256 MiB`**, while a
+      single 29,696-token `Qwen3.8-27B` snapshot requires **`1.96 GiB`** (`2,100,951,041` bytes), so default runs
+      log `"snapshot at 29696 tokens NOT saved, over the MLXL3_PROMPT_CACHE_MIB budget"` and re-prefill every turn.
+   2. **Hard `4096` MiB cap not validated at startup (`memory_policy.rs:21-23`, `main.rs:3644-3650`):**
+      `mib_budget()` rejects values above `4096`, and `prompt_cache_budget()` is only evaluated when saving a
+      snapshot. Passing `MLXL3_PROMPT_CACHE_MIB=8192` passed startup, spent 10+ minutes prefilling 30k tokens, and
+      crashed the bridge on save (`MLXL3 bridge exited during generation`, `gen=0`).
+   3. **`/v1/chat/completions` never sets `conversation_id` (`openai.rs:947-958`, `main.rs:7468-7472`,
+      `direct_model.rs:334`):** Even with `MLXL3_PROMPT_CACHE_MIB=4096` (so snapshots save cleanly with no warning),
+      `openai.rs` builds each bridge request without `conversation_id`. `main.rs` falls back to
+      `&request.request_id` (which increments uniquely on every HTTP request), so `c.conversation == conversation`
+      is guaranteed false on every turn. In our cancelled 1-session `4096 MiB` diagnostic check, Turn 1 through
+      Turn 6 still re-prefilled from token 0 (`T1=624.6 s`, `T2=644.1 s`, `T3=683.3 s`, `T4=702.6 s`,
+      `T5=741.3 s`, `T6=749.0 s`; normal output `gen=256`, `needle=True`).
+
+   Its real process-tree peak RAM across 2 PIDs was **`15.88 / 16.06 GiB`** (vs `0.00 / 0.01 GiB` wrapper-only in
+   Test B).
 5. **Memory gap on `mlx-lm` vs `llama.cpp` is cache-cap driven:** Default unbounded `mlx-4bit` peaked at
    **`49.37 / 49.40 GiB`**, vs **`21.37 GiB`** for `gguf-IQ3_XXS` and **`21.08 / 21.09 GiB`** for `gsq-IQ3_S`.
    Passing `--prompt-cache-bytes 8589934592` (matching `llama.cpp`'s 8 GiB `--cache-ram`) dropped `mlx-4bit` to
@@ -94,9 +109,10 @@ Turn 2 also hit `length` mid-`<think>`.)
   it hit cleanly at `2.19 s` / `1.74 s`.
 - **W2 (`mlx-4bit` vs `gguf-IQ3_XXS` inside 15% tie band):** **Right.** `425.7 s` vs `440.8 s` (`3.55%` gap).
   `llama.cpp` saved `28.0 GiB` vs default unbounded `mlx-lm` (and `14.6 GiB` vs 8 GiB capped `mlx-lm`).
-- **W3 (`exl3-3.00` narrowing if `PromptCache::Qwen` hits):** **Wrong under default flags** because
-  `MLXL3_PROMPT_CACHE_MIB` defaulted to `256 MiB`, refusing every `1.96 GiB` snapshot. An isolated diagnostic rerun
-  with `MLXL3_PROMPT_CACHE_MIB=8192` is needed to test `PromptCache::Qwen` itself.
+- **W3 (`exl3-3.00` narrowing if `PromptCache::Qwen` hits):** **Wrong under both default and `4096 MiB` flags**
+  because of the 3 bugs above (`256 MiB` default, unvalidated `4096 MiB` cap, and missing `conversation_id` in
+  `openai.rs`). Testing `PromptCache::Qwen` itself requires fixing `openai.rs` to pass a stable conversation key or
+  matching by token prefix directly.
 - **W4 (`nariq-3.0` and `ik-IQ3_KS` stay behind main stacks; `nariq-3.0` beats `exl3-3.00` at `gen=256`):**
   **Right** (and because `exl3-3.00` missed under defaults, `nariq-3.0` beat it at both `gen=256` and `gen=1,000`).
 - **W5 (thinking-ON cache-busting risk):** **Wrong on Turn 2** for `mlx-4bit` and `gguf-IQ3_XXS`. Both hit Turn 2's
